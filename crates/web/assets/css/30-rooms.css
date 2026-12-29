@@ -3,6 +3,8 @@
    gets the class "deep" and each room hangs inside the door of the one before.
    The murals below leave space for the doors defined in crates/spiral. */
 
+@property --far { syntax: "<number>"; inherits: false; initial-value: 0; }
+
 @layer rooms {
   .room {
     position: relative; display: grid; overflow: hidden;
@@ -15,7 +17,7 @@
   .mural-art > :not(.life, .critter, .glow) { opacity: .62; }
   .mural-photo {
     width: 100%; height: 100%; object-fit: cover;
-    filter: grayscale(1) contrast(1.15); mix-blend-mode: luminosity; opacity: .8;
+    filter: grayscale(1) contrast(1.15); opacity: .8;
   }
 
   .inscription {
@@ -102,9 +104,28 @@
   .deep .house > .room, .deep .batch > .room {
     position: fixed; inset: 0; min-height: 0; height: 100dvh; width: 100%;
     visibility: hidden; transform-origin: 50% 50%; will-change: transform;
-    /* The frame is outside the room, so it only shows from the room before. */
-    box-shadow: 0 0 0 .9rem var(--wall), 0 0 0 1.1rem var(--wall-ink), 0 2rem 7rem 1rem rgb(0 0 0 / .45);
+    overflow: visible; background: none;
+    outline: .2rem solid var(--wall-ink); outline-offset: .9rem;
   }
+  /* The frame is outside the room, so it only shows from the room before. A
+     blurred box-shadow would be blurred again for every frame of the fall, so
+     the shadow is a small picture. */
+  .deep .house .room::before {
+    content: ""; position: absolute; z-index: -2; inset: -8.9rem;
+    border: 8rem solid transparent; border-image: url(/assets/img/shadow.png) 64 stretch;
+    background: var(--wall) padding-box;
+    pointer-events: none;
+  }
+  .deep .room:not(.near) .mural { visibility: hidden; }
+  .deep .room:not(.near) .mural * { visibility: hidden; }
+  /* Falling changes the size of every line in every frame. So while somebody
+     falls, and for all rooms one is not in, the drawings are replaced by
+     prints of themselves (crates/client/src/print.rs). */
+  .print { position: absolute; inset: 0; width: 100%; height: 100%; visibility: hidden; }
+  .falling .printed .print, .room:not(.current).near.printed .print { visibility: visible; }
+  .falling .printed .mural-art, .room:not(.current).printed .mural-art { display: none; }
+  .near.printed .mural-photo + .print { visibility: visible; }
+  .printed .mural-photo { visibility: hidden; }
   /* The client makes titles smaller until a room fits its window, and rooms
      that still do not fit say less. */
   .deep .house .room { grid-template-rows: minmax(0, 1fr); }
@@ -119,10 +140,11 @@
   .deep .room.near { visibility: visible; }
   .deep .room.near:not(.current) { cursor: pointer; }
   .deep .room.near:not(.current) :is(a, input, button) { pointer-events: none; }
-  /* Far rooms lie in the dark. */
+  /* Far rooms lie in the dark. The variable changes with every frame, and must
+     not reach everything inside the room. */
   .deep .room::after {
     content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none;
-    background: #05060a; opacity: var(--far, 0);
+    background: #05060a; --far: inherit; opacity: var(--far);
   }
   .deep .deeper { display: none; }
 

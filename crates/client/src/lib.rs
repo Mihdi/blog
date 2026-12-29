@@ -8,6 +8,7 @@ mod guest;
 mod letter;
 mod light;
 mod plan;
+mod print;
 mod reading;
 mod rooms;
 mod sound;
