@@ -5,6 +5,8 @@ use js_sys::{Function, Reflect};
 use wasm_bindgen::{JsCast, prelude::*};
 use web_sys::{Event, HtmlFormElement, PointerEvent, RequestInit, UrlSearchParams};
 
+const LIGHT: &str = "light";
+
 pub fn start() {
     if let Some(form) = find("form.light") {
         on(&form.clone(), "submit", move |event: Event| {
@@ -43,10 +45,23 @@ pub fn is_dark() -> bool {
     }
 }
 
+/// Calls `f` after the light has changed, here or in the whole system.
+pub fn changed(f: impl Fn() + 'static) {
+    let f = std::rc::Rc::new(f);
+    let again = f.clone();
+    on(&window(), LIGHT, move |_: Event| again());
+    if let Ok(Some(system)) = window().match_media("(prefers-color-scheme: dark)") {
+        on(&system, "change", move |_: Event| f());
+    }
+}
+
 fn switch(form: &HtmlFormElement) {
     let to = if is_dark() { "light" } else { "dark" };
     let flip = move || {
         let _ = root().set_attribute("data-theme", to);
+        if let Ok(event) = Event::new(LIGHT) {
+            let _ = window().dispatch_event(&event);
+        }
     };
 
     // The new light spreads from the switch, where the browser can do that.

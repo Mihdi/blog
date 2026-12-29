@@ -248,16 +248,17 @@ fn drum(f: f64) -> Vec<f64> {
         .collect()
 }
 
-/// How a large hall of stone answers a clap, for the left ear and the right.
-pub fn hall() -> [Vec<f32>; 2] {
+/// How a large hall of stone answers a clap, for the left ear and the right, at
+/// `rate` samples per second.
+pub fn hall(rate: f64) -> [Vec<f32>; 2] {
     [0xBEE5, 0xFACE].map(|seed| {
         let mut dice = Dice(seed);
         let mut dull = 0.0;
-        let mut out: Vec<f64> = (0..samples(3.4))
+        let mut out: Vec<f64> = (0..(3.4 * rate) as usize)
             .map(|i| {
-                let t = i as f64 / RATE_F;
+                let t = i as f64 / rate;
                 // Stone keeps the low notes and swallows the high ones.
-                let bright = 0.34 * (-t / 0.7).exp() + 0.035;
+                let bright = (0.34 * (-t / 0.7).exp() + 0.035) * RATE_F / rate;
                 dull += (dice.noise() - dull) * bright;
                 let start = ((t - 0.018) / 0.03).clamp(0.0, 1.0);
                 dull * start * (-t / 0.62).exp() / bright.sqrt()
@@ -312,6 +313,17 @@ mod tests {
                     x[0].abs() < 0.01 && x[x.len() - 1].abs() < 0.01,
                     "{voice:?}"
                 );
+            }
+        }
+    }
+
+    #[test]
+    fn the_hall_is_as_long_and_as_loud_for_every_sound_card() {
+        for rate in [22_050.0, 44_100.0, 48_000.0, 96_000.0, 192_000.0] {
+            for ear in hall(rate) {
+                assert_eq!(ear.len(), (3.4 * rate) as usize);
+                let energy: f32 = ear.iter().map(|x| x * x).sum();
+                assert!((energy - 1.0).abs() < 0.01, "{rate}: {energy}");
             }
         }
     }

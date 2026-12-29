@@ -3,9 +3,10 @@
 
 @layer life {
   @media (prefers-reduced-motion: no-preference) {
-    /* Inside the murals. Only the room one stands in is awake; the others hold
-       their breath, so walking through the house stays smooth. */
-    .deep .room:not(.current) .mural *, .chamber:not(:hover, :focus-visible) .mural * { animation-play-state: paused !important; }
+    /* Lines that move wait while somebody falls, because a print stands in for
+       them. Whoever is not a line never waits for anybody in sight. */
+    .falling :is(.tide, .drift, .mural-photo, .print), .deep .room:not(.current) :is(.tide, .drift, .mural-photo, .print),
+    .deep .room:not(.near) .mural *, .chamber:not(:hover, :focus-visible) .mural * { animation-play-state: paused !important; }
 
     /* Everybody is made of pixels and moves like it: two poses, whole steps. */
     .critter, .being {
@@ -105,7 +106,7 @@
       50% { transform: translate(0, -64px); } 75% { transform: translate(-46px, -30px); }
     }
 
-    .mural-photo { animation: breathe 26s ease-in-out infinite alternate; }
+    .mural-photo, .mural-photo + .print { animation: breathe 26s ease-in-out infinite alternate; }
     @keyframes breathe { to { scale: 1.07; } }
 
     /* The plan has another resident, who prefers the rooms you are not in. */

@@ -50,7 +50,9 @@ pub fn start() {
     on(&switch, "click", move |_: Event| {
         let playing = BAND.with_borrow_mut(|band| {
             if band.is_none() {
-                *band = Band::new().ok();
+                *band = Band::new()
+                    .inspect_err(|e| web_sys::console::error_2(&"No music:".into(), e))
+                    .ok();
             }
             band.as_mut().is_some_and(Band::switch)
         });
@@ -200,8 +202,11 @@ impl Band {
         let hall = context.create_gain()?;
         let echo = context.create_convolver()?;
         echo.set_normalize(false);
-        let [left, right] = music::hall();
-        let answer = context.create_buffer(2, left.len() as u32, RATE as f32)?;
+        // Notes may have any rate, but an echo must have the one of the sound
+        // card, which is 48 kHz more often than not.
+        let rate = context.sample_rate();
+        let [left, right] = music::hall(f64::from(rate));
+        let answer = context.create_buffer(2, left.len() as u32, rate)?;
         answer.copy_to_channel(&left, 0)?;
         answer.copy_to_channel(&right, 1)?;
         echo.set_buffer(Some(&answer));

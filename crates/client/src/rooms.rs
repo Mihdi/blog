@@ -8,7 +8,7 @@
 
 use crate::{
     dom::{self, Frames, Later, all, document, find, on, set, window, within},
-    sound,
+    light, print, sound,
 };
 use js_sys::encode_uri_component as encode;
 use spiral::{Similarity, door, ease_depth, place};
@@ -98,6 +98,7 @@ pub fn start() {
             let top = raw * h.stride();
             drop(h);
             scroll(top, false);
+            house.borrow().reprint();
             frames.wake();
         });
     }
@@ -108,6 +109,10 @@ pub fn start() {
             let _ = wasm_bindgen_futures::JsFuture::from(ready).await;
             house.borrow().rooms.iter().for_each(fit);
         });
+    }
+    {
+        let house = house.clone();
+        light::changed(move || house.borrow().reprint());
     }
     sound::start();
     doors(&house);
@@ -167,6 +172,11 @@ impl House {
                 let _ = copy.set_attribute("data-copy", "");
                 let _ = copy.set_attribute("aria-hidden", "true");
                 copy.set_inert(true);
+                print::forget(&copy);
+                let _ = copy.class_list().remove_1("shaded");
+                for print in all(&copy, ".print") {
+                    print.remove();
+                }
                 for with_id in all(&copy, "[id]") {
                     let _ = with_id.remove_attribute("id");
                 }
@@ -210,6 +220,14 @@ impl House {
         door(layout, self.width, self.height).map(self.width, self.height, self.mirrored)
     }
 
+    /// The room in the door of room `i`.
+    fn child(&self, i: i64) -> Option<print::Child> {
+        Some(print::Child {
+            room: self.room(i + 1)?.clone(),
+            place: self.door_of(i).matrix(),
+        })
+    }
+
     fn frame(house: &Shared, now: f64) -> bool {
         let mut h = house.borrow_mut();
         let count = h.rooms.len() as f64;
@@ -242,6 +260,7 @@ impl House {
             target
         };
         h.draw();
+        h.wake_or_print(moving);
         // One lap is one climb of the music. A house without an end keeps
         // getting closer to the top.
         let danger = if h.closed() {
@@ -253,19 +272,53 @@ impl House {
         moving
     }
 
+    /// Whoever stops between two rooms is still falling. Everything alive waits
+    /// until there is a floor again.
+    fn wake_or_print(&self, moving: bool) {
+        let root = dom::root().class_list();
+        let falling = moving || (self.depth - self.depth.round()).abs() > 0.001;
+        if falling == root.contains("falling") {
+            return;
+        }
+        let here = self.here.max(0);
+        if falling && let Some(room) = self.room(here) {
+            // As it is at this moment, or it would jump.
+            print::again(room, self.child(here));
+        }
+        let _ = root.toggle_with_force("falling", falling);
+    }
+
+    /// Forgets the prints, because the light or the size has changed.
+    fn reprint(&self) {
+        for (i, room) in self.rooms.iter().enumerate() {
+            let _ = room.class_list().remove_1("shaded");
+            if room.class_list().contains("near") {
+                print::room(room, self.child(i as i64));
+            } else {
+                print::forget(room);
+            }
+        }
+    }
+
     fn draw(&mut self) {
         let here = self.depth.floor() as i64;
         let nearest = self.depth.round() as i64;
+        // A room fills the window exactly. Only while it turns, the one before
+        // shows in the corners.
+        let first = if self.depth > here as f64 {
+            here - 1
+        } else {
+            here
+        };
         for (k, element) in self.rooms.iter().enumerate() {
             let n = self.rooms.len() as i64;
             // Which of the endless copies of this room is in sight, if any.
             let i = if self.closed() {
-                let first = here - 1;
                 first + (k as i64 - first).rem_euclid(n)
             } else {
                 k as i64
             };
-            if !(here - 1..=here + SIGHT).contains(&i) || (i < 0 && self.laps == 0) {
+            if !(first..=here + SIGHT).contains(&i) || (i < 0 && self.laps == 0) {
                 let _ = element.class_list().remove_1("near");
                 continue;
             }
@@ -281,7 +334,15 @@ impl House {
             set(element, "z-index", &(i - here + 2).to_string());
             let far = ((i as f64 - self.depth).clamp(0.0, 4.0) * 0.17).min(0.6);
             set(element, "--far", &format!("{far:.3}"));
-            let _ = element.class_list().add_1("near");
+            let classes = element.class_list();
+            let _ = classes.add_1("near");
+            // The room one stands in is no print, so there the shadow is.
+            let _ = classes.toggle_with_force("next", i == nearest + 1);
+            // Further away, whoever lives there is only a few pixels large.
+            let _ = classes.toggle_with_force("close", i <= here + 1);
+            if !print::is_asked(element) {
+                print::room(element, self.child(i));
+            }
         }
         if nearest != self.here {
             if let Some(old) = self.room(self.here).filter(|_| self.here >= 0) {
