@@ -27,6 +27,10 @@ pub fn start() {
     walls();
     admin::start();
     rooms::start();
+    if dom::find("main.house").is_none() || dom::still() {
+        print::light();
+        light::changed(print::light);
+    }
     plan::start();
     guest::start();
     touch::start();

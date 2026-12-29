@@ -12,6 +12,6 @@ fn main() {
 
 fn tile(mural: &str) -> String {
     format!(
-        "<div style='color:#f1efff;background:#2b36b8;aspect-ratio:1;overflow:hidden'>{mural}</div>"
+        "<div style='--accent:#ff4fb4;--spark:#27dfff;background:#13072b;aspect-ratio:1;overflow:hidden'>{mural}</div>"
     )
 }

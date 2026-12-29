@@ -7,23 +7,60 @@
   @media (prefers-reduced-motion: no-preference) {
     /* Lines that move wait while somebody falls, because a print stands in for
        them. Whoever is not a line never waits for anybody in sight. */
-    .falling :is(.tide, .turn, .wax, .mural-photo, .print), .deep .room:not(.current) :is(.tide, .turn, .wax, .mural-photo, .print),
+    .falling :is(.tide, .turn, .wax, .boil, .bloom, .title, .mural-photo, .print), .deep .room:not(.current) :is(.tide, .turn, .wax, .boil, .bloom, .title, .mural-photo, .print),
     .deep .room:not(.near) .mural *, .chamber:not(:hover, :focus-visible) .mural * { animation-play-state: paused !important; }
 
     /* Everybody is made of pixels and moves like it: two poses, whole steps. */
     .critter, .being {
       fill: var(--accent); stroke: var(--wall); stroke-width: 5; paint-order: stroke; shape-rendering: crispEdges;
     }
+    .critter:nth-child(even), g:nth-child(even) > .peek { fill: var(--spark); }
     .being { display: block; stroke-width: 1.6; overflow: visible; }
     .critter { visibility: visible; }
     .pose { animation: pose 1s steps(1) infinite; }
     .pose.two { animation-delay: -.5s; }
     @keyframes pose { 0% { opacity: 1; } 50%, 100% { opacity: 0; } }
 
-    .life .critter:not(.leads, .follows) {
+    .life .critter:not(.leads, .follows, .peek) {
       offset-path: var(--way); offset-rotate: 0deg; animation: wander var(--time) steps(var(--steps, 40)) infinite;
     }
     @keyframes wander { from { offset-distance: 0%; } to { offset-distance: 100%; } }
+
+    /* It burns along the way of the others, and is in a hurry. */
+    .life .critter.fuse:not(.leads, .follows, .peek) { fill: var(--wall-ink); animation-duration: calc(var(--time) / 3); }
+    .fuse .pose { animation-duration: .5s; }
+    .fuse .pose.two { animation-delay: -.25s; }
+
+    /* Somebody in the pattern opens their eyes, looks around, and is gone. */
+    .peek { animation: peek 12s calc(var(--i) * -2.7s) steps(1) infinite; }
+    @keyframes peek {
+      0% { opacity: 1; transform: scaleY(.3); } 1% { transform: none; }
+      16% { transform: translateX(-11px); } 30% { transform: translateX(11px); }
+      44% { transform: translate(0, -9px); } 56% { transform: none; }
+      69% { opacity: 1; transform: scaleY(.3); } 70%, 100% { opacity: 0; }
+    }
+
+    /* Two who found a dry place on top of the next door. */
+    .deep .near:not(.current) > .sitters { visibility: visible; }
+    .sitters {
+      position: absolute; inset-block-end: calc(100% + 1.2rem); inset-inline: 6%; height: 0; pointer-events: none;
+    }
+    .sitters span { position: absolute; inset-block-end: 0; inset-inline-start: 0; width: 100%; animation: pace 26s infinite; }
+    .sitters span + span { animation-name: pace-behind; }
+    .sitters .being { width: 104px; height: 104px; stroke-width: 1; fill: var(--accent); }
+    .sitters span + span .being { fill: var(--spark); }
+    @keyframes pace {
+      0%, 10% { transform: none; animation-timing-function: steps(18); }
+      34%, 52% { transform: translateX(calc(74% * var(--dir))); animation-timing-function: steps(8); }
+      62%, 70% { transform: translateX(calc(44% * var(--dir))); animation-timing-function: steps(10); }
+      86%, 100% { transform: none; }
+    }
+    @keyframes pace-behind {
+      0%, 16% { transform: translateX(calc(12% * var(--dir))); animation-timing-function: steps(20); }
+      42%, 58% { transform: translateX(calc(62% * var(--dir))); animation-timing-function: steps(9); }
+      70%, 78% { transform: translateX(calc(30% * var(--dir))); animation-timing-function: steps(5); }
+      90%, 100% { transform: translateX(calc(12% * var(--dir))); }
+    }
 
     /* Two squares are awake most of the time. */
     .k0 .pose { animation: awake 5.7s steps(1) infinite; }
@@ -119,6 +156,34 @@
       55% { transform: none; } 70% { transform: none; opacity: 0; } 72%, 100% { transform: none; opacity: 1; }
     }
 
+    /* The scrawls tremble: three drawings of the same thing. */
+    .boil { animation: boil .84s calc(var(--i) * -.28s) steps(1) infinite; }
+    @keyframes boil { 0% { opacity: 1; } 33.3%, 100% { opacity: 0; } }
+
+    /* A tube that is not screwed in all the way. It dims, but it never flashes:
+       less than twice a second, and never all of it. */
+    .bloom { animation: tube 9s steps(1) infinite; }
+    @keyframes tube {
+      0%, 100% { opacity: 1; } 31% { opacity: .62; } 33% { opacity: 1; }
+      62% { opacity: .8; } 71% { opacity: .5; } 73% { opacity: .9; } 80% { opacity: .55; } 82% { opacity: 1; }
+    }
+    .room .title, .threshold .title, :is(.postbox, .mirror) .title { animation: slip 11s steps(1) infinite; }
+    @keyframes slip {
+      58% { text-shadow: calc(.06em * var(--dir)) -.01em var(--accent), calc(-.05em * var(--dir)) .02em var(--spark); }
+      59% { text-shadow: calc(-.03em * var(--dir)) .015em var(--accent), calc(.05em * var(--dir)) 0 var(--spark); }
+      60.5% { text-shadow: calc(.017em * var(--dir)) .006em var(--accent), calc(-.017em * var(--dir)) -.006em var(--spark); }
+    }
+
+    /* What flies when somebody clicks, and what the pointer loses. */
+    .echoes .ember { width: 6px; height: 6px; background: var(--accent); }
+    .echoes .streak { width: 30px; height: 5px; margin: -2px 0 0 -15px; background: var(--accent); }
+    .echoes .flash {
+      width: 60vmin; height: 60vmin; margin: -30vmin 0 0 -30vmin; mix-blend-mode: plus-lighter;
+      background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 55%, transparent), color-mix(in srgb, var(--spark) 22%, transparent) 45%, transparent);
+    }
+    .echoes :is(.ember, .streak):nth-child(even) { background: var(--spark); }
+    .echoes .streak:nth-child(3n) { background: var(--wall-ink); }
+
     /* Wheels in a clock: they tick, and every one has its own time. */
     /* The angle is animated and not the transform, because browsers keep a layer
        for every transform that is animated, also while it waits, and that slows
@@ -183,7 +248,9 @@
       animation: circle 5.6s steps(3) infinite;
     }
     .flutter + .flutter { animation-duration: 8.4s; animation-direction: reverse; }
-    .flutter .being { width: 26px; height: 20px; fill: #d9ecff; stroke: none; }
+    .flutter .being { width: 26px; height: 20px; fill: var(--accent); stroke: none; }
+    .flutter:nth-child(even) .being { fill: var(--spark); }
+    .flutter:nth-child(n + 3) { rotate: 130deg; scale: 1.5; animation-duration: 7.1s; }
     .flutter .pose { animation-duration: .7s; }
     .flutter .pose.two { animation-delay: -.35s; }
     @keyframes circle {

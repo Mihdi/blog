@@ -85,7 +85,7 @@ pub fn start() {
     };
     let (large, small) = (large.clone(), small.clone());
     wasm_bindgen_futures::spawn_local(async move {
-        sleep(4000).await;
+        sleep(1800).await;
         loop {
             // Never while somebody reads.
             if walk.get().is_none() && !root().class_list().contains("reading") {
@@ -106,7 +106,7 @@ pub fn start() {
                 }
                 frames.wake();
             }
-            sleep(16_000 + (dice() * 20_000.0) as i32).await;
+            sleep(6_000 + (dice() * 9_000.0) as i32).await;
         }
     });
 }

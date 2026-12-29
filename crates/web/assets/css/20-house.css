@@ -2,7 +2,7 @@
 
 @layer house {
   /* Nobody is home until 80-life.css wakes them. */
-  .critter, .glow, .flip, .flutter, .stray, .echoes, .floater, .reader, .resident { visibility: hidden; }
+  .critter, .glow, .flip, .flutter, .stray, .echoes, .floater, .reader, .resident, .sitters { visibility: hidden; }
 
   [data-tone] { --focus: var(--accent); }
   html[data-tone] {
@@ -86,20 +86,20 @@
   .plan rect { stroke: none; }
   .plan .here { fill: var(--accent); }
 
-  /* In the dark, the pointer carries a light. */
+  /* The pointer carries two lights, in the colours of the room. */
   .lamp { display: none; }
   @media (hover: hover) and (prefers-reduced-motion: no-preference) {
     .lit .lamp {
       display: block; position: fixed; z-index: 40; pointer-events: none;
-      inset: -35vmax auto auto -35vmax; width: 70vmax; height: 70vmax;
-      background: radial-gradient(closest-side, rgb(178 214 255 / .17), rgb(150 180 255 / .06) 45%, transparent);
-      mix-blend-mode: plus-lighter; opacity: 0; transition: opacity .6s;
+      inset: -30vmax auto auto -30vmax; width: 60vmax; height: 60vmax;
+      background:
+        radial-gradient(circle at 38% 44%, color-mix(in srgb, var(--accent) 30%, transparent), transparent 42%),
+        radial-gradient(circle at 63% 57%, color-mix(in srgb, var(--spark) 30%, transparent), transparent 40%);
+      mix-blend-mode: plus-lighter;
       will-change: transform;
     }
-    html[data-theme="dark"].lit .lamp { opacity: 1; }
-    @media (prefers-color-scheme: dark) {
-      html:not([data-theme="light"]).lit .lamp { opacity: 1; }
-    }
+    .reading .lamp { opacity: .3; }
+    html[data-place="admin"] .lamp { display: none; }
   }
 
   @media (max-width: 52rem) {

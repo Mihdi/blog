@@ -53,6 +53,16 @@ pub fn floater() -> Markup {
     html! { span.floater aria-hidden="true" { (raw(art::portrait(art::CRYSTAL))) } }
 }
 
+/// They walk on top of the door that leads to their room.
+pub fn sitters() -> Markup {
+    html! {
+        div.sitters aria-hidden="true" {
+            span { (raw(art::portrait(art::LARGE))) }
+            span { (raw(art::portrait(art::SMALL))) }
+        }
+    }
+}
+
 /// Walks along the upper edge of the letter on the contact page.
 pub fn reader() -> Markup {
     html! { span.reader aria-hidden="true" { (raw(art::portrait(art::SMALL))) } }

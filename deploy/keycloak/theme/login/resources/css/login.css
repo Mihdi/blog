@@ -2,9 +2,10 @@
    so the colours of the first tone are written again here. */
 :root {
   color-scheme: light dark;
-  --wall: light-dark(#2b36b8, #121748);
-  --ink: light-dark(#f3f1ff, #ccd2ff);
-  --accent: light-dark(#9df7dc, #86f0d2);
+  --wall: light-dark(#4a1ad9, #13072b);
+  --ink: light-dark(#ffffff, #f3e8ff);
+  --accent: light-dark(#5ff4ff, #ff4fb4);
+  --spark: light-dark(#ff7ccb, #27dfff);
 }
 @font-face { font-family: "Cormorant Upright"; src: url(/assets/fonts/cormorant-upright-latin-600-normal.woff2) format("woff2"); font-weight: 600; }
 @font-face { font-family: Literata; src: url(/assets/fonts/literata-latin-opsz-normal.woff2) format("woff2"); font-weight: 200 900; }
@@ -28,7 +29,7 @@ body::before {
 #kc-current-locale-link { display: none; }
 body > div, #kc-content, #kc-content-wrapper { width: min(26rem, 100%); }
 #kc-header { display: none; }
-h1 { margin: 0 0 1.6rem; font: 600 clamp(3rem, 12vw, 5rem)/.9 "Cormorant Upright", "Aref Ruqaa", serif; letter-spacing: -.02em; }
+h1 { margin: 0 0 1.6rem; font: 600 clamp(3rem, 12vw, 5rem)/.9 "Cormorant Upright", "Aref Ruqaa", serif; letter-spacing: -.02em; text-shadow: .024em .008em var(--accent), -.024em -.008em var(--spark); }
 form { display: grid; gap: 1.2rem; }
 label { font: 600 1.6rem/1.2 "Cormorant Upright", "Aref Ruqaa", serif; }
 input:not([type="checkbox"], [type="submit"], [type="hidden"]) {
@@ -38,7 +39,7 @@ input:not([type="checkbox"], [type="submit"], [type="hidden"]) {
 input:focus { outline: none; border-color: var(--accent); box-shadow: 0 1px var(--accent); }
 button, input[type="submit"] { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
 button[type="submit"], input[type="submit"] {
-  width: 100%; padding: .8rem 1.2rem; background: var(--accent); color: light-dark(#1a2080, #121748);
+  width: 100%; padding: .8rem 1.2rem; background: var(--accent); color: light-dark(#1b0846, #13072b);
   font: 600 1.6rem/1 "Cormorant Upright", "Aref Ruqaa", serif;
 }
 a { color: inherit; }

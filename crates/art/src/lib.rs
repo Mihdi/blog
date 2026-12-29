@@ -3,9 +3,12 @@
 //! They are the diagrams an arcanist would pin to the wall, and each of them is
 //! right: the star chart is a real astrolabe, the seals trace real magic
 //! squares, and the crystal really never repeats. Each one is drawn from the
-//! article's number alone, so it never changes, and only in strokes and fills
-//! of `currentColor`, so it takes the colours of the room it hangs in. They
-//! return SVG markup without any text or script.
+//! article's number alone, so it never changes, and its
+//! lines run from one colour of the room it hangs in to the other. They return
+//! SVG markup without any text or script.
+//!
+//! On top of every diagram there are scrawls, by somebody with a steady hand for
+//! machines and none for drawing. They are drawn three times, so they tremble.
 //!
 //! Something lives in every mural. What moves has a class (`tide`, `turn`,
 //! `flip`, `glow`, or `critter` for the inhabitants) and the style sheet of
@@ -51,7 +54,7 @@ impl Dice {
 /// The mural of article number `seed`.
 pub fn mural(seed: u64) -> String {
     let mut dice = Dice(seed.wrapping_mul(0x5851_F42D_4C95_7F2D));
-    frame(&match seed % 7 {
+    let body = match seed % 7 {
         0 => circle(&mut dice),
         1 => phases(&mut dice),
         2 => crystal(&mut dice),
@@ -59,18 +62,27 @@ pub fn mural(seed: u64) -> String {
         4 => kamea(&mut dice),
         5 => seal(&mut dice),
         _ => gates(&mut dice),
-    })
+    };
+    frame(&format!("m{seed}"), &(body + &crowd(&mut dice)))
 }
 
 /// The circle that the whole house hangs in.
 pub fn threshold() -> String {
-    frame(&circle(&mut Dice(602)))
+    let mut dice = Dice(602);
+    let body = circle(&mut dice);
+    frame("home", &(body + &crowd(&mut dice)))
 }
 
-fn frame(body: &str) -> String {
+/// `name` has to be different for every mural on a page.
+fn frame(name: &str, body: &str) -> String {
+    let paint = format!("url(#{name})");
+    let body = body.replace("currentColor", &paint);
     format!(
         "<svg class=\"mural-art\" viewBox=\"0 0 {W} {H}\" preserveAspectRatio=\"xMidYMid slice\" \
-         fill=\"none\" stroke=\"currentColor\" aria-hidden=\"true\" focusable=\"false\">{body}</svg>"
+         fill=\"none\" style=\"stroke:{paint}\" aria-hidden=\"true\" focusable=\"false\">\
+         <defs><linearGradient id=\"{name}\" gradientUnits=\"userSpaceOnUse\" spreadMethod=\"reflect\" \
+         x1=\"150\" y1=\"100\" x2=\"850\" y2=\"700\"><stop class=\"near-end\" offset=\".15\"/>\
+         <stop class=\"far-end\" offset=\".85\"/></linearGradient></defs>{body}</svg>"
     )
 }
 
@@ -187,6 +199,28 @@ fn circle(dice: &mut Dice) -> String {
         being(LARGE, 10),
         being(SMALL, 10)
     );
+    // Others live on the ring between the writing and the moons.
+    let walk = RIM - 108.0;
+    let way = format!(
+        "M{:.0} 600A{walk:.0} {walk:.0} 0 0 1 {:.0} 600A{walk:.0} {walk:.0} 0 0 1 {:.0} 600",
+        MID - walk,
+        MID + walk,
+        MID - walk
+    );
+    out += &inhabitants(
+        &way,
+        90,
+        0.55,
+        &[
+            (CORNER, 12),
+            (SMALL, 9),
+            (SMALL, 7),
+            (GAP, 44),
+            (TWO, 66),
+            (SMALL, 30),
+        ],
+        8,
+    );
     out
 }
 
@@ -252,7 +286,19 @@ fn phases(dice: &mut Dice) -> String {
         size * 4.0,
         size * 5.0
     );
-    out + &inhabitants(&way, 60, 0.55, &[(LARGE, 22), (SMALL, 18), (CORNER, 47)], 7)
+    out + &inhabitants(
+        &way,
+        60,
+        0.55,
+        &[
+            (LARGE, 22),
+            (SMALL, 18),
+            (SMALL, 15),
+            (CORNER, 47),
+            (GAP, 36),
+        ],
+        9,
+    )
 }
 
 /// Penrose's rhombs around one star. They fill any wall, have five directions,
@@ -345,7 +391,19 @@ fn crystal(dice: &mut Dice) -> String {
         steps += 1;
     }
     debug_assert!(edge > 10.0);
-    out + &inhabitants(&way, steps * 3, 0.4, &[(CRYSTAL, 9), (TWO, 26)], 7)
+    out + &inhabitants(
+        &way,
+        steps * 3,
+        0.4,
+        &[
+            (CRYSTAL, 9),
+            (TWO, 26),
+            (LARGE, 40),
+            (SMALL, 36),
+            (SMALL, 33),
+        ],
+        8,
+    )
 }
 
 struct Tile {
@@ -514,8 +572,15 @@ fn astrolabe(dice: &mut Dice) -> String {
             ),
             96,
             0.6,
-            &[(CORNER, 30), (SMALL, 27), (GAP, 74)],
-            7
+            &[
+                (CORNER, 30),
+                (SMALL, 27),
+                (SMALL, 24),
+                (GAP, 74),
+                (LARGE, 52),
+                (SMALL, 5)
+            ],
+            9
         )
     )
 }
@@ -634,8 +699,15 @@ fn seal(dice: &mut Dice) -> String {
             ),
             72,
             0.6,
-            &[(LARGE, 20), (SMALL, 17), (TWO, 52)],
-            8,
+            &[
+                (LARGE, 20),
+                (SMALL, 17),
+                (SMALL, 14),
+                (TWO, 52),
+                (CORNER, 38),
+                (GAP, 64),
+            ],
+            9,
         )
 }
 
@@ -697,10 +769,128 @@ fn gates(dice: &mut Dice) -> String {
          <g class=\"critter k{LARGE} leads\">{}</g><g class=\"critter k{SMALL} follows\">{}</g></g>",
         being(LARGE, 11),
         being(SMALL, 11)
+    ) + &inhabitants(
+        "M-60 594H1260",
+        48,
+        0.6,
+        &[(GAP, 9), (SMALL, 30), (SMALL, 27), (CORNER, 24)],
+        9,
     )
 }
 
-/// Beings on one way. They do not glide: they take `steps` steps from one end
+/// Whoever does not walk: pairs of eyes that open somewhere in the pattern, and
+/// the scrawls. The middle stays free for the next door.
+fn crowd(dice: &mut Dice) -> String {
+    let mut eyes = String::new();
+    let mut scrawls = String::new();
+    let start = dice.unit() * TAU;
+    for i in 0..15 {
+        let a = start + f64::from(i) * TAU / 15.0;
+        let (x, y) = polar(395.0 + dice.unit() * 150.0, a);
+        let (x, y) = (MID + x, MID + y);
+        if i % 3 == 0 {
+            let size = 0.8 + dice.unit() * 0.7;
+            let lean = dice.unit() * 40.0 - 20.0;
+            let _ = write!(
+                scrawls,
+                "<g class=\"scrawl\" transform=\"translate({x:.0} {y:.0}) rotate({lean:.0}) scale({size:.2})\">{}</g>",
+                scrawl(dice, i as usize / 3)
+            );
+        } else {
+            let _ = write!(
+                eyes,
+                "<g transform=\"translate({x:.0} {y:.0})\"><g class=\"critter k{TWO} peek\" style=\"--i:{i}\">{}</g></g>",
+                being(TWO, [7, 9, 12][dice.below(3)])
+            );
+        }
+    }
+    format!("{scrawls}<g class=\"life\">{eyes}</g>")
+}
+
+/// A few strokes that are nothing: two loops, handwriting, a spiral, two
+/// crosses, a bolt. Each stroke is drawn three times by a hand that is not calm.
+fn scrawl(dice: &mut Dice, kind: usize) -> String {
+    let round = |x: f64, y: f64, r: f64, turns: f64, grow: f64| -> Vec<Point> {
+        let n = (turns * 11.0) as i32;
+        (0..=n)
+            .map(|i| {
+                let t = f64::from(i) / 11.0;
+                let (dx, dy) = polar(r + grow * t, t * TAU);
+                (x + dx, y + dy)
+            })
+            .collect()
+    };
+    let cross = |x: f64, r: f64| {
+        [
+            vec![(x - r, -r), (x + r, r)],
+            vec![(x + r, -r * 0.9), (x - r, r * 1.1)],
+        ]
+    };
+    // Handwriting without any letters.
+    let squiggle = |y: f64| -> Vec<Point> {
+        (0..34)
+            .map(|i| {
+                let t = f64::from(i) / 7.0 * TAU;
+                (
+                    f64::from(i) * 3.9 - 66.0 + 13.0 * t.sin(),
+                    y + 13.0 * t.cos(),
+                )
+            })
+            .collect()
+    };
+    let strokes: Vec<Vec<Point>> = match kind % 5 {
+        0 => vec![
+            round(-36.0, -20.0, 22.0, 2.2, 2.0),
+            round(38.0, -24.0, 17.0, 2.4, 2.0),
+            squiggle(44.0),
+        ],
+        1 => vec![round(0.0, 0.0, 4.0, 4.3, 13.0)],
+        2 => cross(-36.0, 17.0)
+            .into_iter()
+            .chain(cross(36.0, 20.0))
+            .chain([squiggle(50.0)])
+            .collect(),
+        3 => vec![
+            vec![
+                (14.0, -78.0),
+                (-26.0, 6.0),
+                (8.0, 0.0),
+                (-14.0, 78.0),
+                (36.0, -18.0),
+                (2.0, -12.0),
+                (18.0, -76.0),
+            ],
+            vec![(-62.0, -30.0), (-44.0, -18.0)],
+            vec![(-66.0, 8.0), (-46.0, 8.0)],
+            vec![(60.0, 26.0), (74.0, 38.0)],
+        ],
+        _ => vec![
+            round(0.0, 0.0, 44.0, 2.3, 3.0),
+            vec![(-14.0, -24.0), (-13.0, 8.0)],
+            vec![(16.0, -22.0), (15.0, 10.0)],
+        ],
+    };
+    let mut out = String::new();
+    for pose in 0..3 {
+        let _ = write!(out, "<path class=\"boil\" style=\"--i:{pose}\" d=\"");
+        for stroke in &strokes {
+            for (i, (x, y)) in stroke.iter().enumerate() {
+                let (dx, dy) = (dice.unit() * 7.0 - 3.5, dice.unit() * 7.0 - 3.5);
+                let _ = write!(
+                    out,
+                    "{}{:.0} {:.0}",
+                    if i == 0 { "M" } else { "L" },
+                    x + dx,
+                    y + dy
+                );
+            }
+        }
+        out.push_str("\"/>");
+    }
+    out
+}
+
+/// Beings on one way, and a fuse that burns along it. They do not glide: they take `steps` steps from one end
 /// to the other. Each comes with how many steps it is ahead of the start, so a
 /// difference of a few steps makes one follow the other.
 fn inhabitants(way: &str, steps: usize, pace: f64, who: &[(usize, usize)], size: i32) -> String {
@@ -716,6 +906,11 @@ fn inhabitants(way: &str, steps: usize, pace: f64, who: &[(usize, usize)], size:
             being(*kind, size)
         );
     }
+    let _ = write!(
+        out,
+        "<g class=\"critter k{SPARK} fuse\">{}</g>",
+        being(SPARK, size + 3)
+    );
     out + "</g>"
 }
 

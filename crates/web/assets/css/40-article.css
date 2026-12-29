@@ -82,10 +82,10 @@
   dd { padding-inline-start: 1.4em; }
   dd + dt { margin-block-start: .8em; }
 
-  .prose mark { background: linear-gradient(transparent 12%, color-mix(in oklab, #8fe8cf 75%, transparent) 12% 90%, transparent 90%); color: inherit; }
-  html[data-theme="dark"] mark { background: color-mix(in oklab, #8fe8cf 30%, transparent); }
+  .prose mark { background: linear-gradient(transparent 12%, color-mix(in oklab, #ff8ed0 75%, transparent) 12% 90%, transparent 90%); color: inherit; }
+  html[data-theme="dark"] mark { background: color-mix(in oklab, #ff8ed0 30%, transparent); }
   @media (prefers-color-scheme: dark) {
-    html:not([data-theme="light"]) mark { background: color-mix(in oklab, #8fe8cf 30%, transparent); }
+    html:not([data-theme="light"]) mark { background: color-mix(in oklab, #ff8ed0 30%, transparent); }
   }
   kbd {
     padding: .1em .4em; border: 1px solid var(--rule); border-block-end-width: 3px;

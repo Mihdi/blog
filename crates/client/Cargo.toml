@@ -18,7 +18,7 @@ wasm-bindgen-futures = "0.4"
 version = "0.3"
 features = [
     "AudioContext", "AudioBuffer", "AudioBufferSourceNode", "AudioContextState", "BiquadFilterNode", "BiquadFilterType", "ConvolverNode", "DynamicsCompressorNode", "StereoPannerNode", "CssStyleDeclaration", "VisibilityState", "AudioDestinationNode", "AudioNode", "AudioParam", 
-    "DataTransfer", "CanvasRenderingContext2d", "HtmlCanvasElement", "HtmlImageElement", "XmlSerializer", "console", "Document", "FontFaceSet", "DocumentFragment", "DomRect", "DomStringMap", "DomTokenList", "DragEvent", "Element",
+    "DataTransfer", "CanvasGradient", "CanvasRenderingContext2d", "HtmlCanvasElement", "HtmlImageElement", "XmlSerializer", "console", "Document", "FontFaceSet", "DocumentFragment", "DomRect", "DomStringMap", "DomTokenList", "DragEvent", "Element",
     "Event", "EventTarget", "File", "FileList", "FormData", "GainNode", "Headers", "HtmlElement",
     "HtmlFormElement", "HtmlInputElement", "HtmlProgressElement", "HtmlTextAreaElement", "HtmlTemplateElement",
     "KeyboardEvent", "Location", "MediaQueryList", "MouseEvent", "Navigator", "Node", "NodeList",

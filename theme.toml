@@ -10,49 +10,54 @@ math    = '"Libertinus Math", "STIX Two Math", math'
 
 # The page you read on.
 [colors]
-paper = { light = "#f6f4ee", dark = "#0e1020" }
-ink   = { light = "#191a33", dark = "#e2e1ee" }
-faint = { light = "#5c5d78", dark = "#9c9db8" }
-rule  = { light = "#cfccd2", dark = "#2c2e48" }
-inset = { light = "#ebe8e4", dark = "#171a30" }
+paper = { light = "#fbf7ff", dark = "#0d0719" }
+ink   = { light = "#1c0f38", dark = "#ece4fb" }
+faint = { light = "#66567f", dark = "#a898c6" }
+rule  = { light = "#d9cde8", dark = "#33244d" }
+inset = { light = "#f1e8fb", dark = "#1a0f2e" }
 # Always the colour of the word that leads home, and of links.
-house = { light = "#2f36b4", dark = "#a3adff" }
+house = { light = "#6a1be0", dark = "#5fe9ff" }
 # Strings and warnings, functions and tips.
-clay  = { light = "#96265f", dark = "#ff9fc4" }
-leaf  = { light = "#0f6058", dark = "#84d9c2" }
+clay  = { light = "#b8005f", dark = "#ff7cc0" }
+leaf  = { light = "#00695f", dark = "#9dff6b" }
 
-# The walls, in the colours that scribes and alchemists ground by hand. Each
-# article gets one of these, in turn, and keeps it. Add or remove as many as you
-# like.
+# The walls: by day sprayed, by night lit by tubes of two colours, `accent` and
+# `spark`, which run into each other. Each article gets one of these, in turn,
+# and keeps it. Add or remove as many as you like.
 [[tones]]
-name   = "lapis"
-wall   = { light = "#2b36b8", dark = "#121748" }
-ink    = { light = "#f3f1ff", dark = "#ccd2ff" }
-accent = { light = "#9df7dc", dark = "#86f0d2" }
-
-[[tones]]
-name   = "orchil"
-wall   = { light = "#d6c6f0", dark = "#2b1450" }
-ink    = { light = "#28124d", dark = "#e6d7ff" }
-accent = { light = "#6a1cb0", dark = "#9fe9f5" }
+name   = "fuse"
+wall   = { light = "#4a1ad9", dark = "#13072b" }
+ink    = { light = "#ffffff", dark = "#f3e8ff" }
+accent = { light = "#5ff4ff", dark = "#ff4fb4" }
+spark  = { light = "#ff7ccb", dark = "#27dfff" }
 
 [[tones]]
-name   = "verdigris"
-wall   = { light = "#9ed3c5", dark = "#06302f" }
-ink    = { light = "#07302f", dark = "#c1eee1" }
-accent = { light = "#2b2f9e", dark = "#e9efb0" }
+name   = "arc"
+wall   = { light = "#2fdcf5", dark = "#03152c" }
+ink    = { light = "#1b0846", dark = "#d8f7ff" }
+accent = { light = "#93005f", dark = "#2fe4ff" }
+spark  = { light = "#5b1ff0", dark = "#a66bff" }
 
 [[tones]]
-name   = "vellum"
-wall   = { light = "#ebe0c4", dark = "#23253f" }
-ink    = { light = "#241d4a", dark = "#efe6cb" }
-accent = { light = "#0c615c", dark = "#e8cf8e" }
+name   = "shimmer"
+wall   = { light = "#ff6cba", dark = "#2b0436" }
+ink    = { light = "#25033a", dark = "#ffe0f8" }
+accent = { light = "#3a0aa8", dark = "#ff62dc" }
+spark  = { light = "#fff36b", dark = "#ffab2e" }
 
 [[tones]]
-name   = "moonstone"
-wall   = { light = "#d5dfef", dark = "#0f2338" }
-ink    = { light = "#14214a", dark = "#d2e3f8" }
-accent = { light = "#5a2bc4", dark = "#c5b0ff" }
+name   = "acid"
+wall   = { light = "#c8f53a", dark = "#041d22" }
+ink    = { light = "#1c0a45", dark = "#e2ffe8" }
+accent = { light = "#a8006c", dark = "#9dff45" }
+spark  = { light = "#5b1ff0", dark = "#17d9f0" }
+
+[[tones]]
+name   = "powder"
+wall   = { light = "#ff9448", dark = "#28071c" }
+ink    = { light = "#2a0536", dark = "#ffe9dc" }
+accent = { light = "#5c0a8c", dark = "#ff8d3a" }
+spark  = { light = "#e6006a", dark = "#ff3f9f" }
 
 # Font files live in crates/web/assets/fonts. In Docker, extra files can be
 # mounted into /srv/assets/fonts.

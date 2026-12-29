@@ -13,7 +13,7 @@ use web_sys::{
 /// More pixels than this are not worth their memory.
 const LARGEST: f64 = 3_000_000.0;
 /// What the style sheets decide about a drawing, and a file would not know.
-const STYLES: [&str; 8] = [
+const STYLES: [&str; 10] = [
     "fill",
     "stroke",
     "stroke-width",
@@ -22,6 +22,8 @@ const STYLES: [&str; 8] = [
     "paint-order",
     "shape-rendering",
     "stroke-linejoin",
+    "stroke-linecap",
+    "stop-color",
 ];
 
 /// The room that hangs in the door of another one, and how it lies there, as
@@ -155,6 +157,10 @@ async fn print(room: &HtmlElement, wall: &HtmlElement, child: Option<&Child>) ->
         paper.fill_rect(0.0, 0.0, w, h);
         paper.set_global_composite_operation("source-over").ok()?;
     } else {
+        let light = bloom(wall, &picture, w, h)?;
+        paper
+            .draw_image_with_html_canvas_element_and_dw_and_dh(&light, 0.0, 0.0, w, h)
+            .ok()?;
         paper
             .draw_image_with_html_image_element_and_dw_and_dh(&picture, 0.0, 0.0, w, h)
             .ok()?;
@@ -163,10 +169,88 @@ async fn print(room: &HtmlElement, wall: &HtmlElement, child: Option<&Child>) ->
         shade(&paper, &shadow, room, wall, child.place, sharp).ok()?;
     }
     if canvas.parent_element().is_none() {
-        let original = wall.first_element_child()?;
+        let original = wall.query_selector(".mural-art, .mural-photo").ok()??;
         original.insert_adjacent_element("afterend", &canvas).ok()?;
     }
     Some(())
+}
+
+/// Lights the drawings on pages that are not a house to fall through.
+pub fn light() {
+    for wall in crate::dom::all(&crate::dom::root(), ".mural") {
+        wasm_bindgen_futures::spawn_local(async move {
+            let _ = light_one(&wall).await;
+        });
+    }
+}
+
+async fn light_one(wall: &HtmlElement) -> Option<()> {
+    let (w, h) = size(wall);
+    let art = wall.query_selector(".mural-art").ok()??;
+    if w < 1.0 || h < 1.0 {
+        return None;
+    }
+    let picture = drawing(&art, w, h)?;
+    JsFuture::from(picture.decode()).await.ok()?;
+    bloom(wall, &picture, w, h).map(|_| ())
+}
+
+/// What the lines of a drawing throw on the wall behind them, and two lamps
+/// that are out of sight. Blurring is slow, but a picture that is far too small
+/// is blurred once it is stretched, and costs nothing to move.
+fn bloom(
+    wall: &HtmlElement,
+    picture: &HtmlImageElement,
+    w: f64,
+    h: f64,
+) -> Option<HtmlCanvasElement> {
+    let canvas = |share: f64| -> Option<(HtmlCanvasElement, CanvasRenderingContext2d, f64, f64)> {
+        let new: HtmlCanvasElement = document().create_element("canvas").ok()?.dyn_into().ok()?;
+        let (w, h) = ((w * share).ceil().max(1.0), (h * share).ceil().max(1.0));
+        new.set_width(w as u32);
+        new.set_height(h as u32);
+        let paper = new.get_context("2d").ok()??.dyn_into().ok()?;
+        Some((new, paper, w, h))
+    };
+    let share = 150.0 / w.max(h);
+    let (out, paper, wide, high) = canvas(share)?;
+    let colour = |end: &str| {
+        let stop = wall.query_selector(end).ok()??;
+        let style = window().get_computed_style(&stop).ok()??;
+        style.get_property_value("stop-color").ok()
+    };
+    paper.set_global_alpha(if crate::light::is_dark() { 0.42 } else { 0.22 });
+    for (end, x, y) in [(".near-end", 0.04, 0.1), (".far-end", 0.98, 0.92)] {
+        let colour = colour(end)?;
+        let gone = colour.replace("rgb(", "rgba(").replace(')', ",0)");
+        let (x, y) = (x * wide, y * high);
+        let far = 0.75 * wide.max(high);
+        let pool = paper.create_radial_gradient(x, y, 0.0, x, y, far).ok()?;
+        pool.add_color_stop(0.0, &colour).ok()?;
+        pool.add_color_stop(1.0, &gone).ok()?;
+        #[allow(deprecated)]
+        paper.set_fill_style(&pool);
+        paper.fill_rect(0.0, 0.0, wide, high);
+    }
+    // Close to the lines it is bright, and a little of it goes far.
+    let (glow, small, sw, sh) = canvas(share * 0.3)?;
+    small
+        .draw_image_with_html_image_element_and_dw_and_dh(picture, 0.0, 0.0, sw, sh)
+        .ok()?;
+    paper.set_global_alpha(0.75);
+    paper
+        .draw_image_with_html_canvas_element_and_dw_and_dh(&glow, 0.0, 0.0, wide, high)
+        .ok()?;
+    paper
+        .draw_image_with_html_image_element_and_dw_and_dh(picture, 0.0, 0.0, wide, high)
+        .ok()?;
+    out.set_class_name("bloom");
+    let _ = out.set_attribute("aria-hidden", "true");
+    match within(wall, ".bloom") {
+        Some(old) => old.replace_with_with_node_1(&out).ok()?,
+        None => wall.prepend_with_node_1(&out).ok()?,
+    }
+    Some(out)
 }
 
 fn size(one: &HtmlElement) -> (f64, f64) {
