@@ -1,0 +1,64 @@
+# Adds a mail server for your own domain. "Your own mail" in README.md says
+# what else that takes. In .env, add this file to COMPOSE_FILE, for example
+#   COMPOSE_FILE=compose.yaml:compose.https.yaml:compose.mail.yaml
+services:
+  stalwart:
+    restart: unless-stopped
+    image: stalwartlabs/stalwart:v1.4-alpine
+    hostname: mail.${MAIL_DOMAIN:-oueslati.me}
+    ports:
+      # IPv4 only: Docker hides who is calling over IPv6, and the spam filter
+      # needs to know.
+      - "0.0.0.0:${MAIL_SMTP_PORT:-25}:25"
+      - "0.0.0.0:${MAIL_SUBMISSIONS_PORT:-465}:465"
+      - "0.0.0.0:${MAIL_IMAPS_PORT:-993}:993"
+      # Its own pages, for this machine only.
+      - "127.0.0.1:${MAIL_ADMIN_PORT:-8026}:8080"
+    environment:
+      # The account that mail-setup and you use to manage the server.
+      STALWART_RECOVERY_ADMIN: root:${MAIL_ROOT_PASSWORD:?run ./start.sh}
+      STALWART_HEALTHCHECK_URL: http://127.0.0.1:8080/healthz/live
+    volumes:
+      - ./deploy/mail/config.json:/etc/stalwart/config.json:ro
+      - mail:/var/lib/stalwart
+    healthcheck:
+      interval: 5s
+      start_period: 30s
+
+  # Not a server: start.sh runs it once each time. See deploy/mail/setup.sh.
+  mail-setup:
+    profiles: [setup]
+    build: deploy/mail
+    environment:
+      STALWART_URL: http://stalwart:8080
+      STALWART_USER: root
+      STALWART_PASSWORD: ${MAIL_ROOT_PASSWORD}
+      MAIL_DOMAIN: ${MAIL_DOMAIN:-oueslati.me}
+      MAIL_USER: ${MAIL_USER:-hdi}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:?run ./start.sh}
+      BLOG_PASSWORD: ${MAIL_BLOG_PASSWORD:?run ./start.sh}
+      MAIL_RELAY_HOST: ${MAIL_RELAY_HOST:-}
+      MAIL_RELAY_PORT: ${MAIL_RELAY_PORT:-587}
+      MAIL_RELAY_USERNAME: ${MAIL_RELAY_USERNAME:-}
+      MAIL_RELAY_PASSWORD: ${MAIL_RELAY_PASSWORD:-}
+    volumes: ["./deploy/certs:/certs:ro"]
+    depends_on:
+      stalwart: { condition: service_healthy }
+
+  # The contact form writes to the mailbox instead of the test inbox.
+  api:
+    environment:
+      CONTACT_TO: ${CONTACT_TO:-${MAIL_USER:-hdi}@${MAIL_DOMAIN:-oueslati.me}}
+      MAIL_FROM: ${MAIL_FROM:-Blog <blog@${MAIL_DOMAIN:-oueslati.me}>}
+      SMTP_HOST: stalwart
+      SMTP_PORT: 2525
+      SMTP_TLS: none
+      SMTP_USERNAME: blog@${MAIL_DOMAIN:-oueslati.me}
+      SMTP_PASSWORD: ${MAIL_BLOG_PASSWORD}
+
+  # The test inbox has nothing left to catch.
+  mail:
+    profiles: [test-inbox]
+
+volumes:
+  mail:
