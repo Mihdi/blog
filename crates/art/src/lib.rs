@@ -381,7 +381,7 @@ fn arches(dice: &mut Dice) -> String {
     // The large one has somewhere to be. The small one is not sure.
     format!(
         "<path stroke-width=\"3\" d=\"{path}\"/>{glows}\
-         <g class=\"critter leads\">{}</g><g class=\"critter follows\">{}</g>",
+         <g class=\"critter k{LARGE} leads\">{}</g><g class=\"critter k{SMALL} follows\">{}</g>",
         being(LARGE, 11),
         being(SMALL, 11)
     )

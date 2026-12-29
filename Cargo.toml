@@ -17,6 +17,7 @@ all = { level = "warn", priority = -1 }
 content = { path = "crates/content" }
 spiral = { path = "crates/spiral" }
 art = { path = "crates/art" }
+music = { path = "crates/music" }
 anyhow = "1"
 axum = { version = "0.8", features = ["multipart"] }
 bytes = "1"
@@ -45,6 +46,10 @@ lto = "fat"
 codegen-units = 1
 panic = "abort"
 strip = "debuginfo"
+
+# It has to finish a note before the note is due.
+[profile.wasm.package.music]
+opt-level = 3
 
 [profile.dev]
 debug = "line-tables-only"

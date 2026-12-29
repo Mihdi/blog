@@ -91,11 +91,11 @@ ar  = "اللغة"
 aeb = "Lougha"
 
 [nav.sound]
-en  = "Sound: a chord that falls forever"
-fr  = "Son : un accord qui tombe sans fin"
-es  = "Sonido: un acorde que cae sin fin"
-ar  = "الصوت: نغمٌ يهبط بلا نهاية"
-aeb = "Sout: nagham yti7 bla nheya"
+en  = "Music: something tiptoes through the house"
+fr  = "Musique : quelque chose marche sur la pointe des pieds"
+es  = "Música: algo anda de puntillas por la casa"
+ar  = "موسيقى: شيءٌ ما يمشي على أطراف أصابعه في البيت"
+aeb = "Mousi9a: 7aja temchi 3la trafha fel dar"
 
 [nav.light]
 en  = "Switch the light"

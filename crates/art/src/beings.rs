@@ -74,7 +74,8 @@ const BEINGS: [[Pose; 2]; 6] = [
     ],
 ];
 
-/// Two groups, one for each pose, around the origin. One square is `size` wide.
+/// One path for each pose, around the origin, and a larger empty one that is
+/// easier to hit. One square is `size` wide.
 pub fn being(kind: usize, size: i32) -> String {
     let mut out = String::new();
     for (pose, class) in BEINGS[kind % BEINGS.len()].iter().zip(["pose", "pose two"]) {
@@ -96,6 +97,11 @@ pub fn being(kind: usize, size: i32) -> String {
         }
         out.push_str("\"/>");
     }
+    let (far, wide) = (5 * size, 10 * size);
+    let _ = write!(
+        out,
+        "<path class=\"hit\" fill=\"none\" stroke=\"none\" d=\"M-{far} -{far}h{wide}v{wide}h-{wide}z\"/>"
+    );
     out
 }
 

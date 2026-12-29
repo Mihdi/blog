@@ -11,6 +11,7 @@ mod plan;
 mod reading;
 mod rooms;
 mod sound;
+mod touch;
 mod visits;
 
 use wasm_bindgen::prelude::*;
@@ -27,6 +28,7 @@ pub fn start() {
     rooms::start();
     plan::start();
     guest::start();
+    touch::start();
     visits::start();
 }
 

@@ -1,6 +1,7 @@
 //! Small helpers over web-sys. The page is the server's, so a missing element
 //! means "not on this page" and is never an error.
 
+use js_sys::{Array, Function, Object, Reflect};
 use std::{cell::RefCell, rc::Rc};
 use wasm_bindgen::{JsCast, prelude::*};
 use wasm_bindgen_futures::JsFuture;
@@ -68,6 +69,53 @@ pub fn closest(event: &web_sys::Event, selector: &str) -> Option<HtmlElement> {
 
 pub fn set(element: &HtmlElement, property: &str, value: &str) {
     let _ = element.style().set_property(property, value);
+}
+
+/// A moment from 0 to 1, a transform and an opacity.
+pub type Frame<'a> = (f64, &'a str, f64);
+
+/// Plays an animation once.
+pub fn animate(element: &Element, frames: &[Frame], ms: f64, delay: f64, easing: &str) {
+    run(element, frames, true, ms, delay, easing);
+}
+
+/// The same, but whether the element can be seen is somebody else's business.
+pub fn animate_shape(element: &Element, frames: &[Frame], ms: f64, delay: f64, easing: &str) {
+    run(element, frames, false, ms, delay, easing);
+}
+
+fn run(element: &Element, frames: &[Frame], fades: bool, ms: f64, delay: f64, easing: &str) {
+    let list = Array::new();
+    for (offset, transform, opacity) in frames {
+        let frame = object(&[
+            ("offset", (*offset).into()),
+            ("transform", (*transform).into()),
+            // Between two frames, not over the whole.
+            ("easing", easing.into()),
+        ]);
+        if fades {
+            let _ = Reflect::set(&frame, &"opacity".into(), &(*opacity).into());
+        }
+        list.push(&frame);
+    }
+    let timing = object(&[
+        ("duration", ms.into()),
+        ("delay", delay.into()),
+        ("fill", "backwards".into()),
+    ]);
+    if let Ok(animate) = Reflect::get(element, &"animate".into())
+        && let Ok(animate) = animate.dyn_into::<Function>()
+    {
+        let _ = animate.call2(element, &list, &timing);
+    }
+}
+
+fn object(entries: &[(&str, JsValue)]) -> Object {
+    let object = Object::new();
+    for (key, value) in entries {
+        let _ = Reflect::set(&object, &(*key).into(), value);
+    }
+    object
 }
 
 /// Calls `f` once after `ms`, and forgets earlier calls that have not come yet.

@@ -7,7 +7,7 @@
 //! that similarity: its power `t`, taken around the one point it leaves fixed.
 //! The path the camera draws is a logarithmic spiral.
 
-use std::f64::consts::{FRAC_PI_2, PI};
+use std::f64::consts::FRAC_PI_2;
 use std::ops::{Add, Mul, Sub};
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -209,17 +209,6 @@ pub fn ease_depth(raw: f64) -> f64 {
     whole + t * t * (3.0 - 2.0 * t)
 }
 
-/// One voice of an endlessly falling chord (Shepard's illusion, or Bach's canon
-/// *per tonos*): its frequency and loudness at `depth`. When a voice reaches the
-/// bottom it returns to the top, but silently, so the loop cannot be heard.
-pub fn falling_voice(voice: usize, voices: usize, depth: f64) -> (f64, f64) {
-    const LOWEST: f64 = 55.0;
-    let position = (voice as f64 - depth / 4.0).rem_euclid(voices as f64);
-    let frequency = LOWEST * 2f64.powf(position);
-    let gain = (1.0 - (2.0 * PI * position / voices as f64).cos()) / 2.0;
-    (frequency, gain)
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -294,14 +283,5 @@ mod tests {
             assert!(d >= last);
             last = d;
         }
-    }
-
-    #[test]
-    fn voices_are_silent_where_they_wrap() {
-        let (_, gain) = falling_voice(0, 6, 0.0);
-        assert!(gain < 1e-9);
-        let (f, _) = falling_voice(3, 6, 0.0);
-        let (g, _) = falling_voice(3, 6, 1.0);
-        assert!(g < f);
     }
 }

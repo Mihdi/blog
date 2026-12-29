@@ -1,7 +1,7 @@
 //! Two strays in the walls. When it is quiet they come out and walk along one
 //! edge of the window. They have no face, so all they are is what they do: the
-//! large one stops when the pointer is near and wants to know, both run when it
-//! is too near, and the small one is always late.
+//! large one stops when the pointer is near and wants to know, both run when they
+//! have been touched too often, and the small one is always late.
 //!
 //! Every step leaves a mark. Its colour is the note that the step would make,
 //! and with the sound on it does. Links answer in the same way.
@@ -10,13 +10,11 @@ use crate::{
     dom::{self, Frames, all, closest, on, root, set, sleep, window},
     sound,
 };
-use js_sys::{Array, Function, Object, Reflect};
 use std::{
     cell::{Cell, RefCell},
     rc::Rc,
 };
-use wasm_bindgen::JsCast;
-use web_sys::{Element, HtmlElement, PointerEvent};
+use web_sys::{HtmlElement, PointerEvent};
 
 /// Pixels between a stray and the edge it walks on.
 const GAP: f64 = 16.0;
@@ -77,7 +75,9 @@ pub fn start() {
             walk.set(next);
             if next.is_none() {
                 for stray in [&large, &small] {
-                    let _ = stray.class_list().remove_3("out", "resting", "curious");
+                    let _ = stray
+                        .class_list()
+                        .remove_4("out", "resting", "curious", "afraid");
                 }
             }
             next.is_some()
@@ -148,12 +148,13 @@ fn step(
     };
     let (x, y, _) = place(w.at);
     let away = (x - pointer.0).hypot(y - pointer.1);
-    w.afraid |= away < 80.0;
+    w.afraid |= large.class_list().contains("afraid") || small.class_list().contains("afraid");
+    let apart = large.class_list().contains("away") || small.class_list().contains("away");
     let curious = !w.afraid && away < 260.0 && w.patience > 0.0;
     if curious {
         w.patience -= seconds;
     }
-    let resting = !w.afraid && (curious || now < w.rest);
+    let resting = apart || !w.afraid && (curious || now < w.rest);
     if !resting {
         w.at += seconds * if w.afraid { 640.0 } else { 80.0 };
         // Every few seconds it stops for no reason.
@@ -163,7 +164,7 @@ fn step(
     }
     let gap = w.at - w.behind;
     w.hurrying = if w.hurrying { gap > 40.0 } else { gap > 120.0 };
-    if w.hurrying {
+    if w.hurrying && !apart {
         w.behind += seconds * if w.afraid { 560.0 } else { 190.0 };
     }
     let _ = large.class_list().toggle_with_force("resting", resting);
@@ -175,7 +176,7 @@ fn step(
     if beat != w.beat && w.at > 0.0 && w.at < length {
         w.beat = beat;
         let note = (w.at / length * sound::NOTES as f64) as usize;
-        echoes.ring(x, y, note);
+        echoes.ring(x, y, note, 0.3);
     }
     for (stray, at) in [(large, w.at), (small, w.behind)] {
         let (x, y, angle) = place(at);
@@ -211,7 +212,12 @@ fn answers(echoes: &Rc<Echoes>) {
             } else {
                 b.right() + 18.0
             };
-            echoes.ring(x, b.top() + b.height() / 2.0, sum as usize % sound::NOTES);
+            echoes.ring(
+                x,
+                b.top() + b.height() / 2.0,
+                sum as usize % sound::NOTES,
+                0.2,
+            );
         }
         last.replace(link);
     });
@@ -223,8 +229,8 @@ struct Echoes {
 }
 
 impl Echoes {
-    fn ring(&self, x: f64, y: f64, note: usize) {
-        sound::note(note);
+    fn ring(&self, x: f64, y: f64, note: usize, loud: f64) {
+        sound::note(note, loud);
         let Some(mark) = self.marks.get(self.next.get()) else {
             return;
         };
@@ -238,25 +244,15 @@ impl Echoes {
         });
         let size = 1.0 - note as f64 / sound::NOTES as f64 * 0.55;
         let at = format!("translate({x:.0}px,{y:.0}px)");
-        let frame = |scale: f64, opacity: f64| {
-            let frame = Object::new();
-            let _ = Reflect::set(
-                &frame,
-                &"transform".into(),
-                &format!("{at} scale({:.2})", scale * size).into(),
-            );
-            let _ = Reflect::set(&frame, &"opacity".into(), &opacity.into());
-            frame
-        };
-        let frames = Array::of2(&frame(0.25, 0.9), &frame(1.0, 0.0));
-        let timing = Object::new();
-        let _ = Reflect::set(&timing, &"duration".into(), &900.into());
-        let _ = Reflect::set(&timing, &"easing".into(), &"steps(6)".into());
-        let element: &Element = mark;
-        if let Ok(animate) = Reflect::get(element, &"animate".into())
-            && let Ok(animate) = animate.dyn_into::<Function>()
-        {
-            let _ = animate.call2(element, &frames, &timing);
-        }
+        dom::animate(
+            mark,
+            &[
+                (0.0, &format!("{at} scale({:.2})", 0.25 * size), 0.9),
+                (1.0, &format!("{at} scale({size:.2})"), 0.0),
+            ],
+            900.0,
+            0.0,
+            "steps(6)",
+        );
     }
 }

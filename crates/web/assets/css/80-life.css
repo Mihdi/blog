@@ -28,6 +28,16 @@
     @keyframes awake { 0%, 100% { opacity: 1; } 44%, 91% { opacity: 0; } 47%, 94% { opacity: 1; } }
     @keyframes asleep { 0%, 100% { opacity: 0; } 44%, 91% { opacity: 1; } 47%, 94% { opacity: 0; } }
 
+    /* They can be touched. What happens then is in crates/client/src/touch.rs. */
+    .hit { fill: none; stroke: none; pointer-events: all; cursor: pointer; }
+    .glow { cursor: pointer; pointer-events: all; }
+    .critter:hover .pose, .stray:hover .pose { animation-duration: .36s; }
+    .critter:hover .pose.two, .stray:hover .pose.two { animation-delay: -.18s; }
+    .critter.away { animation-play-state: paused !important; }
+    .away .pose { visibility: hidden; }
+    .echoes b { position: absolute; inset: 0 auto auto 0; }
+    .echoes b.pair { width: 5px; height: 11px; margin: -5px 0 0 -10px; background: currentColor; box-shadow: 15px 0 currentColor; }
+
     /* A story in forty seconds: one goes ahead, notices, waits, goes back for
        the other, and they leave together. Then the small one is first. */
     .leads, .follows { --y: 1118px; animation: leads 40s infinite; }

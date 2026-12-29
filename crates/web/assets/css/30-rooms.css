@@ -41,8 +41,8 @@
     }
     [data-layout="2"] .title {
       grid-area: title; align-self: center; --share: 48vw;
-      font-size: clamp(2.4rem, min((18vw + 14svh) * 1.35 / sqrt(var(--len)),
-        var(--share) / (var(--word) * .43)), 11rem);
+      font-size: calc(var(--fit, 1) * clamp(2.4rem, min((18vw + 14svh) * 1.35 / sqrt(var(--len)),
+        var(--share) / (var(--word) * .43)), 11rem));
     }
     [data-layout="2"] .meta { grid-area: meta; }
     [data-layout="2"] .lede { grid-area: lede; }
@@ -105,6 +105,17 @@
     /* The frame is outside the room, so it only shows from the room before. */
     box-shadow: 0 0 0 .9rem var(--wall), 0 0 0 1.1rem var(--wall-ink), 0 2rem 7rem 1rem rgb(0 0 0 / .45);
   }
+  /* The client makes titles smaller until a room fits its window, and rooms
+     that still do not fit say less. */
+  .deep .house .room { grid-template-rows: minmax(0, 1fr); }
+  .deep .inscription { min-height: 0; }
+  .deep .inscription > * { flex-shrink: 0; }
+  .deep .tight .inscription { gap: .45rem 4vw; }
+  .deep .tight .fall { display: none; }
+  .deep .tight .lede { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-size: 1em; }
+  .deep .tight :is(.search label, .meta) { font-size: .75em; }
+  .deep .tight .search input { font-size: 1.5rem; }
+  .deep .tight.vestibule .tags { flex-wrap: nowrap; }
   .deep .room.near { visibility: visible; }
   .deep .room.near:not(.current) { cursor: pointer; }
   .deep .room.near:not(.current) :is(a, input, button) { pointer-events: none; }

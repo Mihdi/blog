@@ -57,6 +57,10 @@ downloaded once, when you upload, and then served from here.
   `crates/art/src/beings.rs`. `crates/web/assets/css/80-life.css` and
   `crates/client/src/guest.rs` give them their habits. Remove the style sheet
   and the house is empty again.
+* **Music.** The tune, the chords and who plays when are in
+  `crates/music/src/piece.rs`, the instruments in `voice.rs`. There are no
+  recordings. What a creature does and says when it is touched is in
+  `crates/client/src/touch.rs` and `sound.rs`.
 * **Colours and fonts.** Edit `theme.toml`, then `docker compose restart web`.
   Each colour has a light and a dark value. The site refuses to start with a
   pair that is too faint to read or a font file that does not exist.
@@ -104,9 +108,10 @@ browser ── nginx ─┬─ web        pages, rendered on the server (Rust, a
 | --- | --- |
 | `crates/api` | the back-end |
 | `crates/web` | the front-end server, its styles and fonts |
-| `crates/client` | WebAssembly for what a server cannot do: falling, sound, light |
+| `crates/client` | WebAssembly for what a server cannot do: falling, music, light, touch |
 | `crates/content` | the article format that api and web share |
 | `crates/spiral` | the geometry of the doors |
+| `crates/music` | the piece that plays in the house, and its instruments |
 | `crates/art` | the drawings for articles without a picture, and who lives in them |
 | `deploy` | nginx, PostgreSQL, Keycloak, Prometheus, Grafana |
 

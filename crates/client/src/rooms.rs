@@ -7,7 +7,7 @@
 //! position quietly goes back to the top, so the fall never ends.
 
 use crate::{
-    dom::{self, Frames, Later, all, find, on, set, window, within},
+    dom::{self, Frames, Later, all, document, find, on, set, window, within},
     sound,
 };
 use js_sys::encode_uri_component as encode;
@@ -101,6 +101,14 @@ pub fn start() {
             frames.wake();
         });
     }
+    // Words have another size once their font is here.
+    if let Ok(ready) = document().fonts().ready() {
+        let house = house.clone();
+        wasm_bindgen_futures::spawn_local(async move {
+            let _ = wasm_bindgen_futures::JsFuture::from(ready).await;
+            house.borrow().rooms.iter().for_each(fit);
+        });
+    }
     sound::start();
     doors(&house);
     keys(&house);
@@ -182,6 +190,7 @@ impl House {
         let rooms = self.rooms.len() as f64 - if self.closed() { 0.0 } else { 1.0 };
         let track = (rooms + 0.12) * self.stride() + self.height;
         set(&dom::root(), "--track", &format!("{track:.0}px"));
+        self.rooms.iter().for_each(fit);
     }
 
     fn room(&self, i: i64) -> Option<&HtmlElement> {
@@ -233,7 +242,14 @@ impl House {
             target
         };
         h.draw();
-        sound::fall(h.depth + f64::from(h.laps) * count, gap);
+        // One lap is one climb of the music. A house without an end keeps
+        // getting closer to the top.
+        let danger = if h.closed() {
+            h.depth.rem_euclid(count) / count
+        } else {
+            1.0 - (-h.depth / 6.0).exp()
+        };
+        sound::fall(danger, h.depth.round() as i64, moving);
         moving
     }
 
@@ -299,6 +315,44 @@ impl House {
 
     fn go(&self, room: f64) {
         scroll(room.max(0.0) * self.stride(), true);
+    }
+}
+
+/// Makes the title of a room smaller until its words fit between the walls.
+fn fit(room: &HtmlElement) {
+    let Some(inscription) = within(room, ".inscription") else {
+        return;
+    };
+    let _ = room.class_list().remove_1("tight");
+    let padding = |side: &str| {
+        let style = window().get_computed_style(&inscription).ok().flatten();
+        style
+            .and_then(|s| s.get_property_value(side).ok())
+            .and_then(|v| v.trim_end_matches("px").parse::<f64>().ok())
+            .unwrap_or(0.0) as i32
+    };
+    let first = inscription.offset_top() + padding("padding-top");
+    let last = inscription.offset_top() + inscription.offset_height() - padding("padding-bottom");
+    let words = all(&inscription, ".inscription > *");
+    let fits = || {
+        words
+            .iter()
+            .filter(|w| w.offset_height() > 0)
+            .all(|w| w.offset_top() >= first - 2 && w.offset_top() + w.offset_height() <= last + 2)
+    };
+    for share in [100, 90, 80, 70, 62, 54, 46, 38] {
+        set(room, "--fit", &format!("{}", f64::from(share) / 100.0));
+        if fits() {
+            return;
+        }
+        // Rather fewer words than a title nobody notices.
+        if share == 62 {
+            let _ = room.class_list().add_1("tight");
+            set(room, "--fit", "0.8");
+            if fits() {
+                return;
+            }
+        }
     }
 }
 
@@ -523,6 +577,9 @@ fn announce(h: &House, filtered: bool) {
         .unwrap_or_default()
         .replace("{n}", &total);
     found.set_text_content(filtered.then_some(text.as_str()));
+    if let Some(room) = h.rooms.first() {
+        fit(room);
+    }
     h.show_depth(h.here.max(0));
 }
 

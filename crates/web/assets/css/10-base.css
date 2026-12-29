@@ -40,9 +40,9 @@
     --share: 43vw;
     font-family: var(--font-display);
     font-weight: 340;
-    font-size: clamp(2.4rem, min(
+    font-size: calc(var(--fit, 1) * clamp(2.4rem, min(
       (22vw + 22svh) * 1.5 / sqrt(var(--len)),
-      var(--share) / (var(--word) * .43)), 16rem);
+      var(--share) / (var(--word) * .43)), 16rem));
     line-height: .86;
     /* The letters hang below their line. */
     padding-block-end: .13em;
@@ -53,18 +53,18 @@
   @media (max-aspect-ratio: 1/1) {
     .title {
       --share: 84vw;
-      font-size: clamp(2.4rem, min(
+      font-size: calc(var(--fit, 1) * clamp(2.4rem, min(
         (30vw + 14svh) * 1.35 / sqrt(var(--len)),
-        var(--share) / (var(--word) * .43)), 12rem);
+        var(--share) / (var(--word) * .43)), 12rem));
     }
   }
   :lang(ar) .title:not(:lang(en, fr, es, aeb)), .title:lang(ar) {
     font-weight: 400;
     line-height: 1.32;
     letter-spacing: 0;
-    font-size: clamp(2.2rem, min(
+    font-size: calc(var(--fit, 1) * clamp(2.2rem, min(
       (22vw + 22svh) * 1.05 / sqrt(var(--len)),
-      var(--share) / (var(--word) * .5)), 11rem);
+      var(--share) / (var(--word) * .5)), 11rem));
   }
 
   .lede { font-size: 1.18em; line-height: 1.42; text-wrap: pretty; max-width: 34em; }
