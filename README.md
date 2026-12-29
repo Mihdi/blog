@@ -53,8 +53,10 @@ downloaded once, when you upload, and then served from here.
 * **Words.** Every text of the site, in all five languages, can be changed in
   the browser under *Texts*, including the "About me" page, which holds
   placeholder text for now. The originals are in `locales/strings.toml`.
-* **Creatures.** They live in `crates/web/assets/css/80-life.css`. Remove that
-  file and the house is empty again.
+* **Creatures.** Each is a few loose squares, drawn in characters in
+  `crates/art/src/beings.rs`. `crates/web/assets/css/80-life.css` and
+  `crates/client/src/guest.rs` give them their habits. Remove the style sheet
+  and the house is empty again.
 * **Colours and fonts.** Edit `theme.toml`, then `docker compose restart web`.
   Each colour has a light and a dark value. The site refuses to start with a
   pair that is too faint to read or a font file that does not exist.

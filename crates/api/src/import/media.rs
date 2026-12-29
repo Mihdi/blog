@@ -14,6 +14,7 @@ use std::{
     io::{BufReader, Cursor, Read},
     net::IpAddr,
     path::{Path, PathBuf},
+    sync::atomic::{AtomicU64, Ordering},
     time::Duration,
 };
 use tokio::io::AsyncWriteExt;
@@ -238,8 +239,12 @@ fn keep(root: &Path, path: &Path, any_file: bool) -> anyhow::Result<Kept> {
     let target = disk_path(root, &file);
     std::fs::create_dir_all(target.parent().unwrap_or(root))?;
     if !target.exists() {
-        // Written beside its final name first, so a crash cannot leave half a file.
-        let partial = target.with_extension("part");
+        // Written beside its final name first, so a crash cannot leave half a
+        // file. An article may hold the same picture twice, and both arrive at
+        // once, so each writes its own.
+        static TURN: AtomicU64 = AtomicU64::new(0);
+        let turn = TURN.fetch_add(1, Ordering::Relaxed);
+        let partial = target.with_extension(format!("{turn}.part"));
         std::fs::copy(path, &partial)?;
         std::fs::rename(&partial, &target)?;
     }
@@ -502,6 +507,21 @@ mod tests {
             assert!(disk_path(dir.path(), name).exists());
         }
         assert_eq!(keep(dir.path(), &source, false).unwrap().file, kept.file);
+    }
+
+    #[test]
+    fn the_same_picture_can_arrive_twice_at_once() {
+        for _ in 0..20 {
+            let dir = tempfile::tempdir().unwrap();
+            let source = dir.path().join("a");
+            std::fs::write(&source, "<svg xmlns='http://www.w3.org/2000/svg'/>").unwrap();
+            std::thread::scope(|s| {
+                let both = [(); 8].map(|()| s.spawn(|| keep(dir.path(), &source, false)));
+                for one in both {
+                    one.join().unwrap().unwrap();
+                }
+            });
+        }
     }
 
     #[test]

@@ -2,7 +2,7 @@
 
 @layer house {
   /* Nobody is home until 80-life.css wakes them. */
-  .critter, .glow, .flip, .moth, .lizard, .spider, .resident { visibility: hidden; }
+  .critter, .glow, .flip, .flutter, .stray, .echoes, .climber, .lurker, .resident { visibility: hidden; }
 
   [data-tone] { --focus: var(--accent); }
   html[data-tone] {

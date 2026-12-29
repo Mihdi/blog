@@ -8,6 +8,11 @@
 //! `drift`, `glow`, or `critter` for the inhabitants) and the style sheet of
 //! the site moves it; without one, the inhabitants are simply not at home.
 
+mod beings;
+
+pub use beings::{CORNER, FOLD, GAP, LARGE, SMALL, TWO, portrait};
+
+use beings::being;
 use std::f64::consts::PI;
 use std::fmt::Write;
 
@@ -83,7 +88,7 @@ fn whirl(dice: &mut Dice) -> String {
     for (i, path) in depths.iter().enumerate() {
         let _ = write!(out, "<path class=\"tide\" style=\"--i:{i}\" d=\"{path}\"/>");
     }
-    out + "</g>" + &inhabitants("M-60 798H1260", 150.0, 1, SNAIL)
+    out + "</g>" + &inhabitants("M-60 800H1260", 44, 0.6, &[(GAP, 6)], 7)
 }
 
 /// Truchet tiles with several lanes: one tile, two rotations, endless rivers.
@@ -119,7 +124,7 @@ fn arcs(dice: &mut Dice) -> String {
     let (river, bends) = longest_river(&tiles, cells as usize, size);
     format!(
         "<path stroke-width=\"5\" d=\"{path}\"/>{}",
-        inhabitants(&river, bends as f64 * 2.6, 2, FISH)
+        inhabitants(&river, bends * 5, 0.5, &[(LARGE, 14), (SMALL, 11)], 7)
     )
 }
 
@@ -167,31 +172,20 @@ fn longest_river(tiles: &[bool], n: usize, size: f64) -> (String, usize) {
     best
 }
 
-const FISH: &str = "<path class=\"tail\" d=\"M-16 0L-44-16L-36 0L-44 16Z\"/>\
-    <path d=\"M36 0C20-20-8-16-24 0C-8 16 20 20 36 0Z\"/>\
-    <circle class=\"eye\" cx=\"22\" cy=\"-3\" r=\"3\"/>";
-
-const ANT: &str = "<g class=\"legs\" stroke-width=\"2.5\"><path d=\"M-3-3L-12-14M1-3L1-15M5-3L14-14\"/>\
-    <path d=\"M-3 3L-12 14M1 3L1 15M5 3L14 14\"/></g>\
-    <path d=\"M-20 0a9 7 0 1 0 18 0a9 7 0 1 0-18 0M-4 0a5 4 0 1 0 10 0a5 4 0 1 0-10 0M6 0a7 6 0 1 0 14 0a7 6 0 1 0-14 0\"/>";
-
-const BEETLE: &str = "<g class=\"legs\" stroke-width=\"3\"><path d=\"M-10-10L-18-24M0-12L2-27M10-9L20-22\"/>\
-    <path d=\"M-10 10L-18 24M0 12L2 27M10 9L20 22\"/></g>\
-    <path d=\"M14-9a10 9 0 0 1 0 18z\"/><path d=\"M14 0A19 15 0 1 1 14-1zM14 0H-23\"/>";
-
-const SNAIL: &str = "<path d=\"M-44 0C-30-12 10-8 24-12C30-22 32-30 40-30C50-28 46 0 34 0z\"/>\
-    <path d=\"M38-28L36-44M44-28L50-42\" fill=\"none\" class=\"horns\"/>\
-    <circle cx=\"-6\" cy=\"-28\" r=\"22\"/>\
-    <path class=\"shell\" fill=\"none\" d=\"M-6-28a5 5 0 0 1 10 0a10 10 0 0 1-20 0a14 14 0 0 1 28 0\"/>";
-
-/// A few of the same kind, one after the other on one way.
-fn inhabitants(way: &str, seconds: f64, count: usize, body: &str) -> String {
-    let mut out = format!("<g class=\"life\" style=\"--way:path('{way}');--time:{seconds:.0}s\">");
-    for i in 0..count {
-        let late = seconds * i as f64 / count as f64 + 2.0;
+/// Beings on one way. They do not glide: they take `steps` steps from one end
+/// to the other. Each comes with how many steps it is ahead of the start, so a
+/// difference of a few steps makes one follow the other.
+fn inhabitants(way: &str, steps: usize, pace: f64, who: &[(usize, usize)], size: i32) -> String {
+    let seconds = steps as f64 * pace;
+    let mut out = format!(
+        "<g class=\"life\" style=\"--way:path('{way}');--time:{seconds:.1}s;--steps:{steps}\">"
+    );
+    for (kind, ahead) in who {
         let _ = write!(
             out,
-            "<g class=\"critter\" style=\"animation-delay:-{late:.0}s\">{body}</g>"
+            "<g class=\"critter k{kind}\" style=\"animation-delay:-{:.1}s\">{}</g>",
+            *ahead as f64 * pace,
+            being(*kind, size)
         );
     }
     out + "</g>"
@@ -262,7 +256,7 @@ fn cubes(dice: &mut Dice) -> String {
             if i % 2 == 0 { 2.0 * r } else { 2.5 * r }
         );
     }
-    let beetles = inhabitants(&way, 44.0, 2, BEETLE);
+    let beetles = inhabitants(&way, (2 * cols) as usize, 0.8, &[(CORNER, 9), (TWO, 4)], 7);
     format!(
         "<g stroke-width=\"2\" fill=\"currentColor\"><path fill-opacity=\".1\" d=\"{}\"/>\
          <path fill-opacity=\".34\" d=\"{}\"/><path fill-opacity=\".72\" d=\"{}\"/>\
@@ -312,12 +306,16 @@ fn hilbert(dice: &mut Dice) -> String {
     }
     let turn = dice.below(4) * 90;
     let thick = 9.0 + dice.unit() * 9.0;
+    let procession: Vec<_> = [40, 41, 42, 43, 44, 45, 330, 331, 332, 640]
+        .map(|ahead| (SMALL, ahead))
+        .to_vec();
     format!(
         "<g transform=\"rotate({turn} {0} {0})\"><path stroke-width=\"{thick:.1}\" \
          stroke-linejoin=\"round\" d=\"{path}\"/></g>\
          <g class=\"life\" transform=\"rotate({turn} {0} {0})\">{1}</g>",
         W / 2.0,
-        inhabitants(&path, 640.0, 14, ANT)
+        // Alone, each is a square. In a row, they are somebody.
+        inhabitants(&path, n * n - 1, 0.3, &procession, 7)
     )
 }
 
@@ -370,25 +368,22 @@ fn arches(dice: &mut Dice) -> String {
                     let i = row * cols as i32 + col as i32;
                     let _ = write!(
                         glows,
-                        "<path class=\"glow\" style=\"--i:{i}\" d=\"{arch}\"/>"
+                        // Lit from behind, and two dark squares in it.
+                        "<g class=\"glow\" style=\"--i:{i}\"><path d=\"{arch}\"/>\
+                         <path class=\"look\" d=\"M{:.0} {:.0}h8v14h-8zm20 0h8v14h-8z\"/></g>",
+                        x - 14.0,
+                        spring - 2.0
                     );
                 }
             }
         }
     }
-    // The watchman does his round on the lower floor.
+    // The large one has somewhere to be. The small one is not sure.
     format!(
-        "<path stroke-width=\"3\" d=\"{path}\"/>{glows}{}",
-        "<g class=\"critter mouse\"><path class=\"tail\" fill=\"none\" stroke-width=\"4\" d=\"M-28-8C-48 0-54-22-74-12\"/>\
-         <g class=\"legs\" stroke-width=\"5\"><path d=\"M-16-6V2M12-6V2\"/><path d=\"M-8-6V2M20-6V2\"/></g>\
-         <path d=\"M-32-4C-34-34 0-38 14-28C26-28 38-14 42-8C38-3 10-2-32-4z\"/><circle cx=\"14\" cy=\"-29\" r=\"8\"/>\
-         <circle class=\"eye\" cx=\"28\" cy=\"-15\" r=\"2.6\"/></g>\
-         <g class=\"critter watchman\"><g class=\"step\">\
-         <path class=\"leg\" d=\"M-6-42h12l1 42h-12z\"/><path class=\"leg\" d=\"M-6-42h12l1 42h-12z\"/></g>\
-         <path d=\"M-9-112h18l13 76h-44z\"/><circle cy=\"-126\" r=\"13\"/>\
-         <path d=\"M-20-134h40l-9-5l-2-15h-18l-2 15z\"/>\
-         <g class=\"lantern\"><path d=\"M4-96L34-82V-70\" fill=\"none\" stroke-width=\"5\"/>\
-         <path class=\"light\" d=\"M26-70h16l3 22h-22z\"/></g></g>"
+        "<path stroke-width=\"3\" d=\"{path}\"/>{glows}\
+         <g class=\"critter leads\">{}</g><g class=\"critter follows\">{}</g>",
+        being(LARGE, 11),
+        being(SMALL, 11)
     )
 }
 

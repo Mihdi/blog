@@ -185,11 +185,11 @@ pub fn mural(card: &ArticleCard, eager: bool) -> Markup {
     match &card.cover {
         Some(cover) => html! {
             (render::picture(cover, "(min-width: 60rem) 56vw, 100vw", "mural-photo", eager))
-            (icons::spider())
+            (icons::climber())
         },
         None => html! {
             (raw(art::mural(card.seq.unsigned_abs())))
-            @if card.seq % 6 == 3 { (icons::spider()) }
+            @if card.seq % 6 == 3 { (icons::climber()) }
         },
     }
 }

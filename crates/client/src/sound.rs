@@ -7,6 +7,11 @@ use std::cell::RefCell;
 use web_sys::{AudioContext, Event, GainNode, OscillatorNode, OscillatorType};
 
 const VOICES: usize = 7;
+/// Five notes that sound well in any order, from low to high over two octaves.
+const SCALE: [f64; 10] = [
+    220.0, 247.5, 277.2, 330.0, 370.0, 440.0, 495.0, 554.4, 660.0, 740.0,
+];
+pub const NOTES: usize = SCALE.len();
 /// An open fifth and a ninth, so the chord is neither glad nor sad.
 const CHORD: [f64; 3] = [1.0, 1.5, 2.25];
 
@@ -95,5 +100,26 @@ pub fn fall(depth: f64, speed: f64) {
                 .gain()
                 .set_target_at_time((loudness / 3.0) as f32, now, 0.05);
         }
+    });
+}
+
+/// One short, square note, if the sound is on.
+pub fn note(k: usize) {
+    ORGAN.with_borrow(|organ| {
+        let Some(o) = organ.as_ref().filter(|o| o.on) else {
+            return;
+        };
+        let (Ok(voice), Ok(gain)) = (o.context.create_oscillator(), o.context.create_gain()) else {
+            return;
+        };
+        let now = o.context.current_time();
+        voice.set_type(OscillatorType::Square);
+        voice.frequency().set_value(SCALE[k % NOTES] as f32);
+        gain.gain().set_value(0.022);
+        let _ = gain.gain().set_target_at_time(0.0, now + 0.03, 0.06);
+        let _ = voice.connect_with_audio_node(&gain);
+        let _ = gain.connect_with_audio_node(&o.context.destination());
+        let _ = voice.start();
+        let _ = voice.stop_with_when(now + 0.5);
     });
 }

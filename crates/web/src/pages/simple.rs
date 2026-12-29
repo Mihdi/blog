@@ -1,4 +1,4 @@
-use super::{Visit, cookie, failed, layout::Frame, measure, preferred, respond, to};
+use super::{Visit, cookie, failed, icons, layout::Frame, measure, preferred, respond, to};
 use crate::{api::ApiError, render, state::App};
 use axum::{
     Form, Json,
@@ -161,6 +161,7 @@ fn letter(visit: &Visit, form: &Contact, outcome: Option<&str>) -> Markup {
                 p.lede { (t.get("contact.intro")) }
             }
             div.desk {
+                (icons::lurker())
                 div.slot aria-hidden="true" {}
                 form.letter method="post" action=(format!("/{}/contact", t.lang)) {
                     p.line {
