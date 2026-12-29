@@ -1,6 +1,9 @@
 /* The four walls that stay while the visitor walks. */
 
 @layer house {
+  /* Nobody is home until 80-life.css wakes them. */
+  .critter, .glow, .flip, .moth, .lizard, .spider, .resident { visibility: hidden; }
+
   [data-tone] { --focus: var(--accent); }
   html[data-tone] {
     --ground: var(--wall);
@@ -72,10 +75,13 @@
   .tongues a:is(:hover, [aria-current]) { color: var(--accent); }
   .tongues .untranslated { opacity: .65; }
 
-  .plan {
-    position: absolute; inset-block-end: 1rem; inset-inline-start: 1.1rem;
-    color: var(--wall-ink); stroke-width: 1.4; scale: var(--dir) 1;
+  .map {
+    inset-block-end: .7rem; inset-inline-start: .7rem; display: flex; align-items: center;
+    padding: .3rem .4rem; background: var(--wall); transition: background-color .5s, translate .45s var(--ease);
   }
+  .map span { background: none; padding: 0 .25em; }
+  .map:hover span, .map:focus-visible span { padding-inline: .5em; }
+  .plan { color: var(--wall-ink); stroke-width: 1.4; scale: var(--dir) 1; }
   .plan rect { stroke: none; }
   .plan .here { fill: var(--accent); }
 
@@ -106,8 +112,10 @@
       inset-block-end: max(.4rem, env(safe-area-inset-bottom));
       inset-inline: .4rem auto; margin: 0;
     }
-    .plan { inset-inline: 0; margin-inline: auto; inset-block-end: .7rem; background: var(--wall); }
-    html:is([data-place="article"], [data-place="home"]) .plan { display: none; }
+    .map { inset-inline: 0; margin-inline: auto; width: 2.75rem; min-width: 0; height: 2.75rem; justify-content: center; }
+    .map span { position: absolute; opacity: 0; pointer-events: none; }
+    html[data-place="home"] .map { translate: -2.2rem 0; }
+    .downward .walls:not(:focus-within) .map { translate: 0 130%; }
     .downward .walls:not(:focus-within) .east { translate: 0 130%; }
     .downward .walls:not(:focus-within) :is(.north, .switches) { translate: 0 -130%; }
   }
@@ -119,5 +127,5 @@
   html[data-place="admin"] .walls {
     --wall: var(--paper); --wall-ink: var(--ink); --accent: var(--house); position: absolute;
   }
-  html[data-place="admin"] :is(.plan, .east, .south, .sound) { display: none; }
+  html[data-place="admin"] :is(.east, .south, .sound) { display: none; }
 }

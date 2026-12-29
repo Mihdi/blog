@@ -26,7 +26,7 @@ pub async fn receive(
         .any(|w| lower.contains(w));
     let known_page = matches!(
         event.page.as_str(),
-        "home" | "article" | "about" | "contact"
+        "home" | "plan" | "article" | "about" | "contact"
     );
     if agent.is_empty() || robot || !known_page {
         return Ok(StatusCode::NO_CONTENT);

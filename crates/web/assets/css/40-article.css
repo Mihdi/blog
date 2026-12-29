@@ -220,11 +220,10 @@
     padding: 0 1.3rem 3rem; text-align: center; font-family: var(--font-display); font-size: 2.4rem;
   }
   .descent {
-    position: fixed; z-index: 45; inset-block-end: 1rem; inset-inline-start: 1.1rem;
+    position: fixed; z-index: 45; inset-block-end: 4.4rem; inset-inline-start: 1.1rem;
     color: var(--wall-ink); stroke-width: 1;
   }
   .reading .descent { color: var(--ink); }
-  html[data-place="article"] .plan { display: none; }
   @media (max-width: 66rem) { .descent { display: none; } }
 
   @media print {

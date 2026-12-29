@@ -50,6 +50,7 @@ pub struct Search<'a> {
     pub q: &'a str,
     pub tag: &'a str,
     pub page: i64,
+    pub per_page: u8,
 }
 
 impl Api {
@@ -76,12 +77,13 @@ impl Api {
     }
 
     pub async fn articles(&self, s: Search<'_>) -> Result<Page<ArticleCard>> {
-        let page = s.page.to_string();
+        let (page, per_page) = (s.page.to_string(), s.per_page.to_string());
         let query = [
             ("lang", s.lang.code()),
             ("q", s.q),
             ("tag", s.tag),
             ("page", &page),
+            ("per_page", &per_page),
         ];
         json(self.get("/articles").query(&query)).await
     }

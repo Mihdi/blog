@@ -53,6 +53,8 @@ downloaded once, when you upload, and then served from here.
 * **Words.** Every text of the site, in all five languages, can be changed in
   the browser under *Texts*, including the "About me" page, which holds
   placeholder text for now. The originals are in `locales/strings.toml`.
+* **Creatures.** They live in `crates/web/assets/css/80-life.css`. Remove that
+  file and the house is empty again.
 * **Colours and fonts.** Edit `theme.toml`, then `docker compose restart web`.
   Each colour has a light and a dark value. The site refuses to start with a
   pair that is too faint to read or a font file that does not exist.
@@ -103,7 +105,7 @@ browser ── nginx ─┬─ web        pages, rendered on the server (Rust, a
 | `crates/client` | WebAssembly for what a server cannot do: falling, sound, light |
 | `crates/content` | the article format that api and web share |
 | `crates/spiral` | the geometry of the doors |
-| `crates/art` | the drawings for articles without a picture |
+| `crates/art` | the drawings for articles without a picture, and who lives in them |
 | `deploy` | nginx, PostgreSQL, Keycloak, Prometheus, Grafana |
 
 The back-end turns Markdown into a tree of typed blocks at upload. The

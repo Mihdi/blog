@@ -371,6 +371,10 @@ fn keys(house: &Shared) {
         if event.ctrl_key() || event.meta_key() || event.alt_key() {
             return;
         }
+        // The plan lies over the house and has its own scrolling.
+        if find(":popover-open").is_some() {
+            return;
+        }
         let writing = dom::closest(&event, "input, textarea, select").is_some();
         let on_control = dom::closest(&event, "a, button, summary").is_some();
         let h = house.borrow();

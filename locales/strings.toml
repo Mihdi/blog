@@ -62,6 +62,20 @@ es  = "Sobre mí"
 ar  = "عنّي"
 aeb = "3leya"
 
+[nav.plan]
+en  = "All rooms"
+fr  = "Toutes les pièces"
+es  = "Todas las salas"
+ar  = "كل الغرف"
+aeb = "Lebyout lkoll"
+
+[nav.plan_hint]
+en  = "See many articles at once"
+fr  = "Voir plusieurs articles à la fois"
+es  = "Ver varios artículos a la vez"
+ar  = "شاهد عدّة مقالات معًا"
+aeb = "Chouf barcha maqalet m3a b3adhhom"
+
 [nav.contact]
 en  = "Write to me"
 fr  = "M’écrire"
@@ -864,3 +878,17 @@ fr  = "Sujets (étiquettes)"
 es  = "Temas (etiquetas)"
 ar  = "المواضيع (الوسوم)"
 aeb = "Mawadhi3 (tags)"
+
+[nav.plan_title]
+en  = "The whole house"
+fr  = "Toute la maison"
+es  = "La casa entera"
+ar  = "البيت كلّه"
+aeb = "Eddar lkoll"
+
+[nav.plan_close]
+en  = "Fold it up"
+fr  = "Replier"
+es  = "Plegar"
+ar  = "اطوِه"
+aeb = "Atwiha"

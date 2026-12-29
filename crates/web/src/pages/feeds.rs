@@ -63,7 +63,7 @@ pub async fn sitemap(State(app): State<App>) -> Response {
         (DECLARATION)
         urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" {
             @for lang in Lang::ALL {
-                @for page in ["", "/about", "/contact"] { url { loc { (base) "/" (lang) (page) } } }
+                @for page in ["", "/plan", "/about", "/contact"] { url { loc { (base) "/" (lang) (page) } } }
             }
             @for a in &articles {
                 @for lang in &a.langs {

@@ -2,12 +2,10 @@
    it moves for visitors who ask for less motion. Colours come from the room. */
 
 @layer life {
-  .critter, .glow, .flip, .moth, .lizard, .spider, .resident { visibility: hidden; }
-
   @media (prefers-reduced-motion: no-preference) {
     /* Inside the murals. Only the room one stands in is awake; the others hold
        their breath, so walking through the house stays smooth. */
-    .deep .room:not(.current) .mural * { animation-play-state: paused !important; }
+    .deep .room:not(.current) .mural *, .chamber:not(:hover, :focus-visible) .mural * { animation-play-state: paused !important; }
 
     .critter { visibility: visible; fill: var(--accent); stroke: var(--wall); stroke-width: 2; }
     .critter .eye { fill: var(--wall); stroke: none; }

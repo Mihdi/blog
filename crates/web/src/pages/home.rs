@@ -52,6 +52,7 @@ pub async fn page(visit: Visit, Query(wanted): Query<Wanted>) -> Response {
         q: &wanted.q,
         tag: &wanted.tag,
         page: wanted.page(),
+        per_page: 8,
     };
     let (found, tags) = tokio::join!(visit.app.api.articles(search), visit.app.api.tags());
     let (found, tags) = match (found, tags) {
@@ -82,6 +83,7 @@ pub async fn rooms(visit: Visit, Query(wanted): Query<Wanted>) -> Response {
         q: &wanted.q,
         tag: &wanted.tag,
         page: wanted.page(),
+        per_page: 8,
     };
     match visit.app.api.articles(search).await {
         Ok(found) => Html(batch(&visit, &wanted, &found).into_string()).into_response(),

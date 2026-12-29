@@ -7,6 +7,7 @@ mod dom;
 mod guest;
 mod letter;
 mod light;
+mod plan;
 mod reading;
 mod rooms;
 mod sound;
@@ -24,13 +25,14 @@ pub fn start() {
     walls();
     admin::start();
     rooms::start();
+    plan::start();
     guest::start();
     visits::start();
 }
 
 /// On long pages the walls step aside while one walks down.
 fn walls() {
-    if dom::find(".prose, .postbox").is_none() {
+    if dom::find(".prose, .postbox, .whole").is_none() {
         return;
     }
     let position = || dom::window().scroll_y().unwrap_or(0.0);

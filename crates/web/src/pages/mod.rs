@@ -7,6 +7,7 @@ mod feeds;
 mod home;
 mod icons;
 mod layout;
+mod plan;
 mod simple;
 
 use crate::{api::ApiError, auth, i18n::Texts, security, state::App};
@@ -43,6 +44,8 @@ pub fn router(app: App) -> Router {
         .route("/{lang}", get(home::page))
         .route("/{lang}/rooms", get(home::rooms))
         .route("/{lang}/articles/{slug}", get(article::page))
+        .route("/{lang}/plan", get(plan::page))
+        .route("/{lang}/plan/rooms", get(plan::rooms))
         .route("/{lang}/about", get(simple::about))
         .route("/{lang}/contact", get(simple::contact).post(simple::send))
         .route("/{lang}/feed.xml", get(feeds::atom))

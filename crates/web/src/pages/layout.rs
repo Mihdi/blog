@@ -152,9 +152,27 @@ impl<'a> Frame<'a> {
                                 }
                             }
                         }
-                        (icons::plan(self.place))
+                        @if self.place != "admin" {
+                            a.wall.map href=(format!("/{lang}/plan")) title=(t.get("nav.plan_hint"))
+                                aria-current=[(self.place == "plan").then_some("page")] {
+                                (icons::plan(self.place))
+                                span { (t.get("nav.plan")) }
+                            }
+                        }
                     }
                     (content)
+                    @if self.place != "admin" && self.place != "plan" {
+                        div #plan.unfolded popover role="dialog" aria-labelledby="plan-title" tabindex="-1"
+                            data-rooms=(format!("/{lang}/plan/rooms")) {
+                            header {
+                                h2 #plan-title { (t.get("nav.plan_title")) }
+                                button type="button" popovertarget="plan" popovertargetaction="hide" {
+                                    (t.get("nav.plan_close"))
+                                }
+                            }
+                            div.chambers aria-live="polite" {}
+                        }
+                    }
                 }
             }
         }

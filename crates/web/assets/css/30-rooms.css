@@ -125,6 +125,7 @@
   .depth .again { display: none; font-family: var(--font-text); }
   .depth.looped .again { display: inline; }
   @media (max-width: 52rem) {
-    .depth { inset-inline: 0; margin-inline: auto; width: max-content; }
+    .depth { inset-inline: 0; margin-inline: auto; width: max-content; translate: 1.9rem 0; }
+    .depth .again { display: none !important; }
   }
 }

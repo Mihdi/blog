@@ -8,7 +8,10 @@ use web_sys::Event;
 
 pub fn start() {
     let page = root().get_attribute("data-place").unwrap_or_default();
-    let counted = matches!(page.as_str(), "home" | "article" | "about" | "contact");
+    let counted = matches!(
+        page.as_str(),
+        "home" | "plan" | "article" | "about" | "contact"
+    );
     let refuses = |name: &str| {
         Reflect::get(&window().navigator(), &name.into())
             .is_ok_and(|v| v.as_bool() == Some(true) || v.as_string().as_deref() == Some("1"))
