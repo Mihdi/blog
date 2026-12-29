@@ -1,0 +1,17 @@
+strange-loops.tar.gz
+├── metadata.toml
+├── en.md            one file per language: en, fr, es, ar, aeb (or tn)
+├── fr.md
+└── images/loop.png  used as ![A loop](images/loop.png)
+
+# metadata.toml
+image = "images/loop.png"
+tags  = ["logic", "music"]
+
+[title]
+en = "Strange loops"
+fr = "Boucles étranges"
+
+[description]
+en = "Climbing down, and arriving where you began."
+fr = "Descendre, et revenir au point de départ."

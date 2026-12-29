@@ -1,0 +1,55 @@
+use crate::render::raw;
+use maud::{Html as Markup, html};
+
+/// The plan of the house, with the visitor in it.
+pub fn plan(place: &str) -> Markup {
+    let on = |p: &str| if p == place { "here" } else { "" };
+    html! {
+        svg.plan viewBox="0 0 34 34" width="34" height="34" aria-hidden="true" {
+            path.walls d="M1 1h20v7M21 13v8h-6M10 21H1V1M21 5h12v12H21M5 21v12h15V21" {}
+            rect.resident x="-1.5" y="-1.5" width="3" height="3" {}
+            rect class=(on("home")) x="4" y="4" width="14" height="14" {}
+            rect class=(on("article")) x="8" y="8" width="6" height="6" {}
+            rect class=(on("about")) x="24" y="8" width="6" height="6" {}
+            rect class=(on("contact")) x="9" y="24" width="7" height="6" {}
+        }
+    }
+}
+
+pub fn lamp() -> Markup {
+    html! {
+        svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" {
+            path d="M12 2v5" {}
+            path.shade d="M5 15a7 8 0 0 1 14 0z" {}
+            path.rays d="M12 18v3M7 17.500l-2 3M17 17.500l2 3" {}
+        }
+    }
+}
+
+pub fn sound() -> Markup {
+    html! {
+        svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" {
+            path d="M3 12c1.500-7 3-7 4.500 0s3 7 4.500 0 3-7 4.500 0 3 5 4.500 0" {}
+        }
+    }
+}
+
+/// Two that live in the walls and come out when it is quiet, and the marks that
+/// their steps leave. The client moves them.
+pub fn stray() -> Markup {
+    html! {
+        div.stray aria-hidden="true" { (raw(art::portrait(art::LARGE))) }
+        div.stray.shy aria-hidden="true" { (raw(art::portrait(art::SMALL))) }
+        div.echoes aria-hidden="true" { @for _ in 0..10 { i {} } }
+    }
+}
+
+/// Hangs from the ceiling of rooms with a photograph, and of the ringed one.
+pub fn climber() -> Markup {
+    html! { span.climber aria-hidden="true" { (raw(art::portrait(art::TWO))) } }
+}
+
+/// Looks out from under the door on the contact page.
+pub fn lurker() -> Markup {
+    html! { span.lurker aria-hidden="true" { (raw(art::portrait(art::TWO))) } }
+}

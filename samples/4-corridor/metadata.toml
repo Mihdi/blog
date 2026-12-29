@@ -1,0 +1,10 @@
+image = "images/corridor.jpg"
+tags = ["fiction", "sample"]
+
+[title]
+en = "The corridor was not there on Monday"
+fr = "Le couloir n’était pas là lundi"
+
+[description]
+en = "A short account of a house that measures more on the inside, by the person who measured it."
+fr = "Bref récit d’une maison plus grande dedans que dehors, par la personne qui l’a mesurée."

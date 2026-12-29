@@ -1,0 +1,95 @@
+/* The style sheets are joined in the order of their names. Colours and fonts
+   are not here: they come from theme.toml, as custom properties. */
+
+@layer base, house, rooms, article, pages, admin, plan, motion, life;
+
+@layer base {
+  *, ::before, ::after { box-sizing: border-box; margin: 0; }
+
+  html {
+    --edge: clamp(2.75rem, 4.5vw, 4.5rem);
+    --dir: 1;
+    --ease: cubic-bezier(.65, 0, .15, 1);
+    background: var(--ground, var(--paper));
+    color: var(--ink);
+    font: 400 clamp(1.0625rem, .98rem + .3vw, 1.25rem) / 1.62 var(--font-text);
+    font-optical-sizing: auto;
+    text-size-adjust: none;
+    scrollbar-color: color-mix(in oklab, currentColor 35%, transparent) transparent;
+    -webkit-tap-highlight-color: transparent;
+  }
+  html[dir="rtl"] { --dir: -1; line-height: 1.9; }
+
+  body { min-height: 100svh; overflow-wrap: break-word; }
+
+  img, video, svg, iframe { display: block; max-width: 100%; }
+  img, video { height: auto; }
+  svg { fill: none; stroke: currentColor; }
+
+  a { color: inherit; text-underline-offset: .18em; text-decoration-thickness: .06em; }
+  ul, ol { padding: 0; list-style: none; }
+  button, input, textarea { font: inherit; color: inherit; letter-spacing: inherit; }
+  button { cursor: pointer; background: none; border: 0; padding: 0; }
+  summary { cursor: pointer; }
+  [hidden] { display: none !important; }
+  main:focus { outline: none; }
+  :focus-visible { outline: .15rem solid var(--focus, var(--house)); outline-offset: .25rem; }
+  ::selection { background: var(--house); color: var(--paper); }
+
+  .title {
+    --share: 43vw;
+    font-family: var(--font-display);
+    font-weight: 340;
+    font-size: calc(var(--fit, 1) * clamp(2.4rem, min(
+      (22vw + 22svh) * 1.5 / sqrt(var(--len)),
+      var(--share) / (var(--word) * .43)), 16rem));
+    line-height: .86;
+    /* The letters hang below their line. */
+    padding-block-end: .13em;
+    letter-spacing: -.022em;
+    text-wrap: balance;
+    overflow-wrap: normal;
+  }
+  @media (max-aspect-ratio: 1/1) {
+    .title {
+      --share: 84vw;
+      font-size: calc(var(--fit, 1) * clamp(2.4rem, min(
+        (30vw + 14svh) * 1.35 / sqrt(var(--len)),
+        var(--share) / (var(--word) * .43)), 12rem));
+    }
+  }
+  :lang(ar) .title:not(:lang(en, fr, es, aeb)), .title:lang(ar) {
+    font-weight: 400;
+    line-height: 1.32;
+    letter-spacing: 0;
+    font-size: calc(var(--fit, 1) * clamp(2.2rem, min(
+      (22vw + 22svh) * 1.05 / sqrt(var(--len)),
+      var(--share) / (var(--word) * .5)), 11rem));
+  }
+
+  .lede { font-size: 1.18em; line-height: 1.42; text-wrap: pretty; max-width: 34em; }
+
+  .meta {
+    display: flex; flex-wrap: wrap; gap: 0 1.4em;
+    font-family: var(--font-code); font-size: .74em; line-height: 1.7;
+  }
+  :lang(ar) .meta { font-family: var(--font-text); font-size: .9em; }
+
+  .tags { display: flex; flex-wrap: wrap; gap: .1em 1em; }
+  .tags a {
+    display: inline-block; padding-block: .3em; text-decoration: none;
+    font-family: var(--font-display); font-size: 1.35em; line-height: 1.1; font-weight: 400;
+    background: linear-gradient(currentColor 0 0) 0 88% / 0 1px no-repeat;
+    transition: background-size .35s var(--ease);
+  }
+  html[dir="rtl"] .tags a { background-position-x: 100%; }
+  .tags a:hover, .tags a[aria-current] { background-size: 100% 1px; }
+  .tags sup { font: .5em var(--font-code); margin-inline-start: .25em; vertical-align: 1em; }
+
+  .skip {
+    position: fixed; inset-block-start: .5rem; inset-inline-start: .5rem; z-index: 100;
+    padding: .5rem 1rem; background: var(--paper); color: var(--ink);
+    translate: 0 -200%;
+  }
+  .skip:focus { translate: 0; }
+}

@@ -1,0 +1,8 @@
+/target
+/.env
+/dist
+/deploy/certs/*
+!/deploy/certs/.gitkeep
+/crates/web/assets/site.css
+/crates/web/assets/client/
+/samples/dist/

@@ -1,0 +1,46 @@
+/* The sign-in page in the look of the blog. Keycloak cannot read theme.toml,
+   so the colours of the first tone are written again here. */
+:root {
+  color-scheme: light dark;
+  --wall: light-dark(#2347d4, #101b52);
+  --ink: light-dark(#f3f4ff, #cdd7ff);
+  --accent: light-dark(#ffd257, #ffd05c);
+}
+@font-face { font-family: Imbue; src: url(/assets/fonts/imbue-latin-opsz-normal.woff2) format("woff2"); font-weight: 100 900; }
+@font-face { font-family: Literata; src: url(/assets/fonts/literata-latin-opsz-normal.woff2) format("woff2"); font-weight: 200 900; }
+@font-face { font-family: "Aref Ruqaa"; src: url(/assets/fonts/aref-ruqaa-arabic-400-normal.woff2) format("woff2"); unicode-range: U+0600-06FF; }
+
+*, ::before, ::after { box-sizing: border-box; }
+html { background: var(--wall); color: var(--ink); font: 1.1rem/1.5 Literata, Georgia, serif; }
+body {
+  margin: 0; min-height: 100svh; padding: 1.4rem;
+  display: grid; place-content: center; justify-items: center; overflow-x: hidden;
+}
+/* rooms within rooms, behind everything */
+body::before {
+  content: ""; position: fixed; inset: 0; z-index: -1; opacity: .22;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-640 -400 1280 800' fill='none' stroke='%23fff' stroke-width='1.2'%3E%3Crect x='-600' y='-375' width='1200' height='750' transform='rotate(0) scale(1.0000)' vector-effect='non-scaling-stroke'/%3E%3Crect x='-600' y='-375' width='1200' height='750' transform='rotate(8) scale(0.8400)' vector-effect='non-scaling-stroke'/%3E%3Crect x='-600' y='-375' width='1200' height='750' transform='rotate(16) scale(0.7056)' vector-effect='non-scaling-stroke'/%3E%3Crect x='-600' y='-375' width='1200' height='750' transform='rotate(24) scale(0.5927)' vector-effect='non-scaling-stroke'/%3E%3Crect x='-600' y='-375' width='1200' height='750' transform='rotate(32) scale(0.4979)' vector-effect='non-scaling-stroke'/%3E%3Crect x='-600' y='-375' width='1200' height='750' transform='rotate(40) scale(0.4182)' vector-effect='non-scaling-stroke'/%3E%3Crect x='-600' y='-375' width='1200' height='750' transform='rotate(48) scale(0.3513)' vector-effect='non-scaling-stroke'/%3E%3Crect x='-600' y='-375' width='1200' height='750' transform='rotate(56) scale(0.2951)' vector-effect='non-scaling-stroke'/%3E%3Crect x='-600' y='-375' width='1200' height='750' transform='rotate(64) scale(0.2479)' vector-effect='non-scaling-stroke'/%3E%3Crect x='-600' y='-375' width='1200' height='750' transform='rotate(72) scale(0.2082)' vector-effect='non-scaling-stroke'/%3E%3Crect x='-600' y='-375' width='1200' height='750' transform='rotate(80) scale(0.1749)' vector-effect='non-scaling-stroke'/%3E%3Crect x='-600' y='-375' width='1200' height='750' transform='rotate(88) scale(0.1469)' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") center / cover no-repeat;
+}
+#kc-locale { position: fixed; inset-block-start: 1rem; inset-inline: 1rem; width: auto; }
+#kc-locale ul { display: flex; flex-wrap: wrap; justify-content: end; gap: .4rem 1.4rem; margin: 0; padding: 0; list-style: none; }
+#kc-locale a { text-decoration: none; }
+#kc-locale a:hover { color: var(--accent); }
+#kc-current-locale-link { display: none; }
+body > div, #kc-content, #kc-content-wrapper { width: min(26rem, 100%); }
+#kc-header { display: none; }
+h1 { margin: 0 0 1.6rem; font: 340 clamp(3rem, 12vw, 5rem)/.9 Imbue, "Aref Ruqaa", serif; letter-spacing: -.02em; }
+form { display: grid; gap: 1.2rem; }
+label { font: 400 1.6rem/1.2 Imbue, "Aref Ruqaa", serif; }
+input:not([type="checkbox"], [type="submit"], [type="hidden"]) {
+  width: 100%; padding: .4rem 0; font: inherit; color: inherit; appearance: none;
+  background: none; border: 0; border-bottom: 1px solid; border-radius: 0;
+}
+input:focus { outline: none; border-color: var(--accent); box-shadow: 0 1px var(--accent); }
+button, input[type="submit"] { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+button[type="submit"], input[type="submit"] {
+  width: 100%; padding: .8rem 1.2rem; background: var(--accent); color: light-dark(#17206a, #101b52);
+  font: 400 1.6rem/1 Imbue, "Aref Ruqaa", serif;
+}
+a { color: inherit; }
+:focus-visible { outline: .15rem solid var(--accent); outline-offset: .25rem; }
+[id^="input-error"], [class*="error"], .kc-feedback-text { color: var(--accent); }

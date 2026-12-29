@@ -1,0 +1,894 @@
+# Every word the site itself says, in every language. These are the defaults:
+# the admin page "Texts" changes any of them without a new build.
+#
+# aeb is Tunsi, written in Latin letters.
+
+[site.name]
+hint = "The name of the blog, shown everywhere"
+en  = "Mise en abyme"
+fr  = "Mise en abyme"
+es  = "Mise en abyme"
+ar  = "Mise en abyme"
+aeb = "Mise en abyme"
+
+[site.tagline]
+en  = "A house that is larger on the inside."
+fr  = "Une maison plus grande à l’intérieur."
+es  = "Una casa más grande por dentro."
+ar  = "بيتٌ داخلُه أوسعُ من خارجه."
+aeb = "Dar men dakhel akber milli men barra."
+
+[site.description]
+hint = "For search engines and shared links"
+en  = "A blog you fall through, one room inside another."
+fr  = "Un blog où l’on tombe, d’une pièce à l’autre."
+es  = "Un blog por el que se cae, de una habitación a otra."
+ar  = "مدوّنة تسقط فيها من غرفة إلى غرفة."
+aeb = "Blog tti7 fih, men bit l bit."
+
+[nav.skip]
+en  = "Skip to the text"
+fr  = "Aller au texte"
+es  = "Saltar al texto"
+ar  = "انتقل إلى النص"
+aeb = "Emchi lel texte"
+
+[nav.label]
+en  = "Rooms"
+fr  = "Pièces"
+es  = "Habitaciones"
+ar  = "الغرف"
+aeb = "Lbyout"
+
+[nav.house]
+hint = "The way back to the home page"
+en  = "House"
+fr  = "Maison"
+es  = "Casa"
+ar  = "البيت"
+aeb = "Dar"
+
+[nav.house_hint]
+en  = "Back to the first room"
+fr  = "Retour à la première pièce"
+es  = "Volver a la primera habitación"
+ar  = "العودة إلى الغرفة الأولى"
+aeb = "Erja3 lel bit loula"
+
+[nav.about]
+en  = "About me"
+fr  = "À propos de moi"
+es  = "Sobre mí"
+ar  = "عنّي"
+aeb = "3leya"
+
+[nav.plan]
+en  = "All rooms"
+fr  = "Toutes les pièces"
+es  = "Todas las salas"
+ar  = "كل الغرف"
+aeb = "Lebyout lkoll"
+
+[nav.plan_hint]
+en  = "See many articles at once"
+fr  = "Voir plusieurs articles à la fois"
+es  = "Ver varios artículos a la vez"
+ar  = "شاهد عدّة مقالات معًا"
+aeb = "Chouf barcha maqalet m3a b3adhhom"
+
+[nav.contact]
+en  = "Write to me"
+fr  = "M’écrire"
+es  = "Escríbeme"
+ar  = "راسلني"
+aeb = "Ektebli"
+
+[nav.language]
+en  = "Language"
+fr  = "Langue"
+es  = "Idioma"
+ar  = "اللغة"
+aeb = "Lougha"
+
+[nav.sound]
+en  = "Music: something tiptoes through the house"
+fr  = "Musique : quelque chose marche sur la pointe des pieds"
+es  = "Música: algo anda de puntillas por la casa"
+ar  = "موسيقى: شيءٌ ما يمشي على أطراف أصابعه في البيت"
+aeb = "Mousi9a: 7aja temchi 3la trafha fel dar"
+
+[nav.light]
+en  = "Switch the light"
+fr  = "Changer la lumière"
+es  = "Cambiar la luz"
+ar  = "بدّل الإضاءة"
+aeb = "Beddel eddhaw"
+
+[home.search]
+en  = "What are you looking for?"
+fr  = "Que cherchez-vous ?"
+es  = "¿Qué buscas?"
+ar  = "عمَّ تبحث؟"
+aeb = "3lech tlawwej?"
+
+[home.search_hint]
+en  = "a word, an idea"
+fr  = "un mot, une idée"
+es  = "una palabra, una idea"
+ar  = "كلمة، فكرة"
+aeb = "kelma, fekra"
+
+[home.search_go]
+en  = "Search"
+fr  = "Chercher"
+es  = "Buscar"
+ar  = "ابحث"
+aeb = "Lawwej"
+
+[home.tags]
+en  = "Subjects"
+fr  = "Sujets"
+es  = "Temas"
+ar  = "المواضيع"
+aeb = "Mawadhi3"
+
+[home.found]
+hint = "{n} is a number"
+en  = "{n} rooms behind this one"
+fr  = "{n} pièces derrière celle-ci"
+es  = "{n} habitaciones detrás de esta"
+ar  = "{n} غرف خلف هذه"
+aeb = "{n} byout wra hedhi"
+
+[home.none]
+en  = "Nothing behind this door"
+fr  = "Rien derrière cette porte"
+es  = "Nada tras esta puerta"
+ar  = "لا شيء خلف هذا الباب"
+aeb = "Chay wra hal beb"
+
+[home.fall]
+en  = "Scroll to fall"
+fr  = "Faites défiler pour tomber"
+es  = "Desplázate para caer"
+ar  = "مرّر لتسقط"
+aeb = "Habbet bech tti7"
+
+[home.deeper]
+en  = "Deeper"
+fr  = "Plus profond"
+es  = "Más adentro"
+ar  = "أعمق"
+aeb = "A3ma9"
+
+[home.again]
+hint = "Shown once the rooms start over"
+en  = "You have been here before."
+fr  = "Vous êtes déjà passé ici."
+es  = "Ya has estado aquí."
+ar  = "لقد مررتَ من هنا من قبل."
+aeb = "T3addit men houni 9bal."
+
+[home.empty]
+en  = "This room is empty"
+fr  = "Cette pièce est vide"
+es  = "Esta habitación está vacía"
+ar  = "هذه الغرفة فارغة"
+aeb = "Hal bit fergha"
+
+[home.empty_hint]
+en  = "Try another word, or fall back to the entrance."
+fr  = "Essayez un autre mot, ou retombez vers l’entrée."
+es  = "Prueba otra palabra, o vuelve a caer hacia la entrada."
+ar  = "جرّب كلمة أخرى، أو اسقط عائدًا إلى المدخل."
+aeb = "Jarreb kelma okhra, walla erja3 lel medkhel."
+
+[article.minutes]
+hint = "Reading time; {n} is a number"
+en  = "{n} min"
+fr  = "{n} min"
+es  = "{n} min"
+ar  = "{n} دق"
+aeb = "{n} d9aye9"
+
+[article.updated]
+en  = "revised"
+fr  = "révisé le"
+es  = "revisado el"
+ar  = "نُقّح في"
+aeb = "tbaddel fi"
+
+[article.draft]
+en  = "Draft: only you can see this"
+fr  = "Brouillon : vous seul pouvez le voir"
+es  = "Borrador: solo tú puedes verlo"
+ar  = "مسودة: لا يراها غيرك"
+aeb = "Brouillon: ma yrah 7ad ghirek"
+
+[article.untranslated]
+en  = "This text is not translated yet. You are reading it in {lang}."
+fr  = "Ce texte n’est pas encore traduit. Vous le lisez en {lang}."
+es  = "Este texto aún no está traducido. Lo lees en {lang}."
+ar  = "لم يُترجم هذا النص بعد. أنت تقرؤه بلغة: {lang}."
+aeb = "Ennass hedha mazel ma ttarjemch. Ta9ra fih b {lang}."
+
+[article.versions]
+en  = "Read it in"
+fr  = "Lire en"
+es  = "Leer en"
+ar  = "اقرأ بـ"
+aeb = "A9rah b"
+
+[article.outline]
+en  = "Outline"
+fr  = "Plan"
+es  = "Esquema"
+ar  = "المخطط"
+aeb = "Elmokhattat"
+
+[article.next]
+en  = "The next room"
+fr  = "La pièce suivante"
+es  = "La siguiente habitación"
+ar  = "الغرفة التالية"
+aeb = "Elbit elli ba3d"
+
+[article.note]
+en  = "Note"
+fr  = "Note"
+es  = "Nota"
+ar  = "حاشية"
+aeb = "Moula7dha"
+
+[article.notes]
+en  = "Notes"
+fr  = "Notes"
+es  = "Notas"
+ar  = "الحواشي"
+aeb = "Moula7dhat"
+
+[article.note_back]
+en  = "Back to the text"
+fr  = "Retour au texte"
+es  = "Volver al texto"
+ar  = "العودة إلى النص"
+aeb = "Erja3 lel texte"
+
+[article.anchor]
+en  = "Link to this section"
+fr  = "Lien vers cette section"
+es  = "Enlace a esta sección"
+ar  = "رابط إلى هذا القسم"
+aeb = "Lien lel partie hedhi"
+
+[article.copy]
+en  = "Copy"
+fr  = "Copier"
+es  = "Copiar"
+ar  = "انسخ"
+aeb = "Ensakh"
+
+[article.copied]
+en  = "Copied"
+fr  = "Copié"
+es  = "Copiado"
+ar  = "نُسخ"
+aeb = "Tensakh"
+
+[article.diagram]
+en  = "Diagram"
+fr  = "Diagramme"
+es  = "Diagrama"
+ar  = "رسم بياني"
+aeb = "Rasm"
+
+[article.diagram_source]
+en  = "Source"
+fr  = "Source"
+es  = "Fuente"
+ar  = "المصدر"
+aeb = "Source"
+
+[article.video]
+en  = "Video"
+fr  = "Vidéo"
+es  = "Vídeo"
+ar  = "فيديو"
+aeb = "Video"
+
+[alert.note]
+en  = "Note"
+fr  = "Remarque"
+es  = "Nota"
+ar  = "ملاحظة"
+aeb = "Moula7dha"
+
+[alert.tip]
+en  = "Tip"
+fr  = "Astuce"
+es  = "Consejo"
+ar  = "نصيحة"
+aeb = "Nasi7a"
+
+[alert.important]
+en  = "Important"
+fr  = "Important"
+es  = "Importante"
+ar  = "مهم"
+aeb = "Mohem"
+
+[alert.warning]
+en  = "Warning"
+fr  = "Attention"
+es  = "Aviso"
+ar  = "تنبيه"
+aeb = "Rodd belek"
+
+[alert.caution]
+en  = "Danger"
+fr  = "Danger"
+es  = "Peligro"
+ar  = "خطر"
+aeb = "Khatar"
+
+[about.title]
+en  = "About me"
+fr  = "À propos de moi"
+es  = "Sobre mí"
+ar  = "عنّي"
+aeb = "3leya"
+
+[about.body]
+kind = "markdown"
+hint = "The whole page, in Markdown"
+en  = '''
+> [!IMPORTANT]
+> **This is placeholder text.** Nobody has written about themselves here yet. Sign in at `/login`, open *Texts*, then *About me*, and replace all of this. Markdown works.
+
+I am the person who lives in this house. The front door is wherever you came in.
+
+## What I do
+
+*Placeholder: two or three sentences about your work.* Something about building things, taking them apart, and writing down what was inside.
+
+## What this place is
+
+*Placeholder: why you write.* Each article is a room, each room has a door, and behind the door there is another room[^door].
+
+[^door]: This is a footnote. Yours could be longer than the text it belongs to.
+'''
+fr  = '''
+> [!IMPORTANT]
+> **Ceci est un texte provisoire.** Personne n’a encore écrit sur soi ici. Connectez-vous sur `/login`, ouvrez *Textes*, puis *À propos de moi*, et remplacez tout ceci. Le Markdown fonctionne.
+
+Je suis la personne qui habite cette maison. La porte d’entrée est là où vous êtes entré.
+
+## Ce que je fais
+
+*Provisoire : deux ou trois phrases sur votre travail.* Quelque chose sur le fait de construire, de démonter, et de noter ce qu’il y avait dedans.
+
+## Ce qu’est ce lieu
+
+*Provisoire : pourquoi vous écrivez.* Chaque article est une pièce, chaque pièce a une porte, et derrière la porte il y a une autre pièce[^porte].
+
+[^porte]: Ceci est une note. La vôtre pourrait être plus longue que le texte auquel elle appartient.
+'''
+es  = '''
+> [!IMPORTANT]
+> **Este texto es provisional.** Nadie ha escrito todavía sobre sí mismo aquí. Entra en `/login`, abre *Textos*, luego *Sobre mí*, y sustituye todo esto. Markdown funciona.
+
+Soy la persona que vive en esta casa. La puerta de entrada está por donde has entrado.
+
+## Lo que hago
+
+*Provisional: dos o tres frases sobre tu trabajo.* Algo sobre construir cosas, desmontarlas y anotar lo que había dentro.
+
+## Qué es este lugar
+
+*Provisional: por qué escribes.* Cada artículo es una habitación, cada habitación tiene una puerta, y tras la puerta hay otra habitación[^puerta].
+
+[^puerta]: Esto es una nota. La tuya podría ser más larga que el texto al que pertenece.
+'''
+ar  = '''
+> [!IMPORTANT]
+> **هذا نص مؤقت.** لم يكتب أحد عن نفسه هنا بعد. سجّل الدخول من `/login`، وافتح *النصوص* ثم *عنّي*، واستبدل كل هذا. يمكنك استعمال Markdown.
+
+أنا ساكن هذا البيت. وباب الدخول هو حيث دخلت.
+
+## ما أعمله
+
+*نص مؤقت: جملتان أو ثلاث عن عملك.* شيء عن بناء الأشياء وتفكيكها وتدوين ما كان في داخلها.
+
+## ما هذا المكان
+
+*نص مؤقت: لماذا تكتب.* كل مقال غرفة، ولكل غرفة باب، وخلف الباب غرفة أخرى[^bab].
+
+[^bab]: هذه حاشية. قد تكون حاشيتك أطول من النص الذي تنتمي إليه.
+'''
+aeb = '''
+> [!IMPORTANT]
+> **Hedha texte provisoire.** Mazel 7ad ma kteb 3la rou7ou houni. Odkhel men `/login`, 7ell *Noussous*, ba3d *3leya*, w beddel hedha lkoll. Markdown yemchi.
+
+Ena elli sekn fi hal dar. Elbeb howa mnin dkhalt.
+
+## Chnowa na3mel
+
+*Provisoire: zouz walla thletha jomel 3la khedmtek.* 7aja 3la kifech tebni, tfassakh, w tekteb chnowa kén elde5el.
+
+## Chnowa el blasa hedhi
+
+*Provisoire: 3lech tekteb.* Kol article bit, kol bit 3andha beb, w wra elbeb famma bit okhra[^beb].
+
+[^beb]: Hedhi moula7dha. Mte3ek tnajem tkoun atwel mel texte.
+'''
+
+[contact.title]
+en  = "Write to me"
+fr  = "M’écrire"
+es  = "Escríbeme"
+ar  = "راسلني"
+aeb = "Ektebli"
+
+[contact.intro]
+en  = "Fill the page and slide it under the door."
+fr  = "Remplissez la page et glissez-la sous la porte."
+es  = "Llena la página y deslízala bajo la puerta."
+ar  = "املأ الورقة ومرّرها من تحت الباب."
+aeb = "3abbi elwar9a w 3addiha men ta7t elbeb."
+
+[contact.name]
+en  = "My name is"
+fr  = "Je m’appelle"
+es  = "Me llamo"
+ar  = "اسمي"
+aeb = "Esmi"
+
+[contact.email]
+en  = "You can answer me at"
+fr  = "Vous pouvez me répondre à"
+es  = "Puedes responderme en"
+ar  = "يمكنك الردّ عليّ على"
+aeb = "Tnajem tjewebni 3la"
+
+[contact.message]
+en  = "I wanted to tell you"
+fr  = "Je voulais vous dire"
+es  = "Quería decirte"
+ar  = "أردت أن أقول لك"
+aeb = "7abbit n9ollek"
+
+[contact.text_only]
+en  = "Words only: no files, no formatting."
+fr  = "Des mots seulement : ni fichiers, ni mise en forme."
+es  = "Solo palabras: sin archivos ni formato."
+ar  = "كلمات فقط: بلا ملفات ولا تنسيق."
+aeb = "Klem bark: la fichiers la mise en forme."
+
+[contact.send]
+en  = "Slide it under the door"
+fr  = "La glisser sous la porte"
+es  = "Deslizarla bajo la puerta"
+ar  = "مرّرها من تحت الباب"
+aeb = "3addiha men ta7t elbeb"
+
+[contact.sent]
+en  = "It went through. Thank you."
+fr  = "Elle est passée. Merci."
+es  = "Ha pasado. Gracias."
+ar  = "لقد عبرت. شكرًا لك."
+aeb = "T3addet. Ya3tik essa7a."
+
+[contact.bad_name]
+en  = "A name is missing, or it is too long."
+fr  = "Il manque un nom, ou il est trop long."
+es  = "Falta un nombre, o es demasiado largo."
+ar  = "الاسم ناقص أو طويل جدًا."
+aeb = "Lesm ne9es walla twil barcha."
+
+[contact.bad_email]
+en  = "This does not look like an email address."
+fr  = "Cela ne ressemble pas à une adresse email."
+es  = "Esto no parece una dirección de correo."
+ar  = "لا يبدو هذا عنوان بريد إلكتروني."
+aeb = "Hedhi ma tochbahch l adresse email."
+
+[contact.bad_message]
+en  = "The page is empty, too long, or has something other than text on it."
+fr  = "La page est vide, trop longue, ou contient autre chose que du texte."
+es  = "La página está vacía, es demasiado larga o contiene algo que no es texto."
+ar  = "الورقة فارغة أو طويلة جدًا أو فيها غير النص."
+aeb = "Elwar9a fergha, twila barcha, walla fiha 7aja mouch texte."
+
+[contact.too_many]
+en  = "That is a lot of letters. Please come back in an hour."
+fr  = "Cela fait beaucoup de lettres. Revenez dans une heure."
+es  = "Son muchas cartas. Vuelve dentro de una hora."
+ar  = "هذه رسائل كثيرة. عُد بعد ساعة من فضلك."
+aeb = "Barcha jwebet hedhom. Erja3 ba3d se3a."
+
+[contact.failed]
+en  = "The door is stuck. Nothing was lost, please try again."
+fr  = "La porte est coincée. Rien n’est perdu, réessayez."
+es  = "La puerta está atascada. No se ha perdido nada, inténtalo de nuevo."
+ar  = "الباب عالق. لم يضع شيء، حاول مجددًا."
+aeb = "Elbeb we7el. Chay ma dha3, 3awed jarreb."
+
+[error.lost_title]
+en  = "This room contains itself"
+fr  = "Cette pièce se contient elle-même"
+es  = "Esta habitación se contiene a sí misma"
+ar  = "هذه الغرفة تحوي نفسها"
+aeb = "Hal bit fiha rou7ha"
+
+[error.lost]
+en  = "There is nothing at this address except this address."
+fr  = "Il n’y a rien à cette adresse, sauf cette adresse."
+es  = "No hay nada en esta dirección, salvo esta dirección."
+ar  = "لا شيء في هذا العنوان سوى هذا العنوان."
+aeb = "Ma famma chay fel adresse hedhi ken el adresse hedhi."
+
+[error.broken_title]
+en  = "A wall has moved"
+fr  = "Un mur a bougé"
+es  = "Una pared se ha movido"
+ar  = "لقد تحرّك جدار"
+aeb = "Famma 7it t7arrek"
+
+[error.broken]
+en  = "Something behind it is not answering. Try again in a moment."
+fr  = "Quelque chose, derrière, ne répond pas. Réessayez dans un instant."
+es  = "Algo, detrás, no responde. Inténtalo de nuevo en un momento."
+ar  = "شيءٌ ما خلفه لا يجيب. حاول بعد لحظة."
+aeb = "Famma 7aja wrah ma tjewebch. 3awed ba3d chwaya."
+
+[error.forbidden_title]
+en  = "This door is not yours"
+fr  = "Cette porte n’est pas la vôtre"
+es  = "Esta puerta no es tuya"
+ar  = "هذا الباب ليس لك"
+aeb = "Hal beb mouch mte3ek"
+
+[error.forbidden]
+en  = "You are signed in, but this account may not enter."
+fr  = "Vous êtes connecté, mais ce compte ne peut pas entrer."
+es  = "Has iniciado sesión, pero esta cuenta no puede entrar."
+ar  = "لقد سجّلت الدخول، لكن هذا الحساب لا يُسمح له."
+aeb = "Dkhalt b compte, ama el compte hedha ma ynajemch yodkhel."
+
+[error.home]
+en  = "Leave the loop"
+fr  = "Quitter la boucle"
+es  = "Salir del bucle"
+ar  = "اخرج من الحلقة"
+aeb = "Okhrej mel boucle"
+
+[date.months]
+hint = "Twelve words, separated by spaces"
+en  = "January February March April May June July August September October November December"
+fr  = "janvier février mars avril mai juin juillet août septembre octobre novembre décembre"
+es  = "enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre"
+ar  = "جانفي فيفري مارس أفريل ماي جوان جويلية أوت سبتمبر أكتوبر نوفمبر ديسمبر"
+aeb = "Janvi Fivri Mars Avril May Jwen Jwilya Out Septembre Octobre Novembre Décembre"
+
+[date.format]
+hint = "Move {day}, {month} and {year} around"
+en  = "{day} {month} {year}"
+fr  = "{day} {month} {year}"
+es  = "{day} de {month} de {year}"
+ar  = "{day} {month} {year}"
+aeb = "{day} {month} {year}"
+
+[admin.label]
+en  = "Admin"
+fr  = "Administration"
+es  = "Administración"
+ar  = "الإدارة"
+aeb = "Administration"
+
+[admin.articles]
+en  = "Articles"
+fr  = "Articles"
+es  = "Artículos"
+ar  = "المقالات"
+aeb = "Articles"
+
+[admin.texts]
+en  = "Texts"
+fr  = "Textes"
+es  = "Textos"
+ar  = "النصوص"
+aeb = "Noussous"
+
+[admin.numbers]
+en  = "Numbers"
+fr  = "Chiffres"
+es  = "Cifras"
+ar  = "الأرقام"
+aeb = "Ar9am"
+
+[admin.leave]
+en  = "Sign out"
+fr  = "Se déconnecter"
+es  = "Cerrar sesión"
+ar  = "تسجيل الخروج"
+aeb = "Okhrej"
+
+[admin.new]
+en  = "A new article"
+fr  = "Un nouvel article"
+es  = "Un artículo nuevo"
+ar  = "مقال جديد"
+aeb = "Article jdid"
+
+[admin.drop]
+en  = "Drop a tarball here, or choose one"
+fr  = "Déposez une archive ici, ou choisissez-en une"
+es  = "Suelta aquí un archivo tar, o elige uno"
+ar  = "أفلت أرشيف tar هنا، أو اختر واحدًا"
+aeb = "7ott tarball houni, walla khtar we7ed"
+
+[admin.upload]
+en  = "Send"
+fr  = "Envoyer"
+es  = "Enviar"
+ar  = "أرسل"
+aeb = "Eb3ath"
+
+[admin.uploading]
+en  = "Sending"
+fr  = "Envoi en cours"
+es  = "Enviando"
+ar  = "جارٍ الإرسال"
+aeb = "9a3ed yetb3ath"
+
+[admin.working]
+en  = "Reading the text and collecting its media…"
+fr  = "Lecture du texte et collecte des médias…"
+es  = "Leyendo el texto y reuniendo sus medios…"
+ar  = "نقرأ النص ونجمع وسائطه…"
+aeb = "Na9raw ennass w nlemmou el médias…"
+
+[admin.format]
+en  = "What goes into a tarball"
+fr  = "Ce que contient une archive"
+es  = "Qué contiene un archivo"
+ar  = "ماذا يوضع في الأرشيف"
+aeb = "Chnowa n7ottou fel tarball"
+
+[admin.none]
+en  = "No articles yet."
+fr  = "Pas encore d’articles."
+es  = "Aún no hay artículos."
+ar  = "لا مقالات بعد."
+aeb = "Mazel ma famma 7atta article."
+
+[admin.public]
+en  = "Public"
+fr  = "Public"
+es  = "Público"
+ar  = "منشور"
+aeb = "Manchour"
+
+[admin.draft]
+en  = "Draft"
+fr  = "Brouillon"
+es  = "Borrador"
+ar  = "مسودة"
+aeb = "Brouillon"
+
+[admin.revision]
+en  = "revision {n}"
+fr  = "révision {n}"
+es  = "revisión {n}"
+ar  = "النسخة {n}"
+aeb = "version {n}"
+
+[admin.publish]
+en  = "Publish"
+fr  = "Publier"
+es  = "Publicar"
+ar  = "انشر"
+aeb = "Onchor"
+
+[admin.unpublish]
+en  = "Hide"
+fr  = "Masquer"
+es  = "Ocultar"
+ar  = "أخفِ"
+aeb = "Khabbi"
+
+[admin.update]
+en  = "Update with a new tarball"
+fr  = "Mettre à jour avec une nouvelle archive"
+es  = "Actualizar con un archivo nuevo"
+ar  = "حدّث بأرشيف جديد"
+aeb = "Beddel b tarball jdid"
+
+[admin.delete]
+en  = "Delete"
+fr  = "Supprimer"
+es  = "Eliminar"
+ar  = "احذف"
+aeb = "Fassakh"
+
+[admin.delete_sure]
+en  = "The article and its media will be gone for good."
+fr  = "L’article et ses médias disparaîtront pour de bon."
+es  = "El artículo y sus medios desaparecerán para siempre."
+ar  = "سيختفي المقال ووسائطه نهائيًا."
+aeb = "El article wel médias mte3ou bech yemchiw jemla."
+
+[admin.delete_yes]
+en  = "Delete it"
+fr  = "Le supprimer"
+es  = "Eliminarlo"
+ar  = "احذفه"
+aeb = "Fassakhou"
+
+[admin.imported]
+en  = "It is in the house."
+fr  = "Il est dans la maison."
+es  = "Ya está en la casa."
+ar  = "صار في البيت."
+aeb = "Dkhal lel dar."
+
+[admin.look]
+en  = "Have a look"
+fr  = "Voir"
+es  = "Verlo"
+ar  = "ألقِ نظرة"
+aeb = "Tfarrej"
+
+[admin.warnings]
+en  = "A few things to know:"
+fr  = "Quelques remarques :"
+es  = "Algunas cosas a tener en cuenta:"
+ar  = "بعض الملاحظات:"
+aeb = "Chwaya moula7dhat:"
+
+[admin.refused]
+en  = "It was not accepted."
+fr  = "Elle n’a pas été acceptée."
+es  = "No se ha aceptado."
+ar  = "لم يُقبل."
+aeb = "Ma t9ablech."
+
+[admin.texts_hint]
+en  = "Every word of the site, in every language. Changes show at once."
+fr  = "Tous les mots du site, dans toutes les langues. Les changements sont immédiats."
+es  = "Todas las palabras del sitio, en todos los idiomas. Los cambios se ven al instante."
+ar  = "كل كلمات الموقع بكل اللغات. تظهر التغييرات فورًا."
+aeb = "Klem essite lkoll, b kol lougha. Ettabdilet todhhor tawwa."
+
+[admin.find]
+en  = "Find"
+fr  = "Trouver"
+es  = "Buscar"
+ar  = "ابحث"
+aeb = "Lawwej"
+
+[admin.languages]
+en  = "Languages"
+fr  = "Langues"
+es  = "Idiomas"
+ar  = "اللغات"
+aeb = "Loughat"
+
+[admin.save]
+en  = "Save"
+fr  = "Enregistrer"
+es  = "Guardar"
+ar  = "احفظ"
+aeb = "Sajjel"
+
+[admin.saved]
+en  = "Saved"
+fr  = "Enregistré"
+es  = "Guardado"
+ar  = "حُفظ"
+aeb = "Tsajjel"
+
+[admin.not_saved]
+en  = "Not saved. Try again."
+fr  = "Non enregistré. Réessayez."
+es  = "No se ha guardado. Inténtalo de nuevo."
+ar  = "لم يُحفظ. حاول مجددًا."
+aeb = "Ma tsajjelch. 3awed jarreb."
+
+[admin.reset]
+en  = "Put the default back"
+fr  = "Remettre l’original"
+es  = "Restaurar el original"
+ar  = "أعد الأصل"
+aeb = "Rajja3 el original"
+
+[admin.group_site]
+en  = "The site"
+fr  = "Le site"
+es  = "El sitio"
+ar  = "الموقع"
+aeb = "Essite"
+
+[admin.group_nav]
+en  = "Walls"
+fr  = "Murs"
+es  = "Paredes"
+ar  = "الجدران"
+aeb = "El 7youta"
+
+[admin.group_home]
+en  = "Home page"
+fr  = "Page d’accueil"
+es  = "Página de inicio"
+ar  = "الصفحة الرئيسية"
+aeb = "Page d'accueil"
+
+[admin.group_article]
+en  = "Articles"
+fr  = "Articles"
+es  = "Artículos"
+ar  = "المقالات"
+aeb = "Articles"
+
+[admin.group_alert]
+en  = "Boxes in articles"
+fr  = "Encadrés dans les articles"
+es  = "Recuadros en los artículos"
+ar  = "الأطر في المقالات"
+aeb = "Encadrés fel articles"
+
+[admin.group_about]
+en  = "About me"
+fr  = "À propos de moi"
+es  = "Sobre mí"
+ar  = "عنّي"
+aeb = "3leya"
+
+[admin.group_contact]
+en  = "Contact page"
+fr  = "Page de contact"
+es  = "Página de contacto"
+ar  = "صفحة المراسلة"
+aeb = "Page de contact"
+
+[admin.group_error]
+en  = "Errors"
+fr  = "Erreurs"
+es  = "Errores"
+ar  = "الأخطاء"
+aeb = "Erreurs"
+
+[admin.group_date]
+en  = "Dates"
+fr  = "Dates"
+es  = "Fechas"
+ar  = "التواريخ"
+aeb = "Tawarikh"
+
+[admin.group_admin]
+en  = "Admin"
+fr  = "Administration"
+es  = "Administración"
+ar  = "الإدارة"
+aeb = "Administration"
+
+[admin.group_tag]
+en  = "Subjects (tags)"
+fr  = "Sujets (étiquettes)"
+es  = "Temas (etiquetas)"
+ar  = "المواضيع (الوسوم)"
+aeb = "Mawadhi3 (tags)"
+
+[nav.plan_title]
+en  = "The whole house"
+fr  = "Toute la maison"
+es  = "La casa entera"
+ar  = "البيت كلّه"
+aeb = "Eddar lkoll"
+
+[nav.plan_close]
+en  = "Fold it up"
+fr  = "Replier"
+es  = "Plegar"
+ar  = "اطوِه"
+aeb = "Atwiha"

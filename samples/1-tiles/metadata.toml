@@ -1,0 +1,9 @@
+tags = ["geometry", "code", "sample"]
+
+[title]
+en = "How to never repeat yourself"
+es = "Cómo no repetirse nunca"
+
+[description]
+en = "Three wallpapers, one rule each, and a tile that has to disagree with its neighbours."
+es = "Tres papeles pintados, una regla para cada uno, y una baldosa obligada a llevar la contraria."

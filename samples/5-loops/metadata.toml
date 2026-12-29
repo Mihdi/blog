@@ -1,0 +1,16 @@
+tags = ["logic", "geometry", "sample"]
+slug = "strange-loops"
+
+[title]
+en = "Strange loops"
+fr = "Boucles étranges"
+es = "Bucles extraños"
+ar = "حلقات غريبة"
+aeb = "Boucles ghriba"
+
+[description]
+en = "Climb down long enough and you arrive where you began. This site is built on that sentence."
+fr = "Descendez assez longtemps et vous arrivez d’où vous êtes parti. Ce site est bâti sur cette phrase."
+es = "Baja lo suficiente y llegarás adonde empezaste. Este sitio está construido sobre esa frase."
+ar = "انزل بما يكفي تصلْ إلى حيث بدأت. على هذه الجملة بُني هذا الموقع."
+aeb = "Ehbet bezzayed w towsel mnin bdit. Essite hedha mebni 3la hal jomla."

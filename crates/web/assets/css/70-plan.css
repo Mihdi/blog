@@ -1,0 +1,76 @@
+/* The plan: rooms next to each other instead of inside each other. Eight rooms
+   fill a square of four by four without a gap, and then it starts over. */
+
+@layer plan {
+  .chambers {
+    display: grid; grid-template-columns: repeat(4, 1fr); grid-auto-rows: minmax(11rem, 23svh);
+    grid-auto-flow: dense; gap: 3px;
+  }
+  .chamber {
+    position: relative; display: flex; flex-direction: column; overflow: hidden; min-width: 0;
+    background: var(--wall); color: var(--wall-ink); text-decoration: none; --focus: var(--wall-ink);
+  }
+  .chamber:nth-of-type(8n + 1) { grid-area: span 2 / span 2; }
+  .chamber:nth-of-type(8n + 4), .chamber:nth-of-type(8n + 7), .chamber:nth-of-type(8n) { grid-column: span 2; }
+  .chamber:nth-of-type(8n + 5), .chamber:nth-of-type(8n + 6) { grid-row: span 2; }
+
+  .chamber .mural { position: relative; z-index: 0; flex: 1; min-height: 0; }
+  .chamber .mural > * { position: absolute; inset: 0; }
+  .plaque { display: grid; gap: .3rem; padding: .7rem 1rem .9rem; }
+  .plaque .name {
+    font-family: var(--font-display); font-size: 1.75rem; line-height: 1; text-wrap: balance;
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden;
+    padding-block-end: .1em; transition: translate .4s var(--ease);
+  }
+  .name:lang(ar) { line-height: 1.35; }
+  .chamber:nth-of-type(8n + 1) .name { font-size: clamp(2rem, 3.6vw, 3.6rem); }
+  .plaque time { font: .75rem/1.4 var(--font-code); }
+  .chamber:is(:hover, :focus-visible) .name { translate: calc(.35rem * var(--dir)) 0; }
+  .chamber:focus-visible { outline-offset: -.4rem; }
+  /* You are here. */
+  .chamber[aria-current] .plaque { background: var(--accent); color: var(--wall); }
+  .more {
+    grid-column: 1 / -1; display: grid; place-items: center; font-family: var(--font-display); font-size: 2.4rem;
+    text-decoration: none;
+  }
+
+  .unfolded {
+    position: fixed; inset: auto auto 1.2rem 1.2rem; margin: 0; border: 0; box-sizing: border-box;
+    width: min(100vw - 7rem, 92rem); max-height: calc(100dvh - 5rem); padding: 0 1.2rem 1.2rem;
+    overflow: auto; overscroll-behavior: contain; scrollbar-width: thin;
+    background: var(--paper); color: var(--ink); --focus: var(--house); outline: none;
+    box-shadow: 0 0 0 1px var(--ink), 0 2rem 8rem rgb(0 0 0 / .5);
+    clip-path: inset(100% 100% 0 0);
+    transition: clip-path .55s var(--ease), overlay .55s allow-discrete, display .55s allow-discrete;
+  }
+  .unfolded:dir(rtl) { inset-inline: 1.2rem auto; clip-path: inset(100% 0 0 100%); }
+  .unfolded:popover-open { clip-path: inset(-12rem); }
+  @starting-style {
+    .unfolded:popover-open { clip-path: inset(100% 100% 0 0); }
+    .unfolded:dir(rtl):popover-open { clip-path: inset(100% 0 0 100%); }
+  }
+  .unfolded header {
+    position: sticky; inset-block-start: 0; z-index: 2; background: var(--paper); padding-block: .8rem;
+    display: flex; align-items: baseline; justify-content: space-between; }
+  .unfolded h2, .whole h1 { font-family: var(--font-display); font-weight: 340; font-size: 2.6rem; line-height: 1.1; }
+  .unfolded header button {
+    padding: .3em .7em; min-height: 2.75rem; font-family: var(--font-display); font-size: 1.4rem;
+    background: var(--house); color: var(--paper);
+  }
+  .unfolded .chambers:empty { min-height: 60svh; }
+
+  .whole { min-height: 100svh; padding: 5.5rem var(--edge) 6rem; background: var(--paper); color: var(--ink); }
+  .whole h1 { font-size: clamp(3rem, 8vw, 7rem); line-height: 1; margin-block-end: 1.6rem; }
+  html[data-place="plan"] .walls { --wall: var(--paper); --wall-ink: var(--ink); --accent: var(--house); }
+
+  @media (max-width: 52rem) {
+    .chambers { grid-template-columns: 1fr 1fr; grid-auto-rows: minmax(11rem, auto); }
+    .chamber:nth-of-type(n) { grid-area: auto; }
+    .chamber:nth-of-type(3n + 1) { grid-column: span 2; }
+    .chamber .mural { min-height: 7rem; }
+    .chamber:nth-of-type(n) .name { font-size: 1.6rem; }
+    .unfolded { inset: .5rem; width: auto; max-height: none; height: max-content; max-height: calc(100dvh - 1rem); padding: 0 .8rem .8rem; }
+    .unfolded:dir(rtl) { inset-inline: .5rem; }
+    .whole { padding-inline: .8rem; }
+  }
+}
