@@ -116,14 +116,25 @@
     background: var(--wall) padding-box;
     pointer-events: none;
   }
+  /* Firefox draws every letter again for each angle, unless the text is part
+     of a running animation: then it turns a picture of the letters. So here is
+     one that nobody can see. */
+  @supports (-moz-appearance: none) {
+    .falling .near .inscription { animation: as-picture 99s linear infinite; }
+    @keyframes as-picture { to { transform: translateX(.01px); } }
+  }
   .deep .room:not(.near) .mural { visibility: hidden; }
   .deep .room:not(.near) .mural * { visibility: hidden; }
   /* Falling changes the size of every line in every frame. So while somebody
-     falls, and for all rooms one is not in, the drawings are replaced by
-     prints of themselves (crates/client/src/print.rs). */
+     falls, and for all rooms one is not in, the lines are replaced by prints of
+     themselves (crates/client/src/print.rs). Whoever lives there is visible
+     on its own account and moves on in front of the print. */
   .print { position: absolute; inset: 0; width: 100%; height: 100%; visibility: hidden; }
   .falling .printed .print, .room:not(.current).near.printed .print { visibility: visible; }
-  .falling .printed .mural-art, .room:not(.current).printed .mural-art { display: none; }
+  .falling .printed .mural-art, .room:not(.current).printed .mural-art { visibility: hidden; }
+  .falling .printed .flip, .room:not(.current).printed .flip,
+  .deep .room:not(.close) :is(.life, .critter, .glow) { display: none; }
+  .deep .mural-art { position: relative; z-index: 1; }
   .near.printed .mural-photo + .print { visibility: visible; }
   .printed .mural-photo { visibility: hidden; }
   /* The client makes titles smaller until a room fits its window, and rooms

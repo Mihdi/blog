@@ -1,6 +1,6 @@
 //! Prints of the murals. A drawing made of lines has to be drawn again
 //! whenever its size changes, which in a fall is always. A picture of it only
-//! has to be moved.
+//! has to be moved. Whoever lives in a drawing is not in its print.
 
 use crate::dom::{document, window, within};
 use wasm_bindgen::JsCast;
@@ -13,7 +13,7 @@ use web_sys::{
 /// More pixels than this are not worth their memory.
 const LARGEST: f64 = 3_000_000.0;
 /// What the style sheets decide about a drawing, and a file would not know.
-const STYLES: [&str; 11] = [
+const STYLES: [&str; 8] = [
     "fill",
     "stroke",
     "stroke-width",
@@ -21,9 +21,6 @@ const STYLES: [&str; 11] = [
     "transform",
     "paint-order",
     "shape-rendering",
-    "offset-path",
-    "offset-distance",
-    "offset-rotate",
     "stroke-linejoin",
 ];
 
@@ -43,7 +40,7 @@ pub fn room(room: &HtmlElement) {
     });
 }
 
-/// Prints a drawing again, because its inhabitants have moved on.
+/// Prints a drawing again, because some of its lines have moved on.
 pub fn again(one: &HtmlElement) {
     if within(one, ".mural-art").is_some() {
         room(one);
@@ -168,6 +165,11 @@ fn drawing(art: &Element, w: f64, h: f64) -> Option<HtmlImageElement> {
             })
             .collect();
         to.set_attribute("style", &style).ok()?;
+    }
+    // They stand in front of the print and are still alive.
+    let alive = copy.query_selector_all(".life, .critter, .glow").ok()?;
+    for one in (0..alive.length()).filter_map(|i| alive.get(i)?.dyn_into::<Element>().ok()) {
+        one.remove();
     }
     let ink = window().get_computed_style(art).ok()??;
     let ink = ink.get_property_value("color").ok()?;

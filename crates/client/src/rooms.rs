@@ -325,6 +325,8 @@ impl House {
             set(element, "--far", &format!("{far:.3}"));
             let classes = element.class_list();
             let _ = classes.add_1("near");
+            // Further away, whoever lives there is only a few pixels large.
+            let _ = classes.toggle_with_force("close", i <= here + 1);
             if !print::is_asked(element) {
                 print::room(element);
             }
