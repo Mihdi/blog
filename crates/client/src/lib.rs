@@ -4,6 +4,7 @@
 
 mod admin;
 mod dom;
+mod guest;
 mod letter;
 mod light;
 mod reading;
@@ -23,6 +24,7 @@ pub fn start() {
     walls();
     admin::start();
     rooms::start();
+    guest::start();
     visits::start();
 }
 

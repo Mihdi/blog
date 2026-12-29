@@ -1,4 +1,4 @@
-use super::{Visit, failed, layout::Frame, measure, respond};
+use super::{Visit, failed, icons, layout::Frame, measure, respond};
 use crate::{
     api::Search,
     i18n::Texts,
@@ -181,12 +181,13 @@ pub fn room(visit: &Visit, card: &ArticleCard, layout: usize, eager: bool) -> Ma
 /// The article's own picture in the colours of its room, or a drawing.
 pub fn mural(card: &ArticleCard, eager: bool) -> Markup {
     match &card.cover {
-        Some(cover) => render::picture(
-            cover,
-            "(min-width: 60rem) 56vw, 100vw",
-            "mural-photo",
-            eager,
-        ),
-        None => raw(art::mural(card.seq.unsigned_abs())),
+        Some(cover) => html! {
+            (render::picture(cover, "(min-width: 60rem) 56vw, 100vw", "mural-photo", eager))
+            (icons::spider())
+        },
+        None => html! {
+            (raw(art::mural(card.seq.unsigned_abs())))
+            @if card.seq % 6 == 3 { (icons::spider()) }
+        },
     }
 }

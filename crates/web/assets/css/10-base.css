@@ -1,7 +1,7 @@
 /* The style sheets are joined in the order of their names. Colours and fonts
    are not here: they come from theme.toml, as custom properties. */
 
-@layer base, house, rooms, article, pages, admin, motion;
+@layer base, house, rooms, article, pages, admin, motion, life;
 
 @layer base {
   *, ::before, ::after { box-sizing: border-box; margin: 0; }

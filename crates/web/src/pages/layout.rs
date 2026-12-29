@@ -111,7 +111,8 @@ impl<'a> Frame<'a> {
                 }
                 body {
                     a.skip href="#main" { (t.get("nav.skip")) }
-                    div.lamp aria-hidden="true" {}
+                    div.lamp aria-hidden="true" { i.moth { b {} b {} } i.moth { b {} b {} } }
+                    @if self.place != "admin" { (icons::lizard()) }
                     header.walls {
                         a.wall.north href=(format!("/{lang}")) aria-current=[(self.place == "home").then_some("page")]
                             title=(t.get("nav.house_hint")) {
