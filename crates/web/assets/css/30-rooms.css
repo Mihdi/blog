@@ -116,6 +116,9 @@
     background: var(--wall) padding-box;
     pointer-events: none;
   }
+  /* Prints already have the shadow of the next room on them. */
+  .deep.falling .house .room.shaded::before,
+  .deep .house .room.shaded:not(.next)::before { border-image: none; }
   /* Firefox draws every letter again for each angle, unless the text is part
      of a running animation: then it turns a picture of the letters. So here is
      one that nobody can see. */

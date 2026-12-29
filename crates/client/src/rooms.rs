@@ -173,6 +173,7 @@ impl House {
                 let _ = copy.set_attribute("aria-hidden", "true");
                 copy.set_inert(true);
                 print::forget(&copy);
+                let _ = copy.class_list().remove_1("shaded");
                 for print in all(&copy, ".print") {
                     print.remove();
                 }
@@ -217,6 +218,14 @@ impl House {
             .and_then(|r| r.get_attribute("data-layout")?.parse().ok())
             .unwrap_or(0);
         door(layout, self.width, self.height).map(self.width, self.height, self.mirrored)
+    }
+
+    /// The room in the door of room `i`.
+    fn child(&self, i: i64) -> Option<print::Child> {
+        Some(print::Child {
+            room: self.room(i + 1)?.clone(),
+            place: self.door_of(i).matrix(),
+        })
     }
 
     fn frame(house: &Shared, now: f64) -> bool {
@@ -271,18 +280,20 @@ impl House {
         if falling == root.contains("falling") {
             return;
         }
-        if falling && let Some(room) = self.room(self.here.max(0)) {
+        let here = self.here.max(0);
+        if falling && let Some(room) = self.room(here) {
             // As it is at this moment, or it would jump.
-            print::again(room);
+            print::again(room, self.child(here));
         }
         let _ = root.toggle_with_force("falling", falling);
     }
 
     /// Forgets the prints, because the light or the size has changed.
     fn reprint(&self) {
-        for room in &self.rooms {
+        for (i, room) in self.rooms.iter().enumerate() {
+            let _ = room.class_list().remove_1("shaded");
             if room.class_list().contains("near") {
-                print::room(room);
+                print::room(room, self.child(i as i64));
             } else {
                 print::forget(room);
             }
@@ -325,10 +336,12 @@ impl House {
             set(element, "--far", &format!("{far:.3}"));
             let classes = element.class_list();
             let _ = classes.add_1("near");
+            // The room one stands in is no print, so there the shadow is.
+            let _ = classes.toggle_with_force("next", i == nearest + 1);
             // Further away, whoever lives there is only a few pixels large.
             let _ = classes.toggle_with_force("close", i <= here + 1);
             if !print::is_asked(element) {
-                print::room(element);
+                print::room(element, self.child(i));
             }
         }
         if nearest != self.here {
