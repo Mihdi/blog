@@ -19,6 +19,6 @@ https://www.youtube.com/watch?v=xUHQ2ybTejU
 | Par augmentation | prend deux fois plus de temps |
 | À l’écrevisse | commence par la fin |
 
-Il en existe un cinquième. Dans le canon *per tonos*, chaque reprise finit un ton plus haut qu’elle n’a commencé, et après six reprises on est revenu au départ, une octave trop haut. L’interrupteur du son, en haut de la page d’accueil, fait l’inverse : il tombe, et ne descend jamais[^shepard].
+Il en existe un cinquième. Dans le canon *per tonos*, chaque reprise finit un ton plus haut qu’elle n’a commencé, et après six reprises on est revenu au départ, une octave trop haut. La musique de la page d’accueil fait l’inverse : chaque reprise commence une tierce plus bas, et après trois reprises on est revenu au premier ton[^shepard].
 
-[^shepard]: L’astuce est de Roger Shepard, en 1964. Chaque voix s’éteint avant d’arriver en bas, et une autre est déjà entrée par le haut.
+[^shepard]: Elle triche : l’une des trois marches monte au lieu de descendre. En 1964, Roger Shepard a trouvé comment cacher même cela. Dans sa gamme, chaque voix s’éteint avant d’arriver en bas, et une autre est déjà entrée par le haut.

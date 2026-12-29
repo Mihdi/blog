@@ -9,21 +9,21 @@ const RATE_F: f64 = RATE as f64;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum Voice {
-    /// A plucked cello or viola.
-    Pluck,
-    /// Short and a little pompous.
-    Bassoon,
-    Clarinet,
+    /// Plucked, and left to ring.
+    Harp,
+    /// A wet finger on the rim of a glass.
+    Glass,
+    /// A few people, far away, on one vowel.
+    Choir,
     /// Between a celesta and a music box.
     Bell,
-    /// Hollow, and ends as a question.
-    Coo,
-    /// Many bows, far away, for a bar or two.
+    /// Many bows, for a bar or two.
     Strings,
-    /// A knuckle on wood.
-    Knock,
-    /// A soft, low drum.
-    Drum,
+    /// A large bell. Most of them have a minor third in them and mourn. This
+    /// one was cast with a major third.
+    Toll,
+    /// One tooth of a small wheel.
+    Tick,
 }
 
 impl Voice {
@@ -31,19 +31,13 @@ impl Voice {
     pub fn play(self, pitch: i32) -> Vec<f32> {
         let f = 440.0 * 2f64.powf(f64::from(pitch - 69) / 12.0);
         let mut out = match self {
-            Self::Pluck => pluck(f, pitch),
-            Self::Bassoon => reed(f, 0.34, |h| {
-                formant(f * h, 480.0, 220.0) + 0.35 * formant(f * h, 1150.0, 300.0) + 0.12 / h
-            }),
-            Self::Clarinet => reed(f, 0.42, |h| {
-                let odd = if h as i32 % 2 == 1 { 1.0 } else { 0.12 };
-                odd / h.powf(1.25)
-            }),
+            Self::Harp => harp(f, pitch),
+            Self::Glass => glass(f),
+            Self::Choir => choir(f, pitch),
             Self::Bell => bell(f),
-            Self::Coo => coo(f),
             Self::Strings => strings(f, pitch),
-            Self::Knock => knock(f),
-            Self::Drum => drum(f),
+            Self::Toll => toll(f),
+            Self::Tick => tick(f),
         };
         // No clicks at either end, and the same peak for everybody.
         for (i, x) in out.iter_mut().take(66).enumerate() {
@@ -56,6 +50,19 @@ impl Voice {
         }
         let peak = out.iter().fold(1e-9, |p: f64, x| p.max(x.abs()));
         out.iter().map(|x| (x / peak * 0.9) as f32).collect()
+    }
+
+    /// How loud it is among the others, and how much of it goes to the hall.
+    pub fn seat(self) -> (f64, f64) {
+        match self {
+            Self::Harp => (0.60, 0.34),
+            Self::Glass => (0.11, 0.50),
+            Self::Choir => (0.14, 0.62),
+            Self::Bell => (0.19, 0.50),
+            Self::Strings => (0.13, 0.30),
+            Self::Toll => (0.27, 0.42),
+            Self::Tick => (0.32, 0.60),
+        }
     }
 }
 
@@ -84,8 +91,8 @@ fn sine(out: &mut [f64], f: f64, phase: f64, shape: impl Fn(f64) -> f64) {
 
 /// A string: noise that runs around in a loop and loses its edge (Karplus and
 /// Strong), heard through a wooden body.
-fn pluck(f: f64, pitch: i32) -> Vec<f64> {
-    let mut out = vec![0.0; samples((1.9 - f / 900.0).max(0.7))];
+fn harp(f: f64, pitch: i32) -> Vec<f64> {
+    let mut out = vec![0.0; samples((2.8 - f / 700.0).max(1.1))];
     let period = RATE_F / f;
     // The averaging below delays by half a sample.
     let whole = (period - 0.6).floor();
@@ -107,15 +114,15 @@ fn pluck(f: f64, pitch: i32) -> Vec<f64> {
     }
     let middle = line.iter().sum::<f64>() / len as f64;
     line.iter_mut().for_each(|x| *x -= middle);
-    // Plucked at a fifth of its length.
-    let bridge = len / 5;
+    // Plucked near its middle, where the sound is round.
+    let bridge = len * 2 / 5;
     let line_was = line.clone();
     for i in 0..len {
         line[i] -= 0.8 * line_was[(i + len - bridge) % len];
     }
 
     // Down to a thousandth after this long.
-    let ring = (1.7 - f / 700.0).max(0.5);
+    let ring = (3.4 - f / 500.0).max(1.2);
     let loss = 10f64.powf(-3.0 / (f * ring));
     let (mut last, mut tuned, mut fed) = (0.0, 0.0, 0.0);
     for (i, x) in out.iter_mut().enumerate() {
@@ -129,7 +136,7 @@ fn pluck(f: f64, pitch: i32) -> Vec<f64> {
         line[at] = tuned;
     }
     let dry = out.clone();
-    for (middle, sharpness, share) in [(110.0, 5.0, 0.5), (230.0, 6.0, 0.4), (460.0, 5.0, 0.3)] {
+    for (middle, sharpness, share) in [(160.0, 4.0, 0.35), (330.0, 4.0, 0.25)] {
         resonate(&dry, &mut out, middle, sharpness, share);
     }
     out
@@ -149,33 +156,61 @@ fn resonate(dry: &[f64], out: &mut [f64], f: f64, sharpness: f64, share: f64) {
     }
 }
 
-/// A short breath through a reed. The higher parts speak later and stop first.
-fn reed(f: f64, seconds: f64, colour: impl Fn(f64) -> f64) -> Vec<f64> {
-    let mut out = vec![0.0; samples(seconds + 0.12)];
-    for h in 1..=16 {
-        let h = f64::from(h);
-        if f * h > 3800.0 {
-            break;
-        }
-        let late = 0.012 + 0.0025 * h;
-        sine(&mut out, f * h, h, |t| {
-            let start = 1.0 - (-t / late).exp();
-            let body = 0.55 + 0.45 * (-t / 0.09).exp();
-            let stop = 1.0 / (1.0 + ((t - seconds) * (70.0 + 6.0 * h)).exp());
-            colour(h) * start * body * stop
+/// It takes a moment to speak, and trembles against its neighbour.
+fn glass(f: f64) -> Vec<f64> {
+    let seconds = 2.4;
+    let mut out = vec![0.0; samples(seconds)];
+    for (ratio, share, late) in [
+        (1.0, 1.0, 0.07),
+        (1.0022, 0.45, 0.16),
+        (2.0, 0.10, 0.05),
+        (3.01, 0.05, 0.03),
+    ] {
+        sine(&mut out, f * ratio, 0.0, |t| {
+            let fall = ((seconds - t) / 1.9).min(1.0);
+            share * (1.0 - (-t / late).exp()) * fall * fall
         });
     }
     out
 }
 
+/// Between "oo" and "ah".
+fn choir(f: f64, pitch: i32) -> Vec<f64> {
+    let seconds = 3.0;
+    let mut out = vec![0.0; samples(seconds)];
+    let mut dice = Dice(0xC401 + pitch as u32);
+    for cents in [-7.0, 0.0, 6.0] {
+        let f = f * 2f64.powf(cents / 1200.0);
+        let (slow, start) = (0.5 + 0.4 * dice.roll(), dice.roll());
+        for h in 1..=9 {
+            let h = f64::from(h);
+            let share = (formant(f * h, 520.0, 260.0)
+                + 0.30 * formant(f * h, 950.0, 220.0)
+                + 0.05 * formant(f * h, 2700.0, 400.0)
+                + 0.25 / h)
+                / h.sqrt();
+            if share < 0.01 {
+                continue;
+            }
+            sine(&mut out, f * h, dice.roll() * TAU, |t| {
+                let rise = (t / 0.28).min(1.0);
+                let sink = ((seconds - t) / 1.7).min(1.0);
+                let turn = ((t * slow + start) % 1.0 - 0.5).abs() * 2.0;
+                share * rise * rise * sink * sink * (0.7 + 0.3 * turn)
+            });
+        }
+    }
+    out
+}
+
 fn bell(f: f64) -> Vec<f64> {
-    let mut out = vec![0.0; samples(2.2)];
+    let mut out = vec![0.0; samples(2.8)];
     // A bar on a wooden box. It has no use for whole numbers.
     for (ratio, share, ring) in [
-        (1.0, 1.0, 0.62),
-        (2.003, 0.12, 0.40),
-        (3.93, 0.13, 0.13),
-        (6.7, 0.03, 0.05),
+        (1.0, 1.0, 0.95),
+        (2.003, 0.14, 0.60),
+        (3.0, 0.05, 0.30),
+        (3.93, 0.07, 0.12),
     ] {
         let ring = ring * (700.0 / f).powf(0.35);
         sine(&mut out, f * ratio, 0.0, |t| {
@@ -185,25 +220,8 @@ fn bell(f: f64) -> Vec<f64> {
     out
 }
 
-fn coo(f: f64) -> Vec<f64> {
-    let seconds = 0.62;
-    let mut dice = Dice(0xC00);
-    let (mut phase, mut breath) = (0.0, 0.0);
-    (0..samples(seconds))
-        .map(|i| {
-            let t = i as f64 / RATE_F / seconds;
-            // It sinks a little, then it asks.
-            let bend = -0.7 * (t * 5.0).min(1.0) * (1.0 - t) + 4.0 * (t - 0.45).max(0.0);
-            phase += TAU * f * 2f64.powf(bend / 12.0) / RATE_F;
-            breath += (dice.noise() - breath) * 0.08;
-            let shape = (t * 14.0).min(1.0) * (1.0 - t).powf(0.7);
-            (phase.sin() + 0.09 * (2.0 * phase).sin() + 0.25 * breath) * shape
-        })
-        .collect()
-}
-
 fn strings(f: f64, pitch: i32) -> Vec<f64> {
-    let seconds = 6.5;
+    let seconds = 4.6;
     let mut out = vec![0.0; samples(seconds)];
     let mut dice = Dice(0x57A1 + pitch as u32);
     for player in 0..4 {
@@ -216,8 +234,8 @@ fn strings(f: f64, pitch: i32) -> Vec<f64> {
                 break;
             }
             sine(&mut out, f * apart * h, dice.roll() * TAU, |t| {
-                let rise = (t / 1.8).min(1.0);
-                let sink = ((seconds - t) / 3.0).min(1.0);
+                let rise = (t / 1.1).min(1.0);
+                let sink = ((seconds - t) / 2.6).min(1.0);
                 // A triangle wave is enough of a swell.
                 let turn = ((t * slow + start) % 1.0 - 0.5).abs() * 2.0;
                 share * rise * rise * sink * sink * (0.6 + 0.4 * turn)
@@ -227,25 +245,32 @@ fn strings(f: f64, pitch: i32) -> Vec<f64> {
     out
 }
 
-fn knock(f: f64) -> Vec<f64> {
-    let mut out = vec![0.0; samples(0.22)];
-    for (ratio, share, ring) in [(1.0, 1.0, 0.028), (2.41, 0.5, 0.014), (4.2, 0.2, 0.006)] {
-        sine(&mut out, f * 2.0 * ratio, 0.0, |t| {
-            share * (1.0 - (-t / 0.0008).exp()) * (-t / ring).exp()
+fn toll(f: f64) -> Vec<f64> {
+    let mut out = vec![0.0; samples(4.5)];
+    for (ratio, share, ring) in [
+        (1.0, 0.7, 1.5),
+        (2.0, 1.0, 1.1),
+        (2.003, 0.4, 1.3),
+        (2.5, 0.28, 0.8),
+        (3.0, 0.25, 0.6),
+        (4.0, 0.3, 0.5),
+        (5.33, 0.08, 0.25),
+    ] {
+        sine(&mut out, f * ratio, 0.0, |t| {
+            share * (1.0 - (-t / 0.006).exp()) * (-t / ring).exp()
         });
     }
     out
 }
 
-fn drum(f: f64) -> Vec<f64> {
-    let mut phase = 0.0;
-    (0..samples(0.9))
-        .map(|i| {
-            let t = i as f64 / RATE_F;
-            phase += TAU * f * (1.0 + 0.5 * (-t / 0.03).exp()) / RATE_F;
-            phase.sin() * (1.0 - (-t / 0.004).exp()) * (-t / 0.2).exp()
-        })
-        .collect()
+fn tick(f: f64) -> Vec<f64> {
+    let mut out = vec![0.0; samples(0.12)];
+    for (ratio, share, ring) in [(2.0, 1.0, 0.012), (5.4, 0.5, 0.006), (8.9, 0.2, 0.003)] {
+        sine(&mut out, f * ratio, 0.0, |t| {
+            share * (1.0 - (-t / 0.0006).exp()) * (-t / ring).exp()
+        });
+    }
+    out
 }
 
 /// How a large hall of stone answers a clap, for the left ear and the right, at
@@ -278,15 +303,14 @@ pub fn hall(rate: f64) -> [Vec<f32>; 2] {
 mod tests {
     use super::*;
 
-    const ALL: [Voice; 8] = [
-        Voice::Pluck,
-        Voice::Bassoon,
-        Voice::Clarinet,
+    const ALL: [Voice; 7] = [
+        Voice::Harp,
+        Voice::Glass,
+        Voice::Choir,
         Voice::Bell,
-        Voice::Coo,
         Voice::Strings,
-        Voice::Knock,
-        Voice::Drum,
+        Voice::Toll,
+        Voice::Tick,
     ];
 
     /// How much of `f` is in the sound.
@@ -330,7 +354,7 @@ mod tests {
 
     #[test]
     fn everybody_is_in_tune() {
-        for voice in [Voice::Pluck, Voice::Bassoon, Voice::Clarinet, Voice::Bell] {
+        for voice in [Voice::Harp, Voice::Glass, Voice::Choir, Voice::Bell] {
             for pitch in [38, 45, 50, 57, 62, 69, 74, 81] {
                 let x = voice.play(pitch);
                 let f = 440.0 * 2f64.powf(f64::from(pitch - 69) / 12.0);

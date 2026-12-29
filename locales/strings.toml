@@ -91,11 +91,11 @@ ar  = "اللغة"
 aeb = "Lougha"
 
 [nav.sound]
-en  = "Music: something tiptoes through the house"
-fr  = "Musique : quelque chose marche sur la pointe des pieds"
-es  = "Música: algo anda de puntillas por la casa"
-ar  = "موسيقى: شيءٌ ما يمشي على أطراف أصابعه في البيت"
-aeb = "Mousi9a: 7aja temchi 3la trafha fel dar"
+en  = "Music: somewhere in the house a wheel turns"
+fr  = "Musique : quelque part dans la maison, une roue tourne"
+es  = "Música: en algún lugar de la casa gira una rueda"
+ar  = "موسيقى: عجلةٌ تدور في مكانٍ ما من البيت"
+aeb = "Mousi9a: 3ajla dour fi blasa fel dar"
 
 [nav.light]
 en  = "Switch the light"

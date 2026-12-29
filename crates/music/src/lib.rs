@@ -1,5 +1,5 @@
-//! What the house plays: a small piece that tiptoes, and the instruments that
-//! play it. Everything is computed here, there are no recordings.
+//! What the house plays: a small piece that turns like a wheel, and the
+//! instruments that play it. Everything is computed here, there are no recordings.
 //!
 //! * [`Piece`] is the composer. It writes one bar after another and never ends.
 //! * [`Voice::play`] is the orchestra. It turns one note into samples.

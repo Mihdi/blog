@@ -41,7 +41,7 @@ pub fn start() {
         if who.class_list().contains("away") {
             return;
         }
-        let kind = (0..6).find(|k| {
+        let kind = (0..7).find(|k| {
             who.class_list().contains(&format!("k{k}"))
                 || matches!(who.query_selector(&format!(".k{k}")), Ok(Some(_)))
         });
