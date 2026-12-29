@@ -3,7 +3,7 @@
 use anyhow::Context;
 use std::{env, fmt::Display, net::SocketAddr, path::PathBuf, str::FromStr};
 
-pub const DEFAULT_CONTACT_TO: &str = "mehdi6.oueslati+blog_contact@gmail.com";
+pub const DEFAULT_CONTACT_TO: &str = "hdi@oueslati.me";
 
 #[derive(Clone, Debug)]
 pub struct Config {
