@@ -44,7 +44,11 @@ impl Defaults {
             return Some(tag);
         }
         let (_, entry) = self.0.iter().find(|(k, _)| k == key)?;
-        entry.values.get(&lang).or_else(|| entry.values.get(&Lang::En)).map(String::as_str)
+        entry
+            .values
+            .get(&lang)
+            .or_else(|| entry.values.get(&Lang::En))
+            .map(String::as_str)
     }
 }
 
@@ -52,7 +56,9 @@ type Custom = HashMap<(String, String), String>;
 
 async fn custom(db: &PgPool) -> sqlx::Result<Custom> {
     let rows: Vec<(String, String, String)> =
-        sqlx::query_as("SELECT key, lang, value FROM strings").fetch_all(db).await?;
+        sqlx::query_as("SELECT key, lang, value FROM strings")
+            .fetch_all(db)
+            .await?;
     Ok(rows.into_iter().map(|(k, l, v)| ((k, l), v)).collect())
 }
 
@@ -84,8 +90,14 @@ pub async fn all(
 /// All texts in all languages, with where each one comes from.
 pub async fn entries(defaults: &Defaults, db: &PgPool) -> sqlx::Result<Vec<StringEntry>> {
     let mut custom = custom(db).await?;
-    let known = defaults.0.iter().map(|(k, e)| (k.clone(), e.kind.clone(), e.hint.clone()));
-    let tags = tags(db).await?.into_iter().map(|k| (k, text(), String::new()));
+    let known = defaults
+        .0
+        .iter()
+        .map(|(k, e)| (k.clone(), e.kind.clone(), e.hint.clone()));
+    let tags = tags(db)
+        .await?
+        .into_iter()
+        .map(|k| (k, text(), String::new()));
     Ok(known
         .chain(tags)
         .map(|(key, kind, hint)| {
@@ -102,7 +114,12 @@ pub async fn entries(defaults: &Defaults, db: &PgPool) -> sqlx::Result<Vec<Strin
                     (lang, value)
                 })
                 .collect();
-            StringEntry { key, kind, hint, values }
+            StringEntry {
+                key,
+                kind,
+                hint,
+                values,
+            }
         })
         .collect())
 }
@@ -110,9 +127,15 @@ pub async fn entries(defaults: &Defaults, db: &PgPool) -> sqlx::Result<Vec<Strin
 /// Changes one text. Writing the default, or nothing, removes the change.
 /// Answers `false` for a text that does not exist.
 pub async fn set(defaults: &Defaults, db: &PgPool, change: &StringUpdate) -> sqlx::Result<bool> {
-    let Some(default) = defaults.default(&change.key, change.lang) else { return Ok(false) };
+    let Some(default) = defaults.default(&change.key, change.lang) else {
+        return Ok(false);
+    };
     let value = change.value.as_deref().map(|v| v.replace("\r\n", "\n"));
-    match value.as_deref().map(str::trim).filter(|v| !v.is_empty() && *v != default.trim()) {
+    match value
+        .as_deref()
+        .map(str::trim)
+        .filter(|v| !v.is_empty() && *v != default.trim())
+    {
         Some(value) => {
             sqlx::query(
                 "INSERT INTO strings (key, lang, value) VALUES ($1, $2, $3)
@@ -144,7 +167,10 @@ mod tests {
         for (key, entry) in Defaults::load().unwrap().0 {
             for lang in Lang::ALL {
                 assert!(
-                    entry.values.get(&lang).is_some_and(|v| !v.trim().is_empty()),
+                    entry
+                        .values
+                        .get(&lang)
+                        .is_some_and(|v| !v.trim().is_empty()),
                     "{key} is missing in {lang}"
                 );
             }

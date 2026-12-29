@@ -53,7 +53,9 @@ pub fn card(row: &PgRow) -> ArticleCard {
         reading_minutes: row.get("reading_minutes"),
         created_at: row.get("created_at"),
         updated_at: row.get("updated_at"),
-        published: row.get::<Option<chrono::DateTime<chrono::Utc>>, _>("published_at").is_some(),
+        published: row
+            .get::<Option<chrono::DateTime<chrono::Utc>>, _>("published_at")
+            .is_some(),
     }
 }
 
@@ -66,24 +68,36 @@ pub struct Filter {
 }
 
 pub async fn list(db: &PgPool, f: &Filter) -> sqlx::Result<Page<ArticleCard>> {
-    // Words are matched by their stem in every language at once; parts of
-    // words and small typing mistakes are matched on the title and description.
+    let found = matching(db, f, false).await?;
+    // Words that are nowhere are probably mistyped.
+    if found.items.is_empty() && !f.q.is_empty() {
+        matching(db, f, true).await
+    } else {
+        Ok(found)
+    }
+}
+
+/// Words are matched by their stem in every language at once, and parts of
+/// words on the title and description, which also forgive typing mistakes.
+async fn matching(db: &PgPool, f: &Filter, mistyped: bool) -> sqlx::Result<Page<ArticleCard>> {
     let rows = sqlx::query(cards!(
         ", count(*) OVER () AS total",
         "CROSS JOIN LATERAL (
              SELECT max(
                  CASE WHEN $2 = '' THEN 1 ELSE
                      greatest(
-                         ts_rank(s.search, websearch_to_tsquery(
-                             (CASE s.lang WHEN 'en' THEN 'english' WHEN 'fr' THEN 'french'
-                                          WHEN 'es' THEN 'spanish' WHEN 'ar' THEN 'arabic'
-                                          ELSE 'simple' END)::regconfig, unaccent($2))),
+                         CASE WHEN s.search @@ t.words THEN 0.01 + ts_rank(s.search, t.words) ELSE 0 END,
                          CASE WHEN strpos(s.folded, lower(unaccent($2))) > 0 THEN 0.5 ELSE 0 END,
-                         CASE WHEN length($2) > 3
+                         CASE WHEN $6 AND length($2) > 3
                                    AND word_similarity(lower(unaccent($2)), s.folded) > 0.45
                               THEN 0.2 ELSE 0 END)
                  END) AS rank
-             FROM article_translations s WHERE s.article_id = a.id
+             FROM article_translations s
+             CROSS JOIN LATERAL websearch_to_tsquery(
+                 (CASE s.lang WHEN 'en' THEN 'english' WHEN 'fr' THEN 'french'
+                              WHEN 'es' THEN 'spanish' WHEN 'ar' THEN 'arabic'
+                              ELSE 'simple' END)::regconfig, unaccent($2)) AS t (words)
+             WHERE s.article_id = a.id
          ) r
          WHERE a.published_at IS NOT NULL
            AND ($3 = '' OR a.tags @> ARRAY[$3])
@@ -96,6 +110,7 @@ pub async fn list(db: &PgPool, f: &Filter) -> sqlx::Result<Page<ArticleCard>> {
     .bind(&f.tag)
     .bind(f.per_page)
     .bind((f.page - 1) * f.per_page)
+    .bind(mistyped)
     .fetch_all(db)
     .await?;
     Ok(Page {

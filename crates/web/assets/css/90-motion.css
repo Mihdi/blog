@@ -1,0 +1,101 @@
+/* Everything that moves by itself. Visitors who ask for less motion get none
+   of it, and browsers that cannot do some of it lose nothing but the effect. */
+
+@view-transition { navigation: auto; }
+@media (prefers-reduced-motion: reduce) {
+  @view-transition { navigation: none; }
+}
+
+@layer motion {
+  .walls { view-transition-name: walls; }
+  ::view-transition-group(walls) { animation: none; z-index: 10; }
+  ::view-transition-old(root), ::view-transition-new(root) {
+    animation-duration: .75s; animation-timing-function: var(--ease); mix-blend-mode: normal;
+  }
+  ::view-transition { background: #05060a; }
+
+  /* Turning towards another wall. */
+  @keyframes to-start { to { translate: calc(-100% * var(--dir)) 0; } }
+  @keyframes from-start { from { translate: calc(-100% * var(--dir)) 0; } }
+  @keyframes to-end { to { translate: calc(100% * var(--dir)) 0; } }
+  @keyframes from-end { from { translate: calc(100% * var(--dir)) 0; } }
+  @keyframes to-up { to { translate: 0 -100%; } }
+  @keyframes from-up { from { translate: 0 -100%; } }
+  @keyframes to-down { to { translate: 0 100%; } }
+  @keyframes from-down { from { translate: 0 100%; } }
+  html:active-view-transition-type(end)::view-transition-old(root) { animation-name: to-start; }
+  html:active-view-transition-type(end)::view-transition-new(root) { animation-name: from-end; }
+  html:active-view-transition-type(start)::view-transition-old(root) { animation-name: to-end; }
+  html:active-view-transition-type(start)::view-transition-new(root) { animation-name: from-start; }
+  html:active-view-transition-type(down)::view-transition-old(root) { animation-name: to-up; }
+  html:active-view-transition-type(down)::view-transition-new(root) { animation-name: from-down; }
+  html:active-view-transition-type(up)::view-transition-old(root) { animation-name: to-down; }
+  html:active-view-transition-type(up)::view-transition-new(root) { animation-name: from-up; }
+
+  /* Going in, and coming back out. */
+  @keyframes swallow { to { scale: 2.6; opacity: 0; } }
+  @keyframes approach { from { scale: .5; opacity: 0; } }
+  @keyframes recede { to { scale: .4; opacity: 0; } }
+  @keyframes release { from { scale: 2.2; opacity: 0; } }
+  html:active-view-transition-type(in)::view-transition-old(root) { animation-name: swallow; }
+  html:active-view-transition-type(in)::view-transition-new(root) { animation-name: approach; }
+  html:active-view-transition-type(out)::view-transition-old(root) { animation-name: recede; z-index: 1; }
+  html:active-view-transition-type(out)::view-transition-new(root) { animation-name: release; }
+
+  /* The light spreads from the lamp. */
+  @keyframes dawn { from { clip-path: circle(0 at var(--lx, 95%) var(--ly, 3%)); } }
+  .dawning::view-transition-old(root) { animation: none; }
+  .dawning::view-transition-new(root) { animation: dawn .9s var(--ease) both; }
+  .dawning::view-transition-new(walls) { animation-duration: .9s; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .leaving { animation: slide-under 1.5s var(--ease) forwards; }
+    @keyframes slide-under {
+      35% { rotate: 0deg; transform: none; }
+      to { rotate: 0deg; transform: translateY(105%) rotateX(38deg); }
+    }
+
+    .lost > .recursion > .recursion { animation: sway 14s ease-in-out infinite alternate; }
+    @keyframes sway { to { transform: scale(.5) rotate(calc(-7deg * var(--dir))); } }
+
+    @supports (animation-timeline: scroll()) {
+      /* The picture comes towards the reader, who walks into it. */
+      .threshold .mural { animation: walk-in linear both; animation-timeline: scroll(root); animation-range: 0 100svh; }
+      @keyframes walk-in { to { scale: 1.9; translate: calc(-14vw * var(--dir)) 0; } }
+      .threshold .inscription { animation: fade-up linear both; animation-timeline: scroll(root); animation-range: 0 70svh; }
+      @keyframes fade-up { to { translate: 0 -12svh; opacity: 0; } }
+
+      .descent rect {
+        animation: light-up linear both; animation-timeline: scroll(root);
+        animation-range: calc(var(--i) * 12.5%) calc((var(--i) + 1) * 12.5%);
+      }
+      @keyframes light-up { from { stroke-opacity: .25; } to { stroke-opacity: 1; stroke-width: 2; } }
+
+      .plate img, .youtube {
+        animation: unveil linear both; animation-timeline: view(); animation-range: entry 10% entry 90%;
+      }
+      @keyframes unveil { from { clip-path: inset(18% 22%); } to { clip-path: inset(0); } }
+
+      .reflections span { animation: spiral linear both; animation-timeline: scroll(root); }
+      @keyframes spiral { from { --turn: -11; } to { --turn: 34; } }
+
+      /* The next room starts as a door in the distance and ends all around. */
+      .exit { height: 260svh; view-timeline: --exit block; }
+      .doorway { position: sticky; inset-block-start: 0; height: 100svh; overflow: clip; }
+      .doorway .room {
+        height: 100svh; animation: fall linear both; animation-timeline: --exit;
+        animation-range: contain 0% contain 96%;
+        box-shadow: 0 0 0 .9rem var(--wall), 0 0 0 1.1rem var(--ink), 0 2rem 7rem 1rem rgb(0 0 0 / .4);
+      }
+      @keyframes fall { from { transform: scale(.3) rotate(calc(-90deg * var(--dir))); } to { transform: none; } }
+      @media (max-aspect-ratio: 1/1) {
+        @keyframes fall { from { transform: scale(.4) rotate(calc(-20deg * var(--dir))); } to { transform: none; } }
+      }
+    }
+  }
+  @property --turn { syntax: "<number>"; inherits: false; initial-value: -11; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, ::before, ::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  }
+}

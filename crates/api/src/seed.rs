@@ -8,9 +8,14 @@ use crate::{
 use std::path::PathBuf;
 
 pub async fn run(app: App) {
-    let Some(dir) = app.config.seed_dir.clone() else { return };
+    let Some(dir) = app.config.seed_dir.clone() else {
+        return;
+    };
     if let Err(error) = seed(&app, dir).await {
-        tracing::error!(error = format!("{error:#}"), "the sample articles were not imported");
+        tracing::error!(
+            error = format!("{error:#}"),
+            "the sample articles were not imported"
+        );
     }
 }
 
@@ -26,7 +31,10 @@ pub async fn seed(app: &App, dir: PathBuf) -> anyhow::Result<()> {
     }
     let mut files: Vec<PathBuf> = std::fs::read_dir(&dir)?
         .filter_map(|e| Some(e.ok()?.path()))
-        .filter(|p| p.extension().is_some_and(|e| e == "tar" || e == "tgz" || e == "gz"))
+        .filter(|p| {
+            p.extension()
+                .is_some_and(|e| e == "tar" || e == "tgz" || e == "gz")
+        })
         .collect();
     files.sort();
     for file in files {

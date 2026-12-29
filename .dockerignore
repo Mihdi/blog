@@ -1,0 +1,8 @@
+.git
+.env
+target
+samples/dist
+crates/web/assets/client
+crates/web/assets/site.css
+deploy
+compose*.yaml

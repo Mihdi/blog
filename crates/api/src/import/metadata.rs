@@ -48,9 +48,16 @@ pub fn parse(text: &str) -> Result<(Metadata, Vec<String>), ImportError> {
 pub fn clean_tags(tags: Vec<String>) -> Vec<String> {
     let mut out: Vec<String> = Vec::new();
     for tag in tags {
-        let tag = tag.trim().to_lowercase().split_whitespace().collect::<Vec<_>>().join("-");
-        let tag: String =
-            tag.chars().filter(|c| c.is_alphanumeric() || *c == '-' || *c == '_').collect();
+        let tag = tag
+            .trim()
+            .to_lowercase()
+            .split_whitespace()
+            .collect::<Vec<_>>()
+            .join("-");
+        let tag: String = tag
+            .chars()
+            .filter(|c| c.is_alphanumeric() || *c == '-' || *c == '_')
+            .collect();
         if !tag.is_empty() && !out.contains(&tag) {
             out.push(tag);
         }

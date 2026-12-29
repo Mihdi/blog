@@ -32,7 +32,10 @@ pub struct ImportError {
 
 impl ImportError {
     pub fn new(message: impl Into<String>) -> Self {
-        Self { message: message.into(), details: Vec::new() }
+        Self {
+            message: message.into(),
+            details: Vec::new(),
+        }
     }
 }
 
@@ -63,7 +66,12 @@ pub async fn prepare(app: &App, tarball: &Path) -> anyhow::Result<Prepared> {
         Ok::<_, ImportError>((archive, parsed))
     })
     .await??;
-    let Parsed { metadata, default_lang, mut docs, mut warnings } = parsed;
+    let Parsed {
+        metadata,
+        default_lang,
+        mut docs,
+        mut warnings,
+    } = parsed;
 
     // Collect every reference first, so each file is read or downloaded once.
     let mut wanted: BTreeSet<Reference> = BTreeSet::new();
@@ -120,14 +128,23 @@ pub async fn prepare(app: &App, tarball: &Path) -> anyhow::Result<Prepared> {
 
     let mut translations = BTreeMap::new();
     for (lang, dir, parsed) in docs {
-        let markdown::Parsed { mut doc, title: front_title, warnings: found_warnings } = parsed;
+        let markdown::Parsed {
+            mut doc,
+            title: front_title,
+            warnings: found_warnings,
+        } = parsed;
         warnings.extend(found_warnings.into_iter().map(|w| format!("{lang}: {w}")));
         doc.visit_assets(&mut |asset| match asset {
             Asset::Media(m) => {
                 if let Some(kept) = found.get(&Reference::new(&dir, &m.src)) {
                     let (alt, caption, zoom) =
                         (std::mem::take(&mut m.alt), m.caption.take(), m.zoom);
-                    *m = Media { alt, caption, zoom, ..kept.clone() };
+                    *m = Media {
+                        alt,
+                        caption,
+                        zoom,
+                        ..kept.clone()
+                    };
                     if m.kind == MediaKind::Image && m.alt.is_empty() {
                         warnings.push(format!("{lang}: an image has no description (alt text)"));
                     }
@@ -172,7 +189,14 @@ pub async fn prepare(app: &App, tarball: &Path) -> anyhow::Result<Prepared> {
         if description.is_empty() {
             warnings.push(format!("{lang}: metadata.toml has no description"));
         }
-        translations.insert(lang, Translation { title, description, doc });
+        translations.insert(
+            lang,
+            Translation {
+                title,
+                description,
+                doc,
+            },
+        );
     }
 
     let cover = cover_ref.and_then(|r| found.remove(&r));
@@ -182,7 +206,10 @@ pub async fn prepare(app: &App, tarball: &Path) -> anyhow::Result<Prepared> {
     warnings.sort();
     warnings.dedup();
     Ok(Prepared {
-        slug: metadata.slug.map(|s| slug::slugify(s)).filter(|s| !s.is_empty()),
+        slug: metadata
+            .slug
+            .map(slug::slugify)
+            .filter(|s| !s.is_empty()),
         default_lang,
         tags: metadata::clean_tags(metadata.tags),
         cover,
@@ -243,11 +270,21 @@ fn parse(archive: &Archive) -> Result<Parsed, ImportError> {
 
     let mut docs = Vec::new();
     for (lang, file) in by_lang {
-        let source = archive.read_text(&file).unwrap_or_else(|| Ok(String::new()))?;
-        let dir = file.rsplit_once('/').map(|(d, _)| d.to_owned()).unwrap_or_default();
+        let source = archive
+            .read_text(&file)
+            .unwrap_or_else(|| Ok(String::new()))?;
+        let dir = file
+            .rsplit_once('/')
+            .map(|(d, _)| d.to_owned())
+            .unwrap_or_default();
         docs.push((lang, dir, markdown::parse(&source, lang.code())));
     }
-    Ok(Parsed { metadata, default_lang, docs, warnings })
+    Ok(Parsed {
+        metadata,
+        default_lang,
+        docs,
+        warnings,
+    })
 }
 
 /// What a Markdown file points at.
@@ -335,14 +372,23 @@ pub async fn save(app: &App, target: Target, article: &Prepared) -> anyhow::Resu
         .await?
         .ok_or(crate::error::Error::NotFound)?,
     };
-    let saved = Saved { id: row.get("id"), slug: row.get("slug"), revision: row.get("revision") };
+    let saved = Saved {
+        id: row.get("id"),
+        slug: row.get("slug"),
+        revision: row.get("revision"),
+    };
 
     sqlx::query("DELETE FROM article_translations WHERE article_id = $1")
         .bind(saved.id)
         .execute(&mut *tx)
         .await?;
     let mut files: BTreeSet<String> = BTreeSet::new();
-    files.extend(article.cover.iter().map(|m| media::file_name(&m.src).to_owned()));
+    files.extend(
+        article
+            .cover
+            .iter()
+            .map(|m| media::file_name(&m.src).to_owned()),
+    );
 
     for (lang, t) in &article.translations {
         let text = t.doc.plain_text();
@@ -423,7 +469,10 @@ mod tests {
             Reference::new("text", "../img/a%20b.png?x=1"),
             Reference::Local("img/a b.png".into())
         );
-        assert_eq!(Reference::new("", "./a.png"), Reference::Local("a.png".into()));
+        assert_eq!(
+            Reference::new("", "./a.png"),
+            Reference::Local("a.png".into())
+        );
         assert_eq!(
             Reference::new("x", "//cdn.example/a.png"),
             Reference::Remote("https://cdn.example/a.png".into())

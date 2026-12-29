@@ -16,10 +16,18 @@ pub async fn receive(
     headers: HeaderMap,
     Json(event): Json<Event>,
 ) -> Result<StatusCode> {
-    let agent = headers.get(USER_AGENT).and_then(|h| h.to_str().ok()).unwrap_or_default();
+    let agent = headers
+        .get(USER_AGENT)
+        .and_then(|h| h.to_str().ok())
+        .unwrap_or_default();
     let lower = agent.to_lowercase();
-    let robot = ["bot", "crawl", "spider", "headless", "preview"].iter().any(|w| lower.contains(w));
-    let known_page = matches!(event.page.as_str(), "home" | "article" | "about" | "contact");
+    let robot = ["bot", "crawl", "spider", "headless", "preview"]
+        .iter()
+        .any(|w| lower.contains(w));
+    let known_page = matches!(
+        event.page.as_str(),
+        "home" | "article" | "about" | "contact"
+    );
     if agent.is_empty() || robot || !known_page {
         return Ok(StatusCode::NO_CONTENT);
     }
@@ -50,16 +58,24 @@ pub async fn receive(
     let seconds = event.seconds.min(6 * 3600);
     let kind = match event.kind {
         EventKind::View => {
-            metrics::VIEWS.with_label_values(&[event.page.as_str(), lang, device]).inc();
+            metrics::VIEWS
+                .with_label_values(&[event.page.as_str(), lang, device])
+                .inc();
             if let Some(slug) = &slug {
-                metrics::ARTICLE_VIEWS.with_label_values(&[slug.as_str(), lang]).inc();
+                metrics::ARTICLE_VIEWS
+                    .with_label_values(&[slug.as_str(), lang])
+                    .inc();
             }
             "view"
         }
         EventKind::Read => {
             if let Some(slug) = &slug {
-                metrics::READ_DEPTH.with_label_values(&[slug]).observe(f64::from(depth) / 100.0);
-                metrics::READ_TIME.with_label_values(&[slug]).observe(f64::from(seconds));
+                metrics::READ_DEPTH
+                    .with_label_values(&[slug])
+                    .observe(f64::from(depth) / 100.0);
+                metrics::READ_TIME
+                    .with_label_values(&[slug])
+                    .observe(f64::from(seconds));
             }
             "read"
         }
@@ -98,7 +114,9 @@ async fn todays_salt(app: &App) -> sqlx::Result<Uuid> {
     if let Some(salt) = today {
         return Ok(salt);
     }
-    sqlx::query("DELETE FROM daily_salt WHERE day < current_date").execute(&app.db).await?;
+    sqlx::query("DELETE FROM daily_salt WHERE day < current_date")
+        .execute(&app.db)
+        .await?;
     sqlx::query_scalar(
         "INSERT INTO daily_salt (day, salt) VALUES (current_date, $1)
          ON CONFLICT (day) DO UPDATE SET salt = daily_salt.salt RETURNING salt",

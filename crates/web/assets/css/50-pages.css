@@ -1,0 +1,113 @@
+@layer pages {
+  /* about: a name reflected in itself */
+  .mirror {
+    min-height: 100svh; color: var(--wall-ink);
+    --paper: var(--wall); --ink: var(--wall-ink); --house: var(--accent);
+    --faint: color-mix(in oklab, var(--wall-ink) 82%, var(--wall));
+    --rule: color-mix(in oklab, var(--wall-ink) 35%, var(--wall));
+    --inset: color-mix(in oklab, var(--wall-ink) 9%, var(--wall));
+    padding: calc(var(--edge) + 2rem) var(--edge) 9rem;
+    display: grid; gap: 3rem 5vw; align-items: start;
+  }
+  .mirror .title { position: relative; z-index: 1; }
+  .reflections {
+    position: fixed; inset: 0; overflow: hidden; pointer-events: none;
+    font-family: var(--font-display); font-weight: 200;
+  }
+  .reflections span {
+    position: absolute; inset: 0; display: grid; place-items: center; white-space: nowrap;
+    font-size: 34vw; line-height: 1; color: transparent;
+    -webkit-text-stroke: max(1px, .06vw) var(--wall-ink);
+    transform-origin: 26% 62%; opacity: .28;
+    transform: scale(pow(.68, var(--i))) rotate(calc(var(--i) * var(--turn) * 1deg * var(--dir)));
+    --turn: -11;
+  }
+  .mirror .prose { position: relative; max-width: 38rem; }
+  .mirror .prose > .alert { background: var(--wall); border: 1px solid var(--rule); }
+  @media (min-width: 60rem) {
+    .mirror { grid-template-columns: 1fr minmax(0, 38rem); }
+    .mirror .title { position: sticky; inset-block-start: calc(var(--edge) + 2rem); --share: 40vw; }
+    .mirror .prose { padding-block-start: 30svh; }
+    .mirror .margin { display: none; }
+    .mirror .endnotes { display: block; }
+  }
+
+  /* contact: a letter and a door to slide it under */
+  .postbox {
+    min-height: 100svh; color: var(--wall-ink); overflow: clip;
+    padding: calc(var(--edge) + 2rem) var(--edge) 0;
+    display: grid; gap: 2rem 5vw; align-items: center;
+  }
+  .postbox .inscription { padding: 0; justify-content: start; height: auto; }
+  .desk {
+    position: relative; align-self: end; padding: 2rem 0 6.5rem; perspective: 70rem;
+    overflow: clip; overflow-clip-margin: 0; width: min(100%, 40rem);
+  }
+  .letter {
+    position: relative; padding: clamp(1.4rem, 4vw, 2.8rem); rotate: calc(-1.4deg * var(--dir));
+    background: var(--paper); color: var(--ink); --focus: var(--house);
+    display: grid; gap: 1.1rem; box-shadow: 0 1.2rem 3rem -1rem rgb(0 0 0 / .4);
+    transform-origin: 50% 100%;
+  }
+  .letter .line { display: flex; flex-wrap: wrap; align-items: baseline; gap: .1rem .7rem; }
+  .letter label { font-family: var(--font-display); font-size: 1.7rem; line-height: 1.2; }
+  .letter :is(input, textarea) {
+    flex: 1 1 12rem; min-width: 0; padding: .3rem 0; background: none; border: 0; border-radius: 0;
+    border-block-end: 1px solid var(--faint); appearance: none;
+  }
+  .letter textarea {
+    flex-basis: 100%; resize: vertical; border: 0; line-height: 2rem; padding: 0; min-height: 10rem;
+    background: linear-gradient(transparent calc(100% - 1px), var(--rule) 0) 0 0 / 100% 2rem local;
+  }
+  .letter :is(input, textarea):focus { outline: none; border-color: var(--house); box-shadow: 0 1px var(--house); }
+  .letter textarea:focus { box-shadow: 0 2px var(--house); }
+  .letter .end { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .8rem; }
+  .letter small { color: var(--faint); }
+  .letter button {
+    padding: .7rem 1.2rem; background: var(--house); color: var(--paper);
+    font-family: var(--font-display); font-size: 1.5rem; line-height: 1;
+  }
+  .letter button:hover { background: var(--ink); }
+  .letter button:disabled { opacity: .5; }
+  .trap { position: absolute; inset-inline-start: -200vw; }
+  /* the door's lower edge */
+  .slot {
+    position: absolute; z-index: 1; inset-inline: -2rem; inset-block-end: 0; height: 5.2rem;
+    background: linear-gradient(#0009, transparent .7rem), var(--wall-ink);
+  }
+  .answer { position: absolute; inset-inline: 0; inset-block-start: 38%; outline: none; z-index: 0; }
+  .answer p { font-family: var(--font-display); font-size: 2rem; line-height: 1.15; }
+  .answer:has(p:not([hidden], [data-outcome="sent"])) { position: static; margin-block-start: 1.4rem; }
+  .desk:has([data-outcome="sent"]:not([hidden])) .letter:not(.leaving) { visibility: hidden; }
+  @media (min-width: 60rem) {
+    .postbox { grid-template-columns: 1fr minmax(0, 40rem); }
+    .postbox .inscription { width: auto; }
+    .postbox .title { --share: 36vw; }
+  }
+  @media (max-width: 52rem) {
+    .postbox, .mirror { padding-inline: 1.3rem; padding-block-start: 5.5rem; }
+    .slot { height: 5rem; }
+  }
+
+  /* lost: a room that contains itself */
+  .lost { position: fixed; inset: 0; color: var(--wall-ink); overflow: hidden; }
+  .recursion {
+    position: absolute; inset: 0; display: grid; align-content: center; justify-items: start; gap: 1.4rem;
+    padding: var(--edge) calc(var(--edge) + 1rem); background: var(--wall);
+  }
+  .recursion > * { max-width: 39%; }
+  .recursion > a { padding: .6em 1em; background: var(--house); color: var(--paper); text-decoration: none; }
+  .recursion > .recursion {
+    max-width: none; transform-origin: 78% 50%; transform: scale(.44) rotate(calc(9deg * var(--dir)));
+    box-shadow: 0 0 0 .3rem var(--wall-ink), 0 0 5rem 2rem rgb(0 0 0 / .35);
+    transition: transform 1.2s var(--ease);
+  }
+  html[dir="rtl"] .recursion > .recursion { transform-origin: 22% 50%; }
+  .again-title { font-family: var(--font-display); font-size: 9vw; line-height: .9; }
+  @media (max-aspect-ratio: 1/1) {
+    .recursion { align-content: start; padding-block-start: 6rem; padding-inline: 1.4rem; }
+    .recursion > * { max-width: 100%; }
+    .recursion > .recursion { transform-origin: 50% 88% !important; }
+    .again-title { font-size: 20vw; }
+  }
+}

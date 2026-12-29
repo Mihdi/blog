@@ -47,13 +47,18 @@ impl Archive {
                 continue;
             }
             let name = entry.path().map_err(unreadable)?.into_owned();
-            let Some(name) = safe_name(&name) else { continue };
+            let Some(name) = safe_name(&name) else {
+                continue;
+            };
             if files.len() >= MAX_FILES {
-                return Err(ImportError::new(format!("The tarball has over {MAX_FILES} files.")));
+                return Err(ImportError::new(format!(
+                    "The tarball has over {MAX_FILES} files."
+                )));
             }
             let target = dir.path().join(files.len().to_string());
             let mut out = File::create(&target).map_err(unreadable)?;
-            let copied = io::copy(&mut (&mut entry).take(left + 1), &mut out).map_err(unreadable)?;
+            let copied =
+                io::copy(&mut (&mut entry).take(left + 1), &mut out).map_err(unreadable)?;
             if copied > left {
                 return Err(ImportError::new("The tarball is too large once unpacked."));
             }
@@ -115,7 +120,9 @@ fn safe_name(path: &Path) -> Option<String> {
             _ => return None,
         }
     }
-    let junk = parts.iter().any(|p| *p == "__MACOSX" || p.starts_with("._") || *p == ".DS_Store");
+    let junk = parts
+        .iter()
+        .any(|p| *p == "__MACOSX" || p.starts_with("._") || *p == ".DS_Store");
     (!parts.is_empty() && !junk).then(|| parts.join("/"))
 }
 

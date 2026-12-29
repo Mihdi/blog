@@ -69,7 +69,11 @@ pub struct Limiter {
 
 impl Limiter {
     pub fn new(max: usize, window: Duration) -> Self {
-        Self { max, window, seen: Mutex::default() }
+        Self {
+            max,
+            window,
+            seen: Mutex::default(),
+        }
     }
 
     pub fn allow(&self, ip: IpAddr) -> bool {

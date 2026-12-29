@@ -41,7 +41,10 @@ impl LangQuery {
 }
 
 fn parse_lang(code: Option<&str>) -> Result<Lang> {
-    code.map_or(Ok(Lang::En), |c| c.parse().map_err(|_| Error::BadRequest("unknown lang".into())))
+    code.map_or(Ok(Lang::En), |c| {
+        c.parse()
+            .map_err(|_| Error::BadRequest("unknown lang".into()))
+    })
 }
 
 pub async fn health(State(app): State<App>) -> Result<&'static str> {
@@ -77,7 +80,9 @@ pub async fn one(
 }
 
 pub async fn read(app: &App, slug: &str, lang: Lang, drafts: bool) -> Result<Json<Article>> {
-    let (card, doc) = db::find(&app.db, slug, lang, drafts).await?.ok_or(Error::NotFound)?;
+    let (card, doc) = db::find(&app.db, slug, lang, drafts)
+        .await?
+        .ok_or(Error::NotFound)?;
     let next = db::after(&app.db, &card, lang).await?.map(Box::new);
     Ok(Json(Article { card, doc, next }))
 }
@@ -89,14 +94,20 @@ pub async fn tags(State(app): State<App>) -> Result<Json<Vec<TagCount>>> {
     )
     .fetch_all(&app.db)
     .await?;
-    Ok(Json(rows.into_iter().map(|(tag, count)| TagCount { tag, count }).collect()))
+    Ok(Json(
+        rows.into_iter()
+            .map(|(tag, count)| TagCount { tag, count })
+            .collect(),
+    ))
 }
 
 pub async fn strings(
     State(app): State<App>,
     Path(lang): Path<String>,
 ) -> Result<Json<BTreeMap<String, String>>> {
-    Ok(Json(strings::all(&app.strings, &app.db, parse_lang(Some(&lang))?).await?))
+    Ok(Json(
+        strings::all(&app.strings, &app.db, parse_lang(Some(&lang))?).await?,
+    ))
 }
 
 /// The about page is a text of the site, written in Markdown.

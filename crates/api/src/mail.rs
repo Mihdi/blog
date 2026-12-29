@@ -23,7 +23,9 @@ fn transport(config: &Mail) -> anyhow::Result<Transport> {
         Tls::StartTls => Transport::starttls_relay(&config.host)?,
         Tls::Tls => Transport::relay(&config.host)?,
     };
-    let mut builder = builder.port(config.port).timeout(Some(Duration::from_secs(20)));
+    let mut builder = builder
+        .port(config.port)
+        .timeout(Some(Duration::from_secs(20)));
     if let (Some(user), Some(password)) = (&config.username, &config.password) {
         builder = builder.credentials(Credentials::new(user.clone(), password.clone()));
     }
@@ -79,7 +81,12 @@ async fn deliver_next(app: &App, transport: &Transport) -> anyhow::Result<bool> 
     .await?;
     let Some(row) = row else { return Ok(false) };
     let id: Uuid = row.get("id");
-    let message = compose(&app.config.mail, row.get("name"), row.get("email"), row.get("body"))?;
+    let message = compose(
+        &app.config.mail,
+        row.get("name"),
+        row.get("email"),
+        row.get("body"),
+    )?;
     match transport.send(message).await {
         Ok(_) => {
             sqlx::query("UPDATE contact_messages SET sent_at = now() WHERE id = $1")
@@ -111,7 +118,13 @@ mod tests {
             from: "Blog <b@example.org>".into(),
             to: crate::config::DEFAULT_CONTACT_TO.into(),
         };
-        let mail = compose(&config, "Eve\r\nBcc: all@example.org", "eve@example.org", "hé").unwrap();
+        let mail = compose(
+            &config,
+            "Eve\r\nBcc: all@example.org",
+            "eve@example.org",
+            "hé",
+        )
+        .unwrap();
         let text = String::from_utf8(mail.formatted()).unwrap();
         let headers = text.split("\r\n\r\n").next().unwrap();
         assert!(!headers.lines().any(|l| l.starts_with("Bcc:")), "{headers}");

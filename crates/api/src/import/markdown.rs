@@ -41,8 +41,16 @@ pub fn parse(source: &str, id_prefix: &str) -> Parsed {
         checkbox: None,
     };
     let blocks = builder.blocks(tree.root_element());
-    let doc = Document { blocks, notes: builder.notes, outline: builder.outline };
-    Parsed { doc, title: front_title(&source), warnings: builder.warnings }
+    let doc = Document {
+        blocks,
+        notes: builder.notes,
+        outline: builder.outline,
+    };
+    Parsed {
+        doc,
+        title: front_title(&source),
+        warnings: builder.warnings,
+    }
 }
 
 fn options() -> Options<'static> {
@@ -131,7 +139,11 @@ impl Builder<'_> {
                 }
                 let level = name.as_bytes()[1] - b'0';
                 let id = self.unique_id(&text);
-                self.outline.push(OutlineEntry { level, id: id.clone(), text });
+                self.outline.push(OutlineEntry {
+                    level,
+                    id: id.clone(),
+                    text,
+                });
                 out.push(Block::Heading { level, id, c });
             }
             "pre" => out.push(self.code(el)),
@@ -142,9 +154,16 @@ impl Builder<'_> {
                 for li in elements(el, "li") {
                     self.checkbox = None;
                     let c = self.blocks(li);
-                    items.push(ListItem { checked: self.checkbox.take(), c });
+                    items.push(ListItem {
+                        checked: self.checkbox.take(),
+                        c,
+                    });
                 }
-                out.push(Block::List { ordered: name == "ol", start, items });
+                out.push(Block::List {
+                    ordered: name == "ol",
+                    start,
+                    items,
+                });
             }
             "dl" => {
                 let mut items: Vec<Definition> = Vec::new();
@@ -152,7 +171,10 @@ impl Builder<'_> {
                     match child.value().name() {
                         "dt" => {
                             let term = trim(self.inlines(child, out));
-                            items.push(Definition { term, c: Vec::new() });
+                            items.push(Definition {
+                                term,
+                                c: Vec::new(),
+                            });
                         }
                         "dd" => {
                             let c = self.blocks(child);
@@ -173,7 +195,11 @@ impl Builder<'_> {
                     summary = trim(self.inlines(s, out));
                 }
                 let c = self.blocks(el);
-                out.push(Block::Details { open: attr(el, "open").is_some(), summary, c });
+                out.push(Block::Details {
+                    open: attr(el, "open").is_some(),
+                    summary,
+                    c,
+                });
             }
             // Read by `details` above.
             "summary" => {}
@@ -232,7 +258,9 @@ impl Builder<'_> {
 
     fn piece(&mut self, node: &Node, element: Option<ElementRef<'_>>, out: &mut Vec<Piece>) {
         if let Node::Text(text) = node {
-            out.push(Piece::Inline(Inline::Text { v: text.replace('\n', " ") }));
+            out.push(Piece::Inline(Inline::Text {
+                v: text.replace('\n', " "),
+            }));
             return;
         }
         let Some(el) = element else { return };
@@ -300,8 +328,9 @@ impl Builder<'_> {
             "img" => {
                 let Some(src) = attr(el, "src") else { return };
                 let alt = attr(el, "alt").unwrap_or_default().to_owned();
-                let caption =
-                    attr(el, "title").filter(|t| !t.trim().is_empty()).map(str::to_owned);
+                let caption = attr(el, "title")
+                    .filter(|t| !t.trim().is_empty())
+                    .map(str::to_owned);
                 if let Some((id, start)) = youtube(src) {
                     let title = caption.unwrap_or(alt);
                     out.push(Piece::Block(Block::Youtube { id, start, title }));
@@ -318,11 +347,15 @@ impl Builder<'_> {
                 }));
             }
             kind @ ("video" | "audio") => {
-                let src = attr(el, "src")
-                    .or_else(|| elements(el, "source").find_map(|s| attr(s, "src")));
+                let src =
+                    attr(el, "src").or_else(|| elements(el, "source").find_map(|s| attr(s, "src")));
                 let Some(src) = src else { return };
                 let media = Media {
-                    kind: if kind == "video" { MediaKind::Video } else { MediaKind::Audio },
+                    kind: if kind == "video" {
+                        MediaKind::Video
+                    } else {
+                        MediaKind::Audio
+                    },
                     src: src.to_owned(),
                     alt: attr(el, "aria-label").unwrap_or_default().to_owned(),
                     caption: attr(el, "title").map(str::to_owned),
@@ -337,17 +370,22 @@ impl Builder<'_> {
                     let title = attr(el, "title").unwrap_or_default().to_owned();
                     out.push(Piece::Block(Block::Youtube { id, start, title }));
                 } else if let Some(href) = safe_link(src).filter(|s| !s.is_empty()) {
-                    self.warnings.push(format!("an embedded page became a link: {src}"));
+                    self.warnings
+                        .push(format!("an embedded page became a link: {src}"));
                     let c = vec![Inline::Text { v: src.to_owned() }];
-                    out.push(Piece::Inline(Inline::Link { href, title: None, c }));
+                    out.push(Piece::Inline(Inline::Link {
+                        href,
+                        title: None,
+                        c,
+                    }));
                 }
             }
             "input" if attr(el, "type") == Some("checkbox") => {
                 self.checkbox = Some(attr(el, "checked").is_some());
             }
-            "script" | "style" | "template" | "noscript" | "object" | "form" | "head"
-            | "title" => {
-                self.warnings.push(format!("<{}> was removed", el.value().name()));
+            "script" | "style" | "template" | "noscript" | "object" | "form" | "head" | "title" => {
+                self.warnings
+                    .push(format!("<{}> was removed", el.value().name()));
             }
             // An unknown tag, or a block inside a line: keep what it says.
             name if is_block(name) => {
@@ -360,12 +398,21 @@ impl Builder<'_> {
     }
 
     fn maths(&mut self, tex: &str, display: bool) -> Piece {
-        let style = if display { MathDisplay::Block } else { MathDisplay::Inline };
+        let style = if display {
+            MathDisplay::Block
+        } else {
+            MathDisplay::Inline
+        };
         match self.math.convert(tex.trim(), style) {
-            Ok(result) if display => Piece::Block(Block::Math { mathml: result.mathml }),
-            Ok(result) => Piece::Inline(Inline::Math { mathml: result.mathml }),
+            Ok(result) if display => Piece::Block(Block::Math {
+                mathml: result.mathml,
+            }),
+            Ok(result) => Piece::Inline(Inline::Math {
+                mathml: result.mathml,
+            }),
             Err(e) => {
-                self.warnings.push(format!("maths left as text: {} in {}", e, tex.trim()));
+                self.warnings
+                    .push(format!("maths left as text: {} in {}", e, tex.trim()));
                 if display {
                     Piece::Block(Block::Code {
                         lang: "tex".into(),
@@ -397,7 +444,9 @@ impl Builder<'_> {
                 let id = format!("diagram-{}-{}", self.id_prefix, self.diagrams);
                 match diagram(&source, &id) {
                     Ok(svg) => return Block::Diagram { svg, source },
-                    Err(e) => self.warnings.push(format!("a diagram was left as code: {e}")),
+                    Err(e) => self
+                        .warnings
+                        .push(format!("a diagram was left as code: {e}")),
                 }
             }
             _ => {}
@@ -427,8 +476,10 @@ impl Builder<'_> {
                         })
                         .collect();
                 }
-                let row: Vec<_> =
-                    cells.into_iter().map(|c| trim(self.inlines(c, &mut lost))).collect();
+                let row: Vec<_> = cells
+                    .into_iter()
+                    .map(|c| trim(self.inlines(c, &mut lost)))
+                    .collect();
                 if section_name == "thead" {
                     head = row;
                 } else {
@@ -437,7 +488,8 @@ impl Builder<'_> {
             }
         }
         if !lost.is_empty() {
-            self.warnings.push("a table cell held a block, which was dropped".into());
+            self.warnings
+                .push("a table cell held a block, which was dropped".into());
         }
         Block::Table { align, head, rows }
     }
@@ -468,7 +520,10 @@ impl Builder<'_> {
         for list in elements(el, "ol") {
             for (i, li) in elements(list, "li").enumerate() {
                 let blocks = self.blocks(li);
-                self.notes.push(Note { n: i as u32 + 1, blocks });
+                self.notes.push(Note {
+                    n: i as u32 + 1,
+                    blocks,
+                });
             }
         }
     }
@@ -486,7 +541,11 @@ impl Builder<'_> {
         let id = format!("s-{}", id.trim_matches('-'));
         let count = self.ids.entry(id.clone()).or_insert(0);
         *count += 1;
-        if *count == 1 { id } else { format!("{id}-{count}") }
+        if *count == 1 {
+            id
+        } else {
+            format!("{id}-{count}")
+        }
     }
 }
 
@@ -503,9 +562,33 @@ fn alert_name(kind: AlertKind) -> &'static str {
 fn is_block(name: &str) -> bool {
     matches!(
         name,
-        "p" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "pre" | "blockquote" | "ul" | "ol" | "dl"
-            | "table" | "hr" | "details" | "summary" | "figure" | "figcaption" | "section" | "div"
-            | "center" | "article" | "aside" | "header" | "footer" | "main" | "nav" | "address"
+        "p" | "h1"
+            | "h2"
+            | "h3"
+            | "h4"
+            | "h5"
+            | "h6"
+            | "pre"
+            | "blockquote"
+            | "ul"
+            | "ol"
+            | "dl"
+            | "table"
+            | "hr"
+            | "details"
+            | "summary"
+            | "figure"
+            | "figcaption"
+            | "section"
+            | "div"
+            | "center"
+            | "article"
+            | "aside"
+            | "header"
+            | "footer"
+            | "main"
+            | "nav"
+            | "address"
     )
 }
 
@@ -557,7 +640,11 @@ fn flush(line: &mut Vec<Inline>, out: &mut Vec<Block>) {
             }
             Inline::Link { href, c, .. } if inline_text(c) == *href => {
                 if let Some((id, start)) = youtube(href) {
-                    out.push(Block::Youtube { id, start, title: String::new() });
+                    out.push(Block::Youtube {
+                        id,
+                        start,
+                        title: String::new(),
+                    });
                     return;
                 }
             }
@@ -597,7 +684,8 @@ fn text(el: ElementRef<'_>) -> String {
 }
 
 fn elements<'a>(el: ElementRef<'a>, name: &'a str) -> impl Iterator<Item = ElementRef<'a>> {
-    el.child_elements().filter(move |c| c.value().name() == name)
+    el.child_elements()
+        .filter(move |c| c.value().name() == name)
 }
 
 /// Typora writes `style="zoom:50%"`; people write `width="50%"`.
@@ -607,7 +695,12 @@ fn zoom(el: ElementRef<'_>) -> Option<u8> {
         let (name, value) = rule.split_once(':')?;
         matches!(name.trim(), "zoom" | "width").then(|| value.trim())
     });
-    let value: f32 = from_style.or(attr(el, "width"))?.strip_suffix('%')?.trim().parse().ok()?;
+    let value: f32 = from_style
+        .or(attr(el, "width"))?
+        .strip_suffix('%')?
+        .trim()
+        .parse()
+        .ok()?;
     (value > 0.0 && value < 100.0).then_some(value.max(5.0) as u8)
 }
 
@@ -636,9 +729,17 @@ pub fn youtube(address: &str) -> Option<(String, u32)> {
         address.to_owned()
     };
     let url = Url::parse(&address).ok()?;
-    let host = url.host_str()?.trim_start_matches("www.").trim_start_matches("m.").to_owned();
+    let host = url
+        .host_str()?
+        .trim_start_matches("www.")
+        .trim_start_matches("m.")
+        .to_owned();
     let mut path = url.path_segments()?;
-    let query = |name: &str| url.query_pairs().find(|(k, _)| k == name).map(|(_, v)| v.into_owned());
+    let query = |name: &str| {
+        url.query_pairs()
+            .find(|(k, _)| k == name)
+            .map(|(_, v)| v.into_owned())
+    };
     let id = match host.as_str() {
         "youtu.be" => path.next()?.to_owned(),
         "youtube.com" | "youtube-nocookie.com" | "music.youtube.com" => match path.next()? {
@@ -649,8 +750,12 @@ pub fn youtube(address: &str) -> Option<(String, u32)> {
         _ => return None,
     };
     let valid = (6..=20).contains(&id.len())
-        && id.chars().all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_');
-    let start = query("t").or_else(|| query("start")).map_or(0, |t| seconds(&t));
+        && id
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_');
+    let start = query("t")
+        .or_else(|| query("start"))
+        .map_or(0, |t| seconds(&t));
     valid.then_some((id, start))
 }
 
@@ -660,7 +765,9 @@ fn seconds(t: &str) -> u32 {
     for c in t.chars() {
         let unit = match c {
             '0'..='9' => {
-                number = number.saturating_mul(10).saturating_add(c as u32 - '0' as u32);
+                number = number
+                    .saturating_mul(10)
+                    .saturating_add(c as u32 - '0' as u32);
                 continue;
             }
             'h' => 3600,
@@ -709,7 +816,9 @@ fn diagram(source: &str, id: &str) -> Result<String, String> {
     } else {
         format!("%%{{init: {theme}}}%%\n{source}")
     };
-    let output = merman::Renderer::new().render_svg(&source).map_err(|e| e.to_string())?;
+    let output = merman::Renderer::new()
+        .render_svg(&source)
+        .map_err(|e| e.to_string())?;
     // Several diagrams share a page, so each needs ids of its own.
     let mut svg = output
         .svg()
@@ -740,13 +849,26 @@ mod tests {
              <u>u</u> <kbd>K</kbd>\n\n$$\n\\frac{a}{b}\n$$\n\n- [x] done\n- [ ] not\n",
         );
         for wanted in [
-            r#""t":"toc""#, r#""id":"s-a-b""#, r#""t":"math","mathml":"<math>"#, r#""t":"mark""#,
-            r#""t":"sub""#, r#""t":"sup""#, r#""t":"strike""#, "😄", r#""t":"underline""#,
-            r#""t":"kbd""#, "<mfrac>", r#""checked":true"#, r#""checked":false"#,
+            r#""t":"toc""#,
+            r#""id":"s-a-b""#,
+            r#""t":"math","mathml":"<math>"#,
+            r#""t":"mark""#,
+            r#""t":"sub""#,
+            r#""t":"sup""#,
+            r#""t":"strike""#,
+            "😄",
+            r#""t":"underline""#,
+            r#""t":"kbd""#,
+            "<mfrac>",
+            r#""checked":true"#,
+            r#""checked":false"#,
         ] {
             assert!(out.contains(wanted), "{wanted} is missing from {out}");
         }
-        assert_eq!(parse("---\ntitle: \"Front\"\n---\nx", "t").title.as_deref(), Some("Front"));
+        assert_eq!(
+            parse("---\ntitle: \"Front\"\n---\nx", "t").title.as_deref(),
+            Some("Front")
+        );
     }
 
     #[test]
@@ -755,7 +877,9 @@ mod tests {
         assert_eq!(doc.notes.len(), 3);
         assert_eq!(
             doc.notes[0].blocks,
-            [Block::Paragraph { c: vec![Inline::Text { v: "first".into() }] }]
+            [Block::Paragraph {
+                c: vec![Inline::Text { v: "first".into() }]
+            }]
         );
     }
 
@@ -765,12 +889,16 @@ mod tests {
             [Block::Figure { media }] if media.caption.as_deref() == Some("cap")));
         assert!(matches!(&doc("![a](x.png)\n![b](y.png)").blocks[..],
             [Block::Gallery { media }] if media.len() == 2));
-        assert!(matches!(&doc("<img src=\"x.png\" style=\"zoom: 33%;\" />").blocks[..],
-            [Block::Figure { media }] if media.zoom == Some(33)));
+        assert!(
+            matches!(&doc("<img src=\"x.png\" style=\"zoom: 33%;\" />").blocks[..],
+            [Block::Figure { media }] if media.zoom == Some(33))
+        );
         assert!(matches!(&doc("<video src=\"v.mp4\"></video>").blocks[..],
             [Block::Figure { media }] if media.kind == MediaKind::Video));
-        assert!(matches!(&doc("<audio controls><source src=\"v.ogg\"></audio>").blocks[..],
-            [Block::Figure { media }] if media.kind == MediaKind::Audio));
+        assert!(
+            matches!(&doc("<audio controls><source src=\"v.ogg\"></audio>").blocks[..],
+            [Block::Figure { media }] if media.kind == MediaKind::Audio)
+        );
     }
 
     #[test]
@@ -783,13 +911,16 @@ mod tests {
             assert!(
                 matches!(&doc(source).blocks[..],
                     [Block::Youtube { id, start: 65, .. }] if id == "dQw4w9WgXcQ"),
-                "{source}: {:?}", doc(source)
+                "{source}: {:?}",
+                doc(source)
             );
         }
         assert_eq!(youtube("https://notyoutube.com/watch?v=dQw4w9WgXcQ"), None);
         // In the middle of a sentence it is only a link.
-        assert!(matches!(&doc("see https://youtu.be/dQw4w9WgXcQ now").blocks[..],
-            [Block::Paragraph { .. }]));
+        assert!(matches!(
+            &doc("see https://youtu.be/dQw4w9WgXcQ now").blocks[..],
+            [Block::Paragraph { .. }]
+        ));
     }
 
     #[test]
@@ -814,7 +945,11 @@ mod tests {
 
     #[test]
     fn a_diagram_label_cannot_carry_markup() {
-        for label in ["<img src=x onerror=alert(1)>", "a <script>alert(1)</script> b", "&lt;b&gt;"] {
+        for label in [
+            "<img src=x onerror=alert(1)>",
+            "a <script>alert(1)</script> b",
+            "&lt;b&gt;",
+        ] {
             let source = format!("```mermaid\nflowchart LR\n A[\"{label}\"]-->B\n```");
             // Refused diagrams become code, which the front-end escapes.
             if let [Block::Diagram { svg, .. }] = &doc(&source).blocks[..] {

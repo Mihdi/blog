@@ -64,7 +64,11 @@ fn whirl(dice: &mut Dice) -> String {
                 polygon(&mut path, &p);
                 let q = p;
                 for i in 0..4 {
-                    let to = if clockwise { q[(i + 1) % 4] } else { q[(i + 3) % 4] };
+                    let to = if clockwise {
+                        q[(i + 1) % 4]
+                    } else {
+                        q[(i + 3) % 4]
+                    };
                     p[i] = lerp(q[i], to, step);
                 }
             }
@@ -87,7 +91,13 @@ fn arcs(dice: &mut Dice) -> String {
                 let r = size * f64::from(lane) / f64::from(lanes + 1);
                 if turned {
                     arc(&mut path, (x + r, y), (x, y + r), r, 1);
-                    arc(&mut path, (x + size - r, y + size), (x + size, y + size - r), r, 1);
+                    arc(
+                        &mut path,
+                        (x + size - r, y + size),
+                        (x + size, y + size - r),
+                        r,
+                        1,
+                    );
                 } else {
                     arc(&mut path, (x + size - r, y), (x + size, y + r), r, 0);
                     arc(&mut path, (x + r, y + size), (x, y + size - r), r, 0);
@@ -109,7 +119,10 @@ fn cubes(dice: &mut Dice) -> String {
     for row in 0..rows {
         for col in 0..cols {
             let shift = if row % 2 == 0 { 0.0 } else { half };
-            let c = (f64::from(col) * 2.0 * half + shift, f64::from(row) * 1.5 * r);
+            let c = (
+                f64::from(col) * 2.0 * half + shift,
+                f64::from(row) * 1.5 * r,
+            );
             let v = |k: i32, scale: f64| {
                 let a = PI / 6.0 + f64::from(k) * PI / 3.0;
                 (c.0 + scale * r * a.cos(), c.1 + scale * r * a.sin())
@@ -120,7 +133,10 @@ fn cubes(dice: &mut Dice) -> String {
             }
             if dice.below(4) == 0 {
                 for k in 0..3 {
-                    polygon(&mut inner, &[c, v(2 * k, 0.5), v(2 * k + 1, 0.5), v(2 * k + 2, 0.5)]);
+                    polygon(
+                        &mut inner,
+                        &[c, v(2 * k, 0.5), v(2 * k + 1, 0.5), v(2 * k + 2, 0.5)],
+                    );
                 }
             }
         }
@@ -143,7 +159,11 @@ fn moire(dice: &mut Dice) -> String {
         (W / 2.0 + gap * angle.cos(), H / 2.0 + gap * angle.sin()),
     ] {
         for i in 1..64 {
-            let _ = write!(out, "<circle cx=\"{cx:.0}\" cy=\"{cy:.0}\" r=\"{}\"/>", i * 16);
+            let _ = write!(
+                out,
+                "<circle cx=\"{cx:.0}\" cy=\"{cy:.0}\" r=\"{}\"/>",
+                i * 16
+            );
         }
     }
     out + "</g>"
@@ -256,7 +276,13 @@ mod tests {
     fn the_curve_visits_every_cell_once_and_never_jumps() {
         let n = 16;
         let points: Vec<_> = (0..n * n).map(|i| hilbert_point(n, i)).collect();
-        assert_eq!(points.iter().collect::<std::collections::HashSet<_>>().len(), n * n);
+        assert_eq!(
+            points
+                .iter()
+                .collect::<std::collections::HashSet<_>>()
+                .len(),
+            n * n
+        );
         for pair in points.windows(2) {
             let ((a, b), (c, d)) = (pair[0], pair[1]);
             assert_eq!(a.abs_diff(c) + b.abs_diff(d), 1);

@@ -1,0 +1,494 @@
+{
+ "uid": "readers",
+ "title": "Readers",
+ "tags": [
+  "blog"
+ ],
+ "timezone": "browser",
+ "schemaVersion": 41,
+ "refresh": "1m",
+ "time": {
+  "from": "now-30d",
+  "to": "now"
+ },
+ "panels": [
+  {
+   "title": "Visitors",
+   "type": "stat",
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "visits"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "visits"
+     },
+     "rawSql": "SELECT count(DISTINCT visitor) FROM visits WHERE $__timeFilter(at)",
+     "format": "table",
+     "rawQuery": true,
+     "editorMode": "code"
+    }
+   ],
+   "gridPos": {
+    "w": 6,
+    "h": 4,
+    "x": 0,
+    "y": 0
+   },
+   "options": {},
+   "fieldConfig": {
+    "defaults": {
+     "custom": {}
+    },
+    "overrides": []
+   },
+   "id": 1
+  },
+  {
+   "title": "Pages seen",
+   "type": "stat",
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "visits"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "visits"
+     },
+     "rawSql": "SELECT count(*) FILTER (WHERE kind = 'view') FROM visits WHERE $__timeFilter(at)",
+     "format": "table",
+     "rawQuery": true,
+     "editorMode": "code"
+    }
+   ],
+   "gridPos": {
+    "w": 6,
+    "h": 4,
+    "x": 6,
+    "y": 0
+   },
+   "options": {},
+   "fieldConfig": {
+    "defaults": {
+     "custom": {}
+    },
+    "overrides": []
+   },
+   "id": 2
+  },
+  {
+   "title": "Read to the end",
+   "type": "stat",
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "visits"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "visits"
+     },
+     "rawSql": "SELECT avg((depth >= 90)::int) FILTER (WHERE kind = 'read') FROM visits WHERE $__timeFilter(at)",
+     "format": "table",
+     "rawQuery": true,
+     "editorMode": "code"
+    }
+   ],
+   "gridPos": {
+    "w": 6,
+    "h": 4,
+    "x": 12,
+    "y": 0
+   },
+   "options": {},
+   "fieldConfig": {
+    "defaults": {
+     "custom": {},
+     "unit": "percentunit"
+    },
+    "overrides": []
+   },
+   "id": 3
+  },
+  {
+   "title": "Typical time on an article",
+   "type": "stat",
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "visits"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "visits"
+     },
+     "rawSql": "SELECT percentile_cont(0.5) WITHIN GROUP (ORDER BY seconds) FILTER (WHERE kind = 'read') FROM visits WHERE $__timeFilter(at)",
+     "format": "table",
+     "rawQuery": true,
+     "editorMode": "code"
+    }
+   ],
+   "gridPos": {
+    "w": 6,
+    "h": 4,
+    "x": 18,
+    "y": 0
+   },
+   "options": {},
+   "fieldConfig": {
+    "defaults": {
+     "custom": {},
+     "unit": "s"
+    },
+    "overrides": []
+   },
+   "id": 4
+  },
+  {
+   "title": "Visitors and pages by day",
+   "type": "timeseries",
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "visits"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "visits"
+     },
+     "rawSql": "SELECT $__timeGroupAlias(at, '1d', 0), count(DISTINCT visitor) AS visitors, count(*) FILTER (WHERE kind = 'view') AS pages FROM visits WHERE $__timeFilter(at) GROUP BY 1 ORDER BY 1",
+     "format": "time_series",
+     "rawQuery": true,
+     "editorMode": "code"
+    }
+   ],
+   "gridPos": {
+    "w": 24,
+    "h": 8,
+    "x": 0,
+    "y": 4
+   },
+   "options": {},
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "drawStyle": "bars",
+      "fillOpacity": 70,
+      "lineWidth": 0
+     }
+    },
+    "overrides": []
+   },
+   "id": 5
+  },
+  {
+   "title": "Articles",
+   "type": "table",
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "visits"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "visits"
+     },
+     "rawSql": "SELECT slug AS article, count(*) FILTER (WHERE kind = 'view') AS views, count(DISTINCT visitor) AS visitors, round(avg(depth)) AS \"average depth %\", round(percentile_cont(0.5) WITHIN GROUP (ORDER BY seconds)) AS \"typical seconds\" FROM visits WHERE $__timeFilter(at) AND slug IS NOT NULL GROUP BY 1 ORDER BY 2 DESC LIMIT 50",
+     "format": "table",
+     "rawQuery": true,
+     "editorMode": "code"
+    }
+   ],
+   "gridPos": {
+    "w": 14,
+    "h": 10,
+    "x": 0,
+    "y": 12
+   },
+   "options": {},
+   "fieldConfig": {
+    "defaults": {
+     "custom": {}
+    },
+    "overrides": []
+   },
+   "id": 6
+  },
+  {
+   "title": "Where they come from",
+   "type": "bargauge",
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "visits"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "visits"
+     },
+     "rawSql": "SELECT coalesce(referrer, 'direct') AS name, count(*) AS views FROM visits WHERE $__timeFilter(at) AND kind = 'view'  GROUP BY 1 ORDER BY 2 DESC LIMIT 12",
+     "format": "table",
+     "rawQuery": true,
+     "editorMode": "code"
+    }
+   ],
+   "gridPos": {
+    "w": 10,
+    "h": 10,
+    "x": 14,
+    "y": 12
+   },
+   "options": {
+    "reduceOptions": {
+     "values": true,
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": ""
+    },
+    "displayMode": "basic",
+    "orientation": "horizontal"
+   },
+   "fieldConfig": {
+    "defaults": {
+     "custom": {}
+    },
+    "overrides": []
+   },
+   "id": 7
+  },
+  {
+   "title": "Languages",
+   "type": "bargauge",
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "visits"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "visits"
+     },
+     "rawSql": "SELECT lang AS name, count(*) AS views FROM visits WHERE $__timeFilter(at) AND kind = 'view'  GROUP BY 1 ORDER BY 2 DESC LIMIT 12",
+     "format": "table",
+     "rawQuery": true,
+     "editorMode": "code"
+    }
+   ],
+   "gridPos": {
+    "w": 8,
+    "h": 8,
+    "x": 0,
+    "y": 22
+   },
+   "options": {
+    "reduceOptions": {
+     "values": true,
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": ""
+    },
+    "displayMode": "basic",
+    "orientation": "horizontal"
+   },
+   "fieldConfig": {
+    "defaults": {
+     "custom": {}
+    },
+    "overrides": []
+   },
+   "id": 8
+  },
+  {
+   "title": "Devices",
+   "type": "bargauge",
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "visits"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "visits"
+     },
+     "rawSql": "SELECT device AS name, count(*) AS views FROM visits WHERE $__timeFilter(at) AND kind = 'view'  GROUP BY 1 ORDER BY 2 DESC LIMIT 12",
+     "format": "table",
+     "rawQuery": true,
+     "editorMode": "code"
+    }
+   ],
+   "gridPos": {
+    "w": 8,
+    "h": 8,
+    "x": 8,
+    "y": 22
+   },
+   "options": {
+    "reduceOptions": {
+     "values": true,
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": ""
+    },
+    "displayMode": "basic",
+    "orientation": "horizontal"
+   },
+   "fieldConfig": {
+    "defaults": {
+     "custom": {}
+    },
+    "overrides": []
+   },
+   "id": 9
+  },
+  {
+   "title": "Pages",
+   "type": "bargauge",
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "visits"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "visits"
+     },
+     "rawSql": "SELECT page AS name, count(*) AS views FROM visits WHERE $__timeFilter(at) AND kind = 'view'  GROUP BY 1 ORDER BY 2 DESC LIMIT 12",
+     "format": "table",
+     "rawQuery": true,
+     "editorMode": "code"
+    }
+   ],
+   "gridPos": {
+    "w": 8,
+    "h": 8,
+    "x": 16,
+    "y": 22
+   },
+   "options": {
+    "reduceOptions": {
+     "values": true,
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": ""
+    },
+    "displayMode": "basic",
+    "orientation": "horizontal"
+   },
+   "fieldConfig": {
+    "defaults": {
+     "custom": {}
+    },
+    "overrides": []
+   },
+   "id": 10
+  },
+  {
+   "title": "Hours of the day",
+   "type": "barchart",
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "visits"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "visits"
+     },
+     "rawSql": "SELECT to_char(at, 'HH24') AS hour, count(*) AS views FROM visits WHERE $__timeFilter(at) AND kind = 'view' GROUP BY 1 ORDER BY 1",
+     "format": "table",
+     "rawQuery": true,
+     "editorMode": "code"
+    }
+   ],
+   "gridPos": {
+    "w": 12,
+    "h": 8,
+    "x": 0,
+    "y": 30
+   },
+   "options": {},
+   "fieldConfig": {
+    "defaults": {
+     "custom": {}
+    },
+    "overrides": []
+   },
+   "id": 11
+  },
+  {
+   "title": "Searches",
+   "type": "timeseries",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "expr": "sum by (found) (increase(blog_searches_total[1h]))",
+     "legendFormat": "found: {{found}}"
+    }
+   ],
+   "gridPos": {
+    "w": 12,
+    "h": 8,
+    "x": 12,
+    "y": 30
+   },
+   "options": {},
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "drawStyle": "bars",
+      "fillOpacity": 70,
+      "lineWidth": 0
+     }
+    },
+    "overrides": []
+   },
+   "id": 12
+  }
+ ],
+ "links": [
+  {
+   "type": "dashboards",
+   "tags": [
+    "blog"
+   ],
+   "title": "",
+   "asDropdown": false
+  }
+ ]
+}

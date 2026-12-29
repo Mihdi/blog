@@ -1,0 +1,4 @@
+title = "A program that prints this title"
+description = "Self-reference without mirrors: a text that contains its own description, and one that lies about it."
+tags = ["logic", "code", "sample"]
+language = "en"

@@ -59,7 +59,10 @@ impl Sub for C {
 impl Mul for C {
     type Output = C;
     fn mul(self, o: C) -> C {
-        C::new(self.re * o.re - self.im * o.im, self.re * o.im + self.im * o.re)
+        C::new(
+            self.re * o.re - self.im * o.im,
+            self.re * o.im + self.im * o.re,
+        )
     }
 }
 
@@ -71,7 +74,10 @@ pub struct Similarity {
 }
 
 impl Similarity {
-    pub const IDENTITY: Similarity = Similarity { a: C::ONE, b: C::ZERO };
+    pub const IDENTITY: Similarity = Similarity {
+        a: C::ONE,
+        b: C::ZERO,
+    };
 
     pub fn apply(self, z: C) -> C {
         self.a * z + self.b
@@ -79,28 +85,42 @@ impl Similarity {
 
     /// `self` after `inner`.
     pub fn then_inside(self, inner: Similarity) -> Similarity {
-        Similarity { a: self.a * inner.a, b: self.a * inner.b + self.b }
+        Similarity {
+            a: self.a * inner.a,
+            b: self.a * inner.b + self.b,
+        }
     }
 
     pub fn inverse(self) -> Similarity {
         let a = self.a.inv();
-        Similarity { a, b: C::ZERO - a * self.b }
+        Similarity {
+            a,
+            b: C::ZERO - a * self.b,
+        }
     }
 
     /// The similarity taken `t` times, for any real `t`.
     pub fn pow(self, t: f64) -> Similarity {
         let denominator = C::ONE - self.a;
         if denominator.abs() < 1e-9 {
-            return Similarity { a: C::ONE, b: C::new(self.b.re * t, self.b.im * t) };
+            return Similarity {
+                a: C::ONE,
+                b: C::new(self.b.re * t, self.b.im * t),
+            };
         }
         let fixed = self.b * denominator.inv();
         let a = C::polar(self.a.abs().powf(t), self.a.arg() * t);
-        Similarity { a, b: fixed - a * fixed }
+        Similarity {
+            a,
+            b: fixed - a * fixed,
+        }
     }
 
     /// As the six numbers of a CSS `matrix()`.
     pub fn matrix(self) -> [f64; 6] {
-        [self.a.re, self.a.im, -self.a.im, self.a.re, self.b.re, self.b.im]
+        [
+            self.a.re, self.a.im, -self.a.im, self.a.re, self.b.re, self.b.im,
+        ]
     }
 }
 
@@ -120,7 +140,13 @@ pub const LAYOUTS: usize = 4;
 
 /// The door of layout `n`. These numbers mirror the murals in `rooms.css`.
 pub fn door(n: usize, width: f64, height: f64) -> Door {
-    let d = |x, y, w, h, quarter_turns| Door { x, y, w, h, quarter_turns };
+    let d = |x, y, w, h, quarter_turns| Door {
+        x,
+        y,
+        w,
+        h,
+        quarter_turns,
+    };
     if width >= height {
         match n % LAYOUTS {
             0 => d(0.72, 0.5, 0.33, 0.46, 0),
@@ -142,7 +168,11 @@ impl Door {
     /// The map from the next room to this one. Both have their origin in the
     /// middle of the window. `mirrored` flips the plan for right-to-left pages.
     pub fn map(self, width: f64, height: f64, mirrored: bool) -> Similarity {
-        let (bw, bh) = if self.quarter_turns % 2 == 0 { (width, height) } else { (height, width) };
+        let (bw, bh) = if self.quarter_turns % 2 == 0 {
+            (width, height)
+        } else {
+            (height, width)
+        };
         let scale = (self.w * width / bw).min(self.h * height / bh);
         let side = if mirrored { -1.0 } else { 1.0 };
         Similarity {
@@ -235,12 +265,20 @@ mod tests {
 
     #[test]
     fn doors_stay_inside_the_window() {
-        for (w, h) in [(1440.0, 900.0), (390.0, 844.0), (1000.0, 1000.0), (2560.0, 1080.0)] {
+        for (w, h) in [
+            (1440.0, 900.0),
+            (390.0, 844.0),
+            (1000.0, 1000.0),
+            (2560.0, 1080.0),
+        ] {
             for n in 0..LAYOUTS {
                 let m = door(n, w, h).map(w, h, false);
                 for corner in [(-1.0, -1.0), (1.0, -1.0), (-1.0, 1.0), (1.0, 1.0)] {
                     let z = m.apply(C::new(corner.0 * w / 2.0, corner.1 * h / 2.0));
-                    assert!(z.re.abs() <= w / 2.0 && z.im.abs() <= h / 2.0, "{n} {w}x{h}");
+                    assert!(
+                        z.re.abs() <= w / 2.0 && z.im.abs() <= h / 2.0,
+                        "{n} {w}x{h}"
+                    );
                 }
             }
         }

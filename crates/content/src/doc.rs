@@ -30,21 +30,67 @@ pub struct OutlineEntry {
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "t", rename_all = "snake_case")]
 pub enum Block {
-    Paragraph { c: Vec<Inline> },
-    Heading { level: u8, id: String, c: Vec<Inline> },
-    Code { lang: String, lines: Vec<Vec<Token>> },
-    Math { mathml: String },
-    Diagram { svg: String, source: String },
-    Quote { c: Vec<Block> },
-    Alert { kind: AlertKind, #[serde(default)] title: Option<String>, c: Vec<Block> },
-    List { ordered: bool, start: u32, items: Vec<ListItem> },
-    Definitions { items: Vec<Definition> },
-    Table { align: Vec<Align>, head: Vec<Vec<Inline>>, rows: Vec<Vec<Vec<Inline>>> },
-    Figure { media: Media },
-    Gallery { media: Vec<Media> },
-    Youtube { id: String, start: u32, title: String },
-    Details { open: bool, summary: Vec<Inline>, c: Vec<Block> },
-    Group { align: Align, c: Vec<Block> },
+    Paragraph {
+        c: Vec<Inline>,
+    },
+    Heading {
+        level: u8,
+        id: String,
+        c: Vec<Inline>,
+    },
+    Code {
+        lang: String,
+        lines: Vec<Vec<Token>>,
+    },
+    Math {
+        mathml: String,
+    },
+    Diagram {
+        svg: String,
+        source: String,
+    },
+    Quote {
+        c: Vec<Block>,
+    },
+    Alert {
+        kind: AlertKind,
+        #[serde(default)]
+        title: Option<String>,
+        c: Vec<Block>,
+    },
+    List {
+        ordered: bool,
+        start: u32,
+        items: Vec<ListItem>,
+    },
+    Definitions {
+        items: Vec<Definition>,
+    },
+    Table {
+        align: Vec<Align>,
+        head: Vec<Vec<Inline>>,
+        rows: Vec<Vec<Vec<Inline>>>,
+    },
+    Figure {
+        media: Media,
+    },
+    Gallery {
+        media: Vec<Media>,
+    },
+    Youtube {
+        id: String,
+        start: u32,
+        title: String,
+    },
+    Details {
+        open: bool,
+        summary: Vec<Inline>,
+        c: Vec<Block>,
+    },
+    Group {
+        align: Align,
+        c: Vec<Block>,
+    },
     Toc,
     Rule,
 }
@@ -52,21 +98,54 @@ pub enum Block {
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "t", rename_all = "snake_case")]
 pub enum Inline {
-    Text { v: String },
-    Strong { c: Vec<Inline> },
-    Em { c: Vec<Inline> },
-    Strike { c: Vec<Inline> },
-    Underline { c: Vec<Inline> },
-    Mark { c: Vec<Inline> },
-    Sub { c: Vec<Inline> },
-    Sup { c: Vec<Inline> },
-    Small { c: Vec<Inline> },
-    Kbd { c: Vec<Inline> },
-    Code { v: String },
-    Math { mathml: String },
-    Link { href: String, #[serde(default)] title: Option<String>, c: Vec<Inline> },
-    Media { media: Media },
-    NoteRef { n: u32 },
+    Text {
+        v: String,
+    },
+    Strong {
+        c: Vec<Inline>,
+    },
+    Em {
+        c: Vec<Inline>,
+    },
+    Strike {
+        c: Vec<Inline>,
+    },
+    Underline {
+        c: Vec<Inline>,
+    },
+    Mark {
+        c: Vec<Inline>,
+    },
+    Sub {
+        c: Vec<Inline>,
+    },
+    Sup {
+        c: Vec<Inline>,
+    },
+    Small {
+        c: Vec<Inline>,
+    },
+    Kbd {
+        c: Vec<Inline>,
+    },
+    Code {
+        v: String,
+    },
+    Math {
+        mathml: String,
+    },
+    Link {
+        href: String,
+        #[serde(default)]
+        title: Option<String>,
+        c: Vec<Inline>,
+    },
+    Media {
+        media: Media,
+    },
+    NoteRef {
+        n: u32,
+    },
     Break,
 }
 
@@ -318,7 +397,9 @@ mod tests {
 
     #[test]
     fn serialises_with_a_type_tag() {
-        let block = Block::Paragraph { c: vec![Inline::Text { v: "hi".into() }] };
+        let block = Block::Paragraph {
+            c: vec![Inline::Text { v: "hi".into() }],
+        };
         let json = serde_json::to_string(&block).unwrap();
         assert_eq!(json, r#"{"t":"paragraph","c":[{"t":"text","v":"hi"}]}"#);
         assert_eq!(serde_json::from_str::<Block>(&json).unwrap(), block);

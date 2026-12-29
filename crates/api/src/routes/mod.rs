@@ -28,9 +28,17 @@ pub fn router(app: App) -> Router {
         .route("/events", post(events::receive))
         .route("/media/{file}", get(media::serve))
         .route("/admin/articles", get(admin::list).post(admin::create))
-        .route("/admin/articles/{id}", put(admin::update).patch(admin::publish).delete(admin::delete))
+        .route(
+            "/admin/articles/{id}",
+            put(admin::update)
+                .patch(admin::publish)
+                .delete(admin::delete),
+        )
         .route("/admin/drafts/{slug}", get(admin::draft))
-        .route("/admin/strings", get(admin::strings).put(admin::set_strings))
+        .route(
+            "/admin/strings",
+            get(admin::strings).put(admin::set_strings),
+        )
         .fallback(|| async { Error::NotFound })
         // Uploads are streams with a limit of their own.
         .layer(DefaultBodyLimit::max(1 << 20));
@@ -49,9 +57,18 @@ impl<S: Sync> FromRequestParts<S> for ClientIp {
     type Rejection = Infallible;
 
     async fn from_request_parts(parts: &mut Parts, _: &S) -> Result<Self, Infallible> {
-        let from_proxy =
-            parts.headers.get("x-real-ip").and_then(|h| h.to_str().ok()?.parse().ok());
-        let direct = parts.extensions.get::<ConnectInfo<SocketAddr>>().map(|c| c.0.ip());
-        Ok(ClientIp(from_proxy.or(direct).unwrap_or(IpAddr::V4(Ipv4Addr::UNSPECIFIED))))
+        let from_proxy = parts
+            .headers
+            .get("x-real-ip")
+            .and_then(|h| h.to_str().ok()?.parse().ok());
+        let direct = parts
+            .extensions
+            .get::<ConnectInfo<SocketAddr>>()
+            .map(|c| c.0.ip());
+        Ok(ClientIp(
+            from_proxy
+                .or(direct)
+                .unwrap_or(IpAddr::V4(Ipv4Addr::UNSPECIFIED)),
+        ))
     }
 }

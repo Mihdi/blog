@@ -71,7 +71,9 @@ pub fn router() -> Router {
     Router::new().route(
         "/metrics",
         get(|| async {
-            TextEncoder::new().encode_to_string(&prometheus::gather()).unwrap_or_default()
+            TextEncoder::new()
+                .encode_to_string(&prometheus::gather())
+                .unwrap_or_default()
         }),
     )
 }

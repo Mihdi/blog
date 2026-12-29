@@ -62,7 +62,9 @@ async fn import(app: &App, target: Target, body: Body) -> Result<Json<Imported>>
     let start = Instant::now();
     let result = import_body(app, target, body).await;
     let outcome = if result.is_ok() { "ok" } else { "refused" };
-    metrics::IMPORTS.with_label_values(&[outcome]).observe(start.elapsed().as_secs_f64());
+    metrics::IMPORTS
+        .with_label_values(&[outcome])
+        .observe(start.elapsed().as_secs_f64());
     result.map(Json)
 }
 
@@ -116,16 +118,19 @@ pub async fn publish(
     .bind(change.published)
     .execute(&app.db)
     .await?;
-    if done.rows_affected() == 0 { Err(Error::NotFound) } else { Ok(StatusCode::NO_CONTENT) }
+    if done.rows_affected() == 0 {
+        Err(Error::NotFound)
+    } else {
+        Ok(StatusCode::NO_CONTENT)
+    }
 }
 
-pub async fn delete(
-    _: Admin,
-    State(app): State<App>,
-    Path(id): Path<Uuid>,
-) -> Result<StatusCode> {
+pub async fn delete(_: Admin, State(app): State<App>, Path(id): Path<Uuid>) -> Result<StatusCode> {
     let _turn = app.importing.lock().await;
-    let done = sqlx::query("DELETE FROM articles WHERE id = $1").bind(id).execute(&app.db).await?;
+    let done = sqlx::query("DELETE FROM articles WHERE id = $1")
+        .bind(id)
+        .execute(&app.db)
+        .await?;
     if done.rows_affected() == 0 {
         return Err(Error::NotFound);
     }
@@ -157,7 +162,10 @@ pub async fn set_strings(
             return Err(Error::BadRequest(format!("{} is too long", change.key)));
         }
         if !strings::set(&app.strings, &app.db, change).await? {
-            return Err(Error::BadRequest(format!("there is no text called {}", change.key)));
+            return Err(Error::BadRequest(format!(
+                "there is no text called {}",
+                change.key
+            )));
         }
     }
     Ok(StatusCode::NO_CONTENT)

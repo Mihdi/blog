@@ -38,7 +38,9 @@ pub fn tokenise(code: &str, lang: &str) -> Vec<Vec<Token>> {
     for line in code.trim_end_matches('\n').split('\n') {
         let mut tokens: Vec<Token> = Vec::new();
         let line_nl = format!("{line}\n");
-        let ops = state.as_mut().and_then(|s| s.parse_line(&line_nl, set).ok());
+        let ops = state
+            .as_mut()
+            .and_then(|s| s.parse_line(&line_nl, set).ok());
         let mut from = 0;
         for (at, op) in ops.unwrap_or_default() {
             push(&mut tokens, class(&stack), &line_nl[from..at]);
@@ -59,7 +61,10 @@ fn push(tokens: &mut Vec<Token>, k: &str, v: &str) {
     }
     match tokens.last_mut() {
         Some(last) if last.k == k => last.v.push_str(v),
-        _ => tokens.push(Token { k: k.to_owned(), v: v.to_owned() }),
+        _ => tokens.push(Token {
+            k: k.to_owned(),
+            v: v.to_owned(),
+        }),
     }
 }
 

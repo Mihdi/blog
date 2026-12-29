@@ -105,5 +105,7 @@ fn required(name: &str) -> anyhow::Result<String> {
 
 fn or<T: FromStr<Err: Display>>(name: &str, default: &str) -> anyhow::Result<T> {
     let value = var(name).unwrap_or_else(|| default.to_owned());
-    value.parse().map_err(|e| anyhow::anyhow!("{name}={value}: {e}"))
+    value
+        .parse()
+        .map_err(|e| anyhow::anyhow!("{name}={value}: {e}"))
 }

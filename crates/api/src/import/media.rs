@@ -82,9 +82,16 @@ impl<'a> Store<'a> {
 
     async fn download(&self, url: &str) -> anyhow::Result<Media> {
         let limit = self.app.config.max_download_bytes;
-        let response = self.app.downloads.get(guard(url, self.app.config.allow_private_hosts)?);
+        let response = self
+            .app
+            .downloads
+            .get(guard(url, self.app.config.allow_private_hosts)?);
         let response = response.send().await.map_err(root_cause)?;
-        anyhow::ensure!(response.status().is_success(), "the server answered {}", response.status());
+        anyhow::ensure!(
+            response.status().is_success(),
+            "the server answered {}",
+            response.status()
+        );
         let temp = tempfile::NamedTempFile::new()?;
         let mut file = tokio::fs::File::from_std(temp.reopen()?);
         let mut size = 0u64;
@@ -171,7 +178,9 @@ fn extension(mime: &str) -> Option<&'static str> {
 /// What a file is, judged by its content.
 fn sniff(path: &Path) -> std::io::Result<Option<&'static str>> {
     let mut head = Vec::new();
-    std::fs::File::open(path)?.take(8192).read_to_end(&mut head)?;
+    std::fs::File::open(path)?
+        .take(8192)
+        .read_to_end(&mut head)?;
     if let Some(kind) = infer::get(&head) {
         return Ok(Some(match kind.mime_type() {
             "audio/m4a" => "audio/mp4",
@@ -182,7 +191,12 @@ fn sniff(path: &Path) -> std::io::Result<Option<&'static str>> {
         }));
     }
     let start = String::from_utf8_lossy(&head);
-    if start.contains("<svg") && start.trim_start_matches('\u{feff}').trim_start().starts_with('<') {
+    if start.contains("<svg")
+        && start
+            .trim_start_matches('\u{feff}')
+            .trim_start()
+            .starts_with('<')
+    {
         return Ok(Some("image/svg+xml"));
     }
     Ok(std::str::from_utf8(&head).is_ok().then_some("text/plain"))
@@ -214,7 +228,12 @@ fn keep(root: &Path, path: &Path, any_file: bool) -> anyhow::Result<Kept> {
         bytes += n as u64;
         hasher.update(&buffer[..n]);
     }
-    let hash: String = hasher.finalize().iter().take(16).map(|b| format!("{b:02x}")).collect();
+    let hash: String = hasher
+        .finalize()
+        .iter()
+        .take(16)
+        .map(|b| format!("{b:02x}"))
+        .collect();
     let file = format!("{hash}.{ext}");
     let target = disk_path(root, &file);
     std::fs::create_dir_all(target.parent().unwrap_or(root))?;
@@ -245,7 +264,12 @@ fn keep(root: &Path, path: &Path, any_file: bool) -> anyhow::Result<Kept> {
             }
         }
     }
-    Ok(Kept { file, renditions, bytes, media })
+    Ok(Kept {
+        file,
+        renditions,
+        bytes,
+        media,
+    })
 }
 
 /// Makes the smaller versions. Encoding again also drops the camera's
@@ -257,14 +281,23 @@ fn render(
     photo: bool,
     media: &mut Media,
 ) -> anyhow::Result<Vec<String>> {
-    let mut decoder = ImageReader::open(path)?.with_guessed_format()?.into_decoder()?;
+    let mut decoder = ImageReader::open(path)?
+        .with_guessed_format()?
+        .into_decoder()?;
     let orientation = decoder.orientation()?;
     let mut image = DynamicImage::from_decoder(decoder)?;
     image.apply_orientation(orientation);
     let (width, height) = (image.width(), image.height());
     (media.width, media.height) = (Some(width), Some(height));
-    let average = image.resize_exact(1, 1, FilterType::Triangle).to_rgb8().get_pixel(0, 0).0;
-    media.color = Some(format!("#{:02x}{:02x}{:02x}", average[0], average[1], average[2]));
+    let average = image
+        .resize_exact(1, 1, FilterType::Triangle)
+        .to_rgb8()
+        .get_pixel(0, 0)
+        .0;
+    media.color = Some(format!(
+        "#{:02x}{:02x}{:02x}",
+        average[0], average[1], average[2]
+    ));
 
     let opaque = !image.color().has_alpha() || image.to_rgba8().pixels().all(|p| p.0[3] == 255);
     let mut names = Vec::new();
@@ -280,7 +313,10 @@ fn render(
         let (data, ext) = encode(picture, photo, opaque)?;
         let name = format!("{hash}-{w}.{ext}");
         std::fs::write(disk_path(root, &name), data)?;
-        media.variants.push(Variant { width: w, src: format!("{PUBLIC_PATH}{name}") });
+        media.variants.push(Variant {
+            width: w,
+            src: format!("{PUBLIC_PATH}{name}"),
+        });
         names.push(name);
     }
     if let Some(largest) = media.variants.last() {
@@ -341,7 +377,10 @@ pub fn client(allow_private: bool) -> reqwest::Result<reqwest::Client> {
 /// Checks an address that names its host by number, which no resolver sees.
 fn guard(url: &str, allow_private: bool) -> anyhow::Result<url::Url> {
     let url = url::Url::parse(url)?;
-    anyhow::ensure!(matches!(url.scheme(), "http" | "https"), "only http and https are allowed");
+    anyhow::ensure!(
+        matches!(url.scheme(), "http" | "https"),
+        "only http and https are allowed"
+    );
     let ip = match url.host() {
         Some(url::Host::Ipv4(ip)) => Some(IpAddr::V4(ip)),
         Some(url::Host::Ipv6(ip)) => Some(IpAddr::V6(ip)),
@@ -423,9 +462,15 @@ mod tests {
     #[test]
     fn private_addresses_are_refused() {
         for bad in [
-            "http://127.0.0.1/", "http://10.0.0.8/", "http://169.254.169.254/latest",
-            "http://[::1]/", "http://[::ffff:10.0.0.1]/", "http://2130706433/", "ftp://a.example/",
-            "http://[fd00::1]/", "http://0.0.0.0/",
+            "http://127.0.0.1/",
+            "http://10.0.0.8/",
+            "http://169.254.169.254/latest",
+            "http://[::1]/",
+            "http://[::ffff:10.0.0.1]/",
+            "http://2130706433/",
+            "ftp://a.example/",
+            "http://[fd00::1]/",
+            "http://0.0.0.0/",
         ] {
             assert!(guard(bad, false).is_err(), "{bad}");
         }
@@ -436,11 +481,20 @@ mod tests {
     fn images_are_measured_rendered_and_named_by_content() {
         let dir = tempfile::tempdir().unwrap();
         let source = dir.path().join("a");
-        DynamicImage::new_rgb8(1500, 300).save_with_format(&source, ImageFormat::Png).unwrap();
+        DynamicImage::new_rgb8(1500, 300)
+            .save_with_format(&source, ImageFormat::Png)
+            .unwrap();
         let kept = keep(dir.path(), &source, false).unwrap();
-        assert_eq!((kept.media.width, kept.media.height), (Some(1500), Some(300)));
         assert_eq!(
-            kept.media.variants.iter().map(|v| v.width).collect::<Vec<_>>(),
+            (kept.media.width, kept.media.height),
+            (Some(1500), Some(300))
+        );
+        assert_eq!(
+            kept.media
+                .variants
+                .iter()
+                .map(|v| v.width)
+                .collect::<Vec<_>>(),
             [640, 1280, 1500]
         );
         assert_eq!(key(&kept.media), kept.file);

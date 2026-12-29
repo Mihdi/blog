@@ -1,0 +1,128 @@
+/* A room is a wall, a mural and an inscription. Without WebAssembly, or for
+   visitors who prefer less motion, rooms are simply stacked. With it, <html>
+   gets the class "deep" and each room hangs inside the door of the one before.
+   The murals below leave space for the doors defined in crates/spiral. */
+
+@layer rooms {
+  .room {
+    position: relative; display: grid; overflow: hidden;
+    min-height: 100svh; background: var(--wall); color: var(--wall-ink);
+    isolation: isolate;
+  }
+  .mural { position: absolute; z-index: -1; overflow: hidden; color: var(--wall-ink); }
+  .mural-art { width: 100%; height: 100%; opacity: .62; }
+  .mural-photo {
+    width: 100%; height: 100%; object-fit: cover;
+    filter: grayscale(1) contrast(1.15); mix-blend-mode: luminosity; opacity: .8;
+  }
+
+  .inscription {
+    display: flex; flex-direction: column; justify-content: center; align-items: start;
+    gap: clamp(.9rem, 2.2svh, 1.6rem);
+    padding: calc(var(--edge) + 1rem) var(--edge);
+  }
+  .room h2 a { text-decoration: none; }
+  .room h2 a:hover { color: var(--accent); }
+  .room h2 a { transition: color .3s; }
+
+  /* wide windows */
+  @media (min-aspect-ratio: 1/1) {
+    [data-layout="0"] .mural { inset-block: 0; inset-inline: 48% 0; }
+    [data-layout="0"] .inscription { width: 48%; }
+    [data-layout="1"] .mural { inset-block: 0; inset-inline: 0 50%; }
+    [data-layout="1"] .inscription { width: 50%; margin-inline-start: 50%; }
+    [data-layout="2"] .mural { inset-block: 47% 0; inset-inline: 0; }
+    [data-layout="2"] .inscription {
+      height: 47svh; align-self: start; display: grid; gap: .6rem 4vw;
+      grid-template: "title meta" auto "title lede" 1fr "title tags" auto / 1.15fr 1fr;
+      padding-block: calc(var(--edge) + .6rem) 1.2rem; align-items: start; width: 100%;
+    }
+    [data-layout="2"] .title {
+      grid-area: title; align-self: center; --share: 48vw;
+      font-size: clamp(2.4rem, min((18vw + 14svh) * 1.35 / sqrt(var(--len)),
+        var(--share) / (var(--word) * .43)), 11rem);
+    }
+    [data-layout="2"] .meta { grid-area: meta; }
+    [data-layout="2"] .lede { grid-area: lede; }
+    [data-layout="2"] .tags { grid-area: tags; }
+    [data-layout="3"] .mural { inset: 0; }
+    [data-layout="3"] .inscription {
+      width: 50%; background: var(--wall); margin-block: 7svh; margin-inline-start: 4vw;
+      padding-block: 2rem;
+    }
+  }
+  /* tall windows */
+  @media (max-aspect-ratio: 1/1) {
+    .inscription { padding: 1rem 1.4rem; gap: .8rem; height: 50svh; }
+    [data-layout="0"] .mural, [data-layout="3"] .mural { inset: 52% 0 0; }
+    [data-layout="2"] .mural { inset-block: 52% 0; inset-inline: 16% 0; }
+    [data-layout="1"] .mural { inset: 0 0 52%; }
+    .inscription { padding-block-start: 4.2rem; justify-content: end; }
+    [data-layout="1"] .inscription {
+      margin-block-start: 50svh; padding-block: .5rem 4.2rem; justify-content: start;
+    }
+  }
+
+  /* the vestibule */
+  .vestibule .lede { font-size: 1.35em; }
+  .vestibule .search { display: grid; grid-template-columns: 1fr auto; width: min(100%, 34rem); }
+  .vestibule .search label { grid-column: 1 / -1; font-size: .85em; }
+  .vestibule .search input {
+    min-width: 0; padding: .3rem 0; background: none; border: 0; border-radius: 0;
+    border-block-end: 1px solid; font-family: var(--font-display); font-size: 2rem; line-height: 1.2;
+    appearance: none;
+  }
+  .vestibule .search input::-webkit-search-cancel-button { display: none; }
+  .vestibule .search input::placeholder { color: inherit; opacity: .7; }
+  .vestibule .search input:focus { outline: none; border-color: var(--accent); box-shadow: 0 1px var(--accent); }
+  .vestibule .search button {
+    border-block-end: 1px solid; padding: .3rem .4rem .3rem 1rem;
+    font-family: var(--font-display); font-size: 1.4rem;
+  }
+  .vestibule .search button:hover { color: var(--accent); }
+  .vestibule .tags { max-height: 9.2rem; padding-block-end: .3rem; overflow: auto; scrollbar-width: thin; }
+  .vestibule .tags [aria-current] { color: var(--accent); }
+  .found { color: var(--accent); min-height: 1.6em; }
+  .found:empty { display: none; }
+  .fall { font-size: .85em; }
+  html:not(.deep) .fall { display: none; }
+
+  .deeper {
+    display: grid; place-items: center; min-height: 40svh;
+    background: var(--house); color: var(--paper);
+    font-family: var(--font-display); font-size: clamp(3rem, 12vw, 9rem); text-decoration: none;
+  }
+
+  /* falling */
+  .deep { scrollbar-width: none; }
+  .deep::-webkit-scrollbar { display: none; }
+  .deep .house { height: var(--track, 300svh); }
+  .deep .house > .room, .deep .batch > .room {
+    position: fixed; inset: 0; min-height: 0; height: 100dvh; width: 100%;
+    visibility: hidden; transform-origin: 50% 50%; will-change: transform;
+    /* The frame is outside the room, so it only shows from the room before. */
+    box-shadow: 0 0 0 .9rem var(--wall), 0 0 0 1.1rem var(--wall-ink), 0 2rem 7rem 1rem rgb(0 0 0 / .45);
+  }
+  .deep .room.near { visibility: visible; }
+  .deep .room.near:not(.current) { cursor: pointer; }
+  .deep .room.near:not(.current) :is(a, input, button) { pointer-events: none; }
+  /* Far rooms lie in the dark. */
+  .deep .room::after {
+    content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none;
+    background: #05060a; opacity: var(--far, 0);
+  }
+  .deep .deeper { display: none; }
+
+  .depth {
+    position: fixed; z-index: 45; inset-block-end: 1.15rem; inset-inline-end: 1.2rem;
+    display: flex; align-items: center; gap: .5em; padding: .25em .5em;
+    background: var(--wall); color: var(--wall-ink); transition: background-color .5s, color .5s;
+    font: .8rem/1.4 var(--font-code); font-variant-numeric: tabular-nums;
+  }
+  .depth i { width: 1.6em; height: 1px; background: currentColor; rotate: -60deg; }
+  .depth .again { display: none; font-family: var(--font-text); }
+  .depth.looped .again { display: inline; }
+  @media (max-width: 52rem) {
+    .depth { inset-inline: 0; margin-inline: auto; width: max-content; }
+  }
+}

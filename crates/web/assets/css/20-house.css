@@ -1,0 +1,123 @@
+/* The four walls that stay while the visitor walks. */
+
+@layer house {
+  [data-tone] { --focus: var(--accent); }
+  html[data-tone] {
+    --ground: var(--wall);
+    transition: background-color .5s;
+  }
+  html:is([data-place="admin"]) { --ground: var(--paper); --focus: var(--house); }
+
+  .walls {
+    position: fixed; inset: 0; z-index: 50; pointer-events: none;
+    color: var(--wall-ink);
+    font-family: var(--font-display); font-size: 1.45rem; line-height: 1;
+  }
+  .walls a, .walls button, .walls summary { pointer-events: auto; }
+
+  .wall {
+    position: absolute; display: grid; place-items: center;
+    min-width: var(--edge); min-height: 2.75rem;
+    text-decoration: none; white-space: nowrap;
+  }
+  .wall span {
+    padding: .3em .55em; background: var(--wall);
+    transition: background-color .5s, color .5s, padding .35s var(--ease);
+  }
+  .wall:hover span, .wall:focus-visible span { padding-inline: 1.1em; }
+  .wall[aria-current] span { text-decoration: line-through; text-decoration-thickness: 1px; }
+
+  /* Walking down a long page, the walls make room; walking up, they return. */
+  .wall, .switches { transition: background-color .5s, translate .45s var(--ease); }
+  .downward .walls:not(:focus-within) .south { translate: 0 130%; }
+  .downward .walls:not(:focus-within) .east { translate: calc(130% * var(--dir)) 0; }
+
+  .north { inset-block-start: .6rem; inset-inline-start: .7rem; }
+  /* The word for house is always blue. */
+  .north span { background: var(--house); color: var(--paper); }
+  .north[aria-current] span { text-decoration: none; }
+
+  .east { inset-inline-end: 0; inset-block: 0; margin-block: auto; height: max-content; }
+  .east span { writing-mode: vertical-rl; padding: .55em .3em; }
+  .east:hover span, .east:focus-visible span { padding: 1.1em .3em; }
+
+  .south { inset-block-end: 0; inset-inline: 0; margin-inline: auto; width: max-content; }
+
+  .switches {
+    position: absolute; inset-block-start: .6rem; inset-inline-end: .7rem;
+    display: flex; background: var(--wall);
+  }
+  .switches :is(summary, .switch) {
+    display: grid; place-items: center; width: 2.75rem; height: 2.75rem; list-style: none;
+    transition: color .3s;
+  }
+  .switches :is(summary, .switch):hover { color: var(--accent); }
+  .switches summary::-webkit-details-marker { display: none; }
+  .switch svg { stroke-width: 1.5; stroke-linecap: round; }
+  .switch .shade { fill: currentColor; }
+  .switch .rays { opacity: 0; translate: 0 -2px; transition: opacity .3s, translate .3s; }
+  .sound path { transition: d .4s; }
+  .sound[aria-pressed="false"] svg { opacity: .6; }
+  .sound[aria-pressed="true"] { color: var(--accent); }
+  @media (prefers-color-scheme: light) {
+    html:not([data-theme="dark"]) .rays { opacity: 1; translate: 0; }
+  }
+  html[data-theme="light"] .rays { opacity: 1; translate: 0; }
+
+  .tongues ul {
+    position: absolute; inset-block-start: 100%; inset-inline-end: 0;
+    padding: .6rem 0; background: var(--wall); font-size: 1.6rem;
+  }
+  .tongues a { display: block; padding: .4rem 1.4rem; text-decoration: none; }
+  .tongues a:is(:hover, [aria-current]) { color: var(--accent); }
+  .tongues .untranslated { opacity: .65; }
+
+  .plan {
+    position: absolute; inset-block-end: 1rem; inset-inline-start: 1.1rem;
+    color: var(--wall-ink); stroke-width: 1.4; scale: var(--dir) 1;
+  }
+  .plan rect { stroke: none; }
+  .plan .here { fill: var(--accent); }
+
+  /* In the dark, the pointer is a lamp. */
+  .lamp { display: none; }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .lit .lamp {
+      display: block; position: fixed; z-index: 40; pointer-events: none;
+      inset: -35vmax auto auto -35vmax; width: 70vmax; height: 70vmax;
+      background: radial-gradient(closest-side, rgb(255 236 200 / .16), rgb(255 226 180 / .05) 45%, transparent);
+      mix-blend-mode: plus-lighter; opacity: 0; transition: opacity .6s;
+      will-change: transform;
+    }
+    html[data-theme="dark"].lit .lamp { opacity: 1; }
+    @media (prefers-color-scheme: dark) {
+      html:not([data-theme="light"]).lit .lamp { opacity: 1; }
+    }
+  }
+
+  @media (max-width: 52rem) {
+    .walls { font-size: 1.3rem; }
+    .north { inset-block-start: max(.4rem, env(safe-area-inset-top)); inset-inline-start: .4rem; }
+    .switches { inset-block-start: max(.4rem, env(safe-area-inset-top)); inset-inline-end: .4rem; }
+    .east { inset-block: auto max(.4rem, env(safe-area-inset-bottom)); inset-inline-end: .4rem; }
+    .east span { writing-mode: horizontal-tb; padding: .3em .55em; }
+    .east:hover span, .east:focus-visible span { padding: .3em .8em; }
+    .south {
+      inset-block-end: max(.4rem, env(safe-area-inset-bottom));
+      inset-inline: .4rem auto; margin: 0;
+    }
+    .plan { inset-inline: 0; margin-inline: auto; inset-block-end: .7rem; background: var(--wall); }
+    html:is([data-place="article"], [data-place="home"]) .plan { display: none; }
+    .downward .walls:not(:focus-within) .east { translate: 0 130%; }
+    .downward .walls:not(:focus-within) :is(.north, .switches) { translate: 0 -130%; }
+  }
+
+  /* While reading, the walls belong to the page. */
+  .reading .walls {
+    --wall: var(--paper); --wall-ink: var(--ink); --accent: var(--house);
+  }
+  html[data-place="admin"] .walls {
+    --wall: var(--paper); --wall-ink: var(--ink); --accent: var(--house); position: absolute;
+  }
+  html[data-place="admin"] :is(.plan, .east, .south, .sound) { display: none; }
+}

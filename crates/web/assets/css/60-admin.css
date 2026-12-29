@@ -1,0 +1,95 @@
+@layer admin {
+  .workshop { max-width: 78rem; margin-inline: auto; padding: 6rem 1.3rem 8rem; }
+  .doors { display: flex; flex-wrap: wrap; gap: .4rem 1.8rem; margin-block-end: 3.5rem; font-family: var(--font-display); font-size: 1.6rem; }
+  .doors :is(a, button) { padding-block: .4rem; text-decoration: none; }
+  .doors :is(a, button):hover { color: var(--house); }
+  .doors [aria-current] { border-block-end: 2px solid var(--house); }
+  .doors form { margin-inline-start: auto; }
+  .workshop h1 { font: 340 clamp(3rem, 8vw, 6rem)/.95 var(--font-display); }
+  .workshop h1:lang(ar), :lang(ar) .workshop h1 { line-height: 1.4; }
+
+  .drop { display: grid; gap: 1.5rem; margin-block-end: 4rem; }
+  .drop form { display: grid; gap: 1rem; justify-items: start; }
+  .gate {
+    display: grid; place-items: center; gap: 1rem; width: 100%; min-height: 15rem; padding: 1.5rem;
+    border: 1px solid var(--faint); cursor: pointer; text-align: center;
+    box-shadow: inset 0 0 0 .9rem var(--paper), inset 0 0 0 calc(.9rem + 1px) var(--rule),
+      inset 0 0 0 1.8rem var(--paper), inset 0 0 0 calc(1.8rem + 1px) var(--rule);
+    transition: box-shadow .4s var(--ease), background-color .3s;
+  }
+  .gate span { font-family: var(--font-display); font-size: 2rem; line-height: 1.1; }
+  .gate:hover, .gate.over, .gate:focus-within { background: var(--inset); }
+  .gate.over {
+    box-shadow: inset 0 0 0 2.4rem var(--paper), inset 0 0 0 calc(2.4rem + 2px) var(--house),
+      inset 0 0 0 4rem var(--paper), inset 0 0 0 calc(4rem + 2px) var(--house);
+  }
+  .gate.small { min-height: 0; padding: .7rem 1rem; box-shadow: none; }
+  .gate.small span { font: inherit; }
+  .js .gate input { position: absolute; opacity: 0; pointer-events: none; width: 1px; }
+  .js [data-upload] > button { display: none; }
+  .js .gate:has(input:focus-visible) { outline: .15rem solid var(--house); outline-offset: .25rem; }
+  .gate input { max-width: 100%; }
+  progress { width: 100%; accent-color: var(--house); }
+  .workshop form > button, .workshop button.danger {
+    padding: .6rem 1.1rem; border: 1px solid var(--faint);
+  }
+  .workshop form > button:hover { border-color: var(--house); color: var(--house); }
+  .workshop .doors form > button { border: 0; padding: .4rem 0; }
+  .workshop button.primary { background: var(--house); color: var(--paper) !important; border-color: var(--house); }
+  .workshop button.danger { border-color: var(--clay); color: var(--clay); }
+  .report > div { padding: 1.2rem 1.4rem; background: var(--inset); }
+  .report ul { list-style: "—  "; padding-inline-start: 1.4rem; overflow-wrap: anywhere; }
+  .report .good a { color: var(--house); }
+  .report .bad { box-shadow: inset 0 0 0 2px var(--clay); }
+  .hint pre { overflow-x: auto; padding: 1.2rem; margin-block-start: .8rem; background: var(--inset); font: .82rem/1.6 var(--font-code); }
+
+  .spine {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1rem 2rem; align-items: center;
+    padding: 1.6rem 0 1.6rem 1.8rem; border-block-start: 1px solid var(--rule); position: relative;
+    --focus: var(--house);
+  }
+  .spine::before { content: ""; position: absolute; inset-block: 0; inset-inline-start: 0; width: .6rem; background: var(--wall); }
+  html[dir="rtl"] .spine { padding: 1.6rem 1.8rem 1.6rem 0; }
+  .spine h2 { font: 400 2.4rem/1.05 var(--font-display); }
+  .spine h2 a { text-decoration: none; }
+  .spine .state { font: .8rem var(--font-code); }
+  .spine .meta { color: var(--faint); }
+  .handles { display: grid; gap: .5rem; justify-items: stretch; width: 17rem; }
+  .handles button { width: 100%; }
+  .handles summary { padding: .4rem 0; color: var(--faint); font-size: .9em; }
+  .spine > .report { grid-column: 1 / -1; }
+  .spine > .report:empty { display: none; }
+  @media (max-width: 52rem) { .spine { grid-template-columns: 1fr; } .handles { width: 100%; } }
+
+  .texts header { display: grid; gap: 1.2rem; margin-block-end: 2.5rem; }
+  .finder {
+    position: sticky; inset-block-start: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: .6rem 2rem;
+    align-items: center; padding-block: .8rem; background: var(--paper);
+  }
+  .texts header { display: contents; }
+  .texts header > * { margin-block-end: 1.2rem; }
+  .finder .find { padding: .5rem .2rem; border: 0; border-block-end: 1px solid var(--faint); background: none; width: 16rem; max-width: 100%; }
+  .columns { display: flex; flex-wrap: wrap; gap: .2rem 1rem; border: 0; padding: 0; font-size: .9em; }
+  .columns legend { position: absolute; clip-path: inset(50%); }
+  .columns input { accent-color: var(--house); }
+  .saved { color: var(--leaf); min-width: 6rem; }
+  .saved.bad { color: var(--clay); }
+  .group { border-block-start: 1px solid var(--rule); }
+  .group > summary { padding-block: 1rem; font: 400 2.2rem/1.1 var(--font-display); }
+  .group > summary sup { font: .8rem var(--font-code); margin-inline-start: .5em; color: var(--faint); }
+  .text { border: 0; padding: 0 0 1.8rem; min-width: 0; display: grid; gap: .8rem 1.2rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); }
+  .text.long { grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr)); }
+  .text legend { padding-block-end: .5rem; }
+  .text legend small { color: var(--faint); }
+  .version { display: grid; grid-template-columns: 1fr auto; align-items: center; }
+  .version label { font-size: .8em; color: var(--faint); }
+  .version textarea {
+    grid-column: 1 / -1; width: 100%; padding: .5rem .6rem; resize: vertical; line-height: 1.4;
+    background: var(--inset); border: 0; border-block-end: 2px solid transparent; field-sizing: content;
+    max-height: 32rem;
+  }
+  .version textarea:focus { outline: none; border-color: var(--house); }
+  .version[data-custom] textarea { border-color: var(--leaf); }
+  .reset { font-size: .78em; color: var(--house); text-decoration: underline; }
+  .js .texts form > button { display: none; }
+}

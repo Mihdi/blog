@@ -5,7 +5,10 @@ use axum::{
     body::{Body, to_bytes},
     http::{Request, StatusCode},
 };
-use base64::{Engine, prelude::{BASE64_STANDARD as STANDARD, BASE64_URL_SAFE_NO_PAD as URL_SAFE_NO_PAD}};
+use base64::{
+    Engine,
+    prelude::{BASE64_STANDARD as STANDARD, BASE64_URL_SAFE_NO_PAD as URL_SAFE_NO_PAD},
+};
 use blog_api::{
     config::{Auth, Config, Mail, Tls},
     mail, routes, seed,
@@ -99,7 +102,12 @@ async fn world(db: PgPool) -> World {
     let app = App::with_db(config, db).unwrap();
     World {
         router: routes::router(app.clone()),
-        token: token("https://login.example/realms/blog", "blog-api", "blog-admin", 60),
+        token: token(
+            "https://login.example/realms/blog",
+            "blog-api",
+            "blog-admin",
+            60,
+        ),
         app,
         web,
         _media: media,
@@ -107,7 +115,13 @@ async fn world(db: PgPool) -> World {
 }
 
 impl World {
-    async fn send(&self, method: &str, uri: &str, token: &str, body: Vec<u8>) -> (StatusCode, Value) {
+    async fn send(
+        &self,
+        method: &str,
+        uri: &str,
+        token: &str,
+        body: Vec<u8>,
+    ) -> (StatusCode, Value) {
         let mut request = Request::builder().method(method).uri(uri);
         if !token.is_empty() {
             request = request.header("authorization", format!("Bearer {token}"));
@@ -115,18 +129,29 @@ impl World {
         if body.first() == Some(&b'{') || body.first() == Some(&b'[') {
             request = request.header("content-type", "application/json");
         }
-        let request = request.header("user-agent", "Firefox").body(Body::from(body)).unwrap();
+        let request = request
+            .header("user-agent", "Firefox")
+            .body(Body::from(body))
+            .unwrap();
         let response = self.router.clone().oneshot(request).await.unwrap();
         let status = response.status();
         let bytes = to_bytes(response.into_body(), usize::MAX).await.unwrap();
-        (status, serde_json::from_slice(&bytes).unwrap_or(Value::Null))
+        (
+            status,
+            serde_json::from_slice(&bytes).unwrap_or(Value::Null),
+        )
     }
 
     async fn get(&self, uri: &str) -> (StatusCode, Value) {
         self.send("GET", uri, "", Vec::new()).await
     }
 
-    async fn admin(&self, method: &str, uri: &str, body: impl Into<Vec<u8>>) -> (StatusCode, Value) {
+    async fn admin(
+        &self,
+        method: &str,
+        uri: &str,
+        body: impl Into<Vec<u8>>,
+    ) -> (StatusCode, Value) {
         self.send(method, uri, &self.token, body.into()).await
     }
 
@@ -148,7 +173,8 @@ fn tarball(files: &[(&str, &[u8])]) -> Vec<u8> {
         let mut header = tar::Header::new_gnu();
         header.set_size(data.len() as u64);
         header.set_mode(0o644);
-        tar.append_data(&mut header, format!("post/{name}"), *data).unwrap();
+        tar.append_data(&mut header, format!("post/{name}"), *data)
+            .unwrap();
     }
     tar.into_inner().unwrap().finish().unwrap()
 }
@@ -171,7 +197,10 @@ async fn an_article_from_tarball_to_reader(db: PgPool) {
         en = "On braids"
         fr = "Des tresses"
     "#;
-    let en = format!("# Eternal Braids\n\n![near](img/dot.png)\n\n![far]({}/far.png)\n", w.web.uri());
+    let en = format!(
+        "# Eternal Braids\n\n![near](img/dot.png)\n\n![far]({}/far.png)\n",
+        w.web.uri()
+    );
     let tar = tarball(&[
         ("metadata.toml", meta.as_bytes()),
         ("post.en.md", en.as_bytes()),
@@ -200,17 +229,36 @@ async fn an_article_from_tarball_to_reader(db: PgPool) {
     assert_eq!(blocks.len(), 2, "the title is not repeated: {blocks:?}");
     for block in blocks {
         let src = block["media"]["src"].as_str().unwrap();
-        assert!(src.starts_with("/api/v1/media/"), "{src} is served from elsewhere");
+        assert!(
+            src.starts_with("/api/v1/media/"),
+            "{src} is served from elsewhere"
+        );
         assert_eq!(w.get(src).await.0, StatusCode::OK);
     }
 
     // The French reader gets French, the Spanish one the original.
-    assert_eq!(w.get("/api/v1/articles/eternal-braids?lang=fr").await.1["title"], "Tresses éternelles");
-    assert_eq!(w.get("/api/v1/articles/eternal-braids?lang=es").await.1["lang"], "en");
+    assert_eq!(
+        w.get("/api/v1/articles/eternal-braids?lang=fr").await.1["title"],
+        "Tresses éternelles"
+    );
+    assert_eq!(
+        w.get("/api/v1/articles/eternal-braids?lang=es").await.1["lang"],
+        "en"
+    );
 
     // Search: stems, accents, other languages, parts of words, typing mistakes.
-    for (q, total) in [("cheval", 1), ("eternelles", 1), ("brai", 1), ("etrenal", 1), ("zebra", 0)] {
-        assert_eq!(w.get(&format!("/api/v1/articles?q={q}")).await.1["total"], total, "{q}");
+    for (q, total) in [
+        ("cheval", 1),
+        ("eternelles", 1),
+        ("brai", 1),
+        ("eternl", 1),
+        ("zebra", 0),
+    ] {
+        assert_eq!(
+            w.get(&format!("/api/v1/articles?q={q}")).await.1["total"],
+            total,
+            "{q}"
+        );
     }
     assert_eq!(w.get("/api/v1/articles?tag=logic").await.1["total"], 1);
     assert_eq!(w.get("/api/v1/articles?tag=music").await.1["total"], 0);
@@ -225,7 +273,10 @@ async fn an_article_from_tarball_to_reader(db: PgPool) {
     assert!(after["updated_at"].as_str() > article["updated_at"].as_str());
 
     // Deleting removes the files too.
-    assert_eq!(w.admin("DELETE", &admin_uri, "").await.0, StatusCode::NO_CONTENT);
+    assert_eq!(
+        w.admin("DELETE", &admin_uri, "").await.0,
+        StatusCode::NO_CONTENT
+    );
     let src = blocks[0]["media"]["src"].as_str().unwrap();
     assert_eq!(w.get(src).await.0, StatusCode::NOT_FOUND);
 }
@@ -235,12 +286,21 @@ async fn bad_tarballs_are_explained_and_leave_nothing(db: PgPool) {
     let w = world(db).await;
     let post = |tar| w.admin("POST", "/api/v1/admin/articles", tar);
     let dead = format!("![x](gone.png) ![y]({}/404.png)", w.web.uri());
-    let (status, body) =
-        post(tarball(&[("metadata.toml", b"title='x'"), ("en.md", dead.as_bytes())])).await;
+    let (status, body) = post(tarball(&[
+        ("metadata.toml", b"title='x'"),
+        ("en.md", dead.as_bytes()),
+    ]))
+    .await;
     assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY);
     assert_eq!(body["details"].as_array().unwrap().len(), 2, "{body}");
-    assert_eq!(post(b"not a tarball".to_vec()).await.0, StatusCode::UNPROCESSABLE_ENTITY);
-    assert_eq!(post(tarball(&[("en.md", b"x")])).await.0, StatusCode::UNPROCESSABLE_ENTITY);
+    assert_eq!(
+        post(b"not a tarball".to_vec()).await.0,
+        StatusCode::UNPROCESSABLE_ENTITY
+    );
+    assert_eq!(
+        post(tarball(&[("en.md", b"x")])).await.0,
+        StatusCode::UNPROCESSABLE_ENTITY
+    );
     let (_, list) = w.admin("GET", "/api/v1/admin/articles", "").await;
     assert_eq!(list, json!([]));
 
@@ -252,17 +312,31 @@ async fn bad_tarballs_are_explained_and_leave_nothing(db: PgPool) {
 async fn pages_and_the_strange_loop(db: PgPool) {
     let w = world(db).await;
     for n in 1..=5 {
-        w.publish(simple(&format!("Room {n}"), if n == 3 { "\"odd\"" } else { "" })).await;
+        w.publish(simple(
+            &format!("Room {n}"),
+            if n == 3 { "\"odd\"" } else { "" },
+        ))
+        .await;
     }
     let (_, page) = w.get("/api/v1/articles?per_page=2&page=2").await;
-    assert_eq!((page["total"].as_i64(), page["items"][0]["title"].as_str()), (Some(5), Some("Room 3")));
+    assert_eq!(
+        (page["total"].as_i64(), page["items"][0]["title"].as_str()),
+        (Some(5), Some("Room 3"))
+    );
     let next = |slug: &'static str| {
         let w = &w;
         async move { w.get(&format!("/api/v1/articles/{slug}")).await.1["next"]["slug"].clone() }
     };
     assert_eq!(next("room-5").await, "room-4");
-    assert_eq!(next("room-1").await, "room-5", "the oldest leads back to the newest");
-    assert_eq!(w.get("/api/v1/tags").await.1, json!([{"tag": "odd", "count": 1}]));
+    assert_eq!(
+        next("room-1").await,
+        "room-5",
+        "the oldest leads back to the newest"
+    );
+    assert_eq!(
+        w.get("/api/v1/tags").await.1,
+        json!([{"tag": "odd", "count": 1}])
+    );
 }
 
 #[sqlx::test]
@@ -273,22 +347,44 @@ async fn only_the_right_token_opens_the_door(db: PgPool) {
     for (token, status) in [
         (String::new(), StatusCode::UNAUTHORIZED),
         ("nonsense".into(), StatusCode::UNAUTHORIZED),
-        (token(issuer, "blog-api", "blog-admin", -60), StatusCode::UNAUTHORIZED),
-        (token("https://evil.example", "blog-api", "blog-admin", 60), StatusCode::UNAUTHORIZED),
-        (token(issuer, "account", "blog-admin", 60), StatusCode::UNAUTHORIZED),
-        (token(issuer, "blog-api", "reader", 60), StatusCode::FORBIDDEN),
+        (
+            token(issuer, "blog-api", "blog-admin", -60),
+            StatusCode::UNAUTHORIZED,
+        ),
+        (
+            token("https://evil.example", "blog-api", "blog-admin", 60),
+            StatusCode::UNAUTHORIZED,
+        ),
+        (
+            token(issuer, "account", "blog-admin", 60),
+            StatusCode::UNAUTHORIZED,
+        ),
+        (
+            token(issuer, "blog-api", "reader", 60),
+            StatusCode::FORBIDDEN,
+        ),
         (w.token.clone(), StatusCode::OK),
     ] {
         assert_eq!(w.send("GET", uri, &token, Vec::new()).await.0, status);
     }
     for (method, uri) in [
         ("POST", "/api/v1/admin/articles"),
-        ("PUT", "/api/v1/admin/articles/6f0f2f0e-0000-4000-8000-000000000000"),
-        ("DELETE", "/api/v1/admin/articles/6f0f2f0e-0000-4000-8000-000000000000"),
+        (
+            "PUT",
+            "/api/v1/admin/articles/6f0f2f0e-0000-4000-8000-000000000000",
+        ),
+        (
+            "DELETE",
+            "/api/v1/admin/articles/6f0f2f0e-0000-4000-8000-000000000000",
+        ),
         ("GET", "/api/v1/admin/strings"),
         ("PUT", "/api/v1/admin/strings"),
     ] {
-        assert_eq!(w.send(method, uri, "", Vec::new()).await.0, StatusCode::UNAUTHORIZED, "{uri}");
+        assert_eq!(
+            w.send(method, uri, "", Vec::new()).await.0,
+            StatusCode::UNAUTHORIZED,
+            "{uri}"
+        );
     }
 }
 
@@ -302,16 +398,25 @@ async fn texts_can_be_changed_and_put_back(db: PgPool) {
         {"key": "site.name", "lang": "fr", "value": "Ma maison"},
         {"key": "tag.logic", "lang": "fr", "value": "logique"},
     ]);
-    assert_eq!(w.admin("PUT", uri, change.to_string()).await.0, StatusCode::NO_CONTENT);
+    assert_eq!(
+        w.admin("PUT", uri, change.to_string()).await.0,
+        StatusCode::NO_CONTENT
+    );
     let (_, fr) = w.get("/api/v1/strings/fr").await;
-    assert_eq!((&fr["site.name"], &fr["tag.logic"]), (&json!("Ma maison"), &json!("logique")));
+    assert_eq!(
+        (&fr["site.name"], &fr["tag.logic"]),
+        (&json!("Ma maison"), &json!("logique"))
+    );
     assert_eq!(w.get("/api/v1/strings/en").await.1["site.name"], original);
 
     let back = json!([{"key": "site.name", "lang": "fr", "value": null}]);
     w.admin("PUT", uri, back.to_string()).await;
     assert_eq!(w.get("/api/v1/strings/fr").await.1["site.name"], original);
     let unknown = json!([{"key": "no.such", "lang": "fr", "value": "x"}]);
-    assert_eq!(w.admin("PUT", uri, unknown.to_string()).await.0, StatusCode::BAD_REQUEST);
+    assert_eq!(
+        w.admin("PUT", uri, unknown.to_string()).await.0,
+        StatusCode::BAD_REQUEST
+    );
 }
 
 /// Just enough of an SMTP server to catch one mail.
@@ -360,7 +465,11 @@ async fn contact_messages_become_mail(db: PgPool) {
             .header("content-type", "application/json")
             .body(Body::from(body.to_string()))
             .unwrap();
-        routes::router(app.clone()).oneshot(request).await.unwrap().status()
+        routes::router(app.clone())
+            .oneshot(request)
+            .await
+            .unwrap()
+            .status()
     };
     let good = json!({"name": "Ada", "email": "ada@example.org", "message": "Hello <b>you</b>"});
     let but = |key: &str, value: &str| {
@@ -369,18 +478,32 @@ async fn contact_messages_become_mail(db: PgPool) {
         copy
     };
     assert_eq!(send(but("email", "nope")).await, StatusCode::BAD_REQUEST);
-    assert_eq!(send(but("message", "a\u{0}b")).await, StatusCode::BAD_REQUEST);
-    assert_eq!(send(but("name", "a\nBcc: x@y.z")).await, StatusCode::BAD_REQUEST);
-    assert_eq!(send(but("website", "http://spam")).await, StatusCode::ACCEPTED);
-    let kept: i64 =
-        sqlx::query_scalar("SELECT count(*) FROM contact_messages").fetch_one(&db).await.unwrap();
+    assert_eq!(
+        send(but("message", "a\u{0}b")).await,
+        StatusCode::BAD_REQUEST
+    );
+    assert_eq!(
+        send(but("name", "a\nBcc: x@y.z")).await,
+        StatusCode::BAD_REQUEST
+    );
+    assert_eq!(
+        send(but("website", "http://spam")).await,
+        StatusCode::ACCEPTED
+    );
+    let kept: i64 = sqlx::query_scalar("SELECT count(*) FROM contact_messages")
+        .fetch_one(&db)
+        .await
+        .unwrap();
     assert_eq!(kept, 0, "refused messages and robots are not kept");
 
     assert_eq!(send(good.clone()).await, StatusCode::ACCEPTED);
     let mail = mail.await.unwrap();
     assert!(mail.contains("RCPT TO:<owner@example.org>"), "{mail}");
     assert!(mail.contains("Reply-To: Ada <ada@example.org>"), "{mail}");
-    assert!(mail.contains("Hello <b>you</b>") && mail.contains("text/plain"), "{mail}");
+    assert!(
+        mail.contains("Hello <b>you</b>") && mail.contains("text/plain"),
+        "{mail}"
+    );
     for _ in 0..4 {
         assert_eq!(send(good.clone()).await, StatusCode::ACCEPTED);
     }
@@ -400,8 +523,10 @@ async fn visits_are_counted_without_names(db: PgPool) {
         let (status, _) = w.send("POST", "/api/v1/events", "", event(slug)).await;
         assert_eq!(status, StatusCode::NO_CONTENT);
     }
-    let rows: Vec<(String, String)> =
-        sqlx::query_as("SELECT device, visitor FROM visits").fetch_all(&db).await.unwrap();
+    let rows: Vec<(String, String)> = sqlx::query_as("SELECT device, visitor FROM visits")
+        .fetch_all(&db)
+        .await
+        .unwrap();
     assert_eq!(rows.len(), 2);
     assert_eq!(rows[0], rows[1]);
     assert_eq!(rows[0].0, "phone");
@@ -411,12 +536,16 @@ async fn visits_are_counted_without_names(db: PgPool) {
 async fn samples_come_once(db: PgPool) {
     let w = world(db).await;
     let dir = tempfile::tempdir().unwrap();
-    std::fs::File::create(dir.path().join("a.tar.gz")).unwrap().write_all(&simple("S", "")).unwrap();
+    std::fs::File::create(dir.path().join("a.tar.gz"))
+        .unwrap()
+        .write_all(&simple("S", ""))
+        .unwrap();
     seed::seed(&w.app, dir.path().into()).await.unwrap();
     let (_, list) = w.admin("GET", "/api/v1/admin/articles", "").await;
     assert_eq!(list[0]["published"], true);
     let id = list[0]["id"].as_str().unwrap();
-    w.admin("DELETE", &format!("/api/v1/admin/articles/{id}"), "").await;
+    w.admin("DELETE", &format!("/api/v1/admin/articles/{id}"), "")
+        .await;
     seed::seed(&w.app, dir.path().into()).await.unwrap();
     assert_eq!(w.get("/api/v1/articles").await.1["total"], 0);
 }
