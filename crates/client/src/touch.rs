@@ -1,7 +1,7 @@
 //! What the creatures do when somebody touches them. Each kind has its own way:
 //! two squares are never alone, the large one falls apart and has to collect
-//! itself, the small one is many, the corner rolls, the gap stretches, and
-//! behind a window somebody answers.
+//! itself, the small one is many, the corner rolls, the gap and the crystal
+//! stretch, and signs answer each other with light.
 
 use crate::{
     dom::{self, all, animate, document, find, on, root, set, sleep, window},
@@ -11,7 +11,7 @@ use std::{cell::RefCell, f64::consts::TAU};
 use wasm_bindgen::JsCast;
 use web_sys::{DomRect, Element, HtmlElement, MouseEvent};
 
-const WHO: &str = ".critter, .stray, .climber, .lurker, .glow";
+const WHO: &str = ".critter, .stray, .floater, .glow";
 
 fn dice() -> f64 {
     js_sys::Math::random()
@@ -309,9 +309,10 @@ fn eyes(stage: &HtmlElement, who: &Element, body: &DomRect, at: (f64, f64)) {
     pose(who, wide, 3200.0);
 }
 
-/// A knock on one window. Its light answers, and then the whole street does.
+/// A knock on one gate, or a finger on one sign. Its light answers, and then
+/// the whole wall does.
 fn windows(who: &Element, at: (f64, f64)) {
-    let Some(wall) = who.parent_element() else {
+    let Ok(Some(wall)) = who.closest(".life") else {
         return;
     };
     let Ok(all) = wall.query_selector_all(".glow") else {
@@ -363,7 +364,7 @@ fn windows(who: &Element, at: (f64, f64)) {
     }
 }
 
-/// Whatever circles around the lamp does not like clicks.
+/// The sparks around the light do not like clicks.
 fn startle_lamp() {
     for one in all(&root(), ".flutter") {
         let side = if dice() < 0.5 { -1.0 } else { 1.0 };

@@ -2,7 +2,7 @@
 
 @layer house {
   /* Nobody is home until 80-life.css wakes them. */
-  .critter, .glow, .flip, .flutter, .stray, .echoes, .climber, .lurker, .resident { visibility: hidden; }
+  .critter, .glow, .flip, .flutter, .stray, .echoes, .floater, .reader, .resident { visibility: hidden; }
 
   [data-tone] { --focus: var(--accent); }
   html[data-tone] {
@@ -14,7 +14,7 @@
   .walls {
     position: fixed; inset: 0; z-index: 50; pointer-events: none;
     color: var(--wall-ink);
-    font-family: var(--font-display); font-size: 1.45rem; line-height: 1;
+    font-family: var(--font-display); font-weight: 600; font-size: 1.45rem; line-height: 1;
   }
   .walls a, .walls button, .walls summary { pointer-events: auto; }
 
@@ -58,14 +58,15 @@
   .switches summary::-webkit-details-marker { display: none; }
   .switch svg { stroke-width: 1.5; stroke-linecap: round; }
   .switch .shade { fill: currentColor; }
-  .switch .rays { opacity: 0; translate: 0 -2px; transition: opacity .3s, translate .3s; }
+  .light :is(.sun, .moon) { transition: opacity .4s; }
+  .light .sun { opacity: 0; }
   .sound path { transition: d .4s; }
   .sound[aria-pressed="false"] svg { opacity: .6; }
   .sound[aria-pressed="true"] { color: var(--accent); }
   @media (prefers-color-scheme: light) {
-    html:not([data-theme="dark"]) .rays { opacity: 1; translate: 0; }
+    html:not([data-theme="dark"]) .light { & .sun { opacity: 1; } & .moon { opacity: 0; } }
   }
-  html[data-theme="light"] .rays { opacity: 1; translate: 0; }
+  html[data-theme="light"] .light { & .sun { opacity: 1; } & .moon { opacity: 0; } }
 
   .tongues ul {
     position: absolute; inset-block-start: 100%; inset-inline-end: 0;
@@ -85,13 +86,13 @@
   .plan rect { stroke: none; }
   .plan .here { fill: var(--accent); }
 
-  /* In the dark, the pointer is a lamp. */
+  /* In the dark, the pointer carries a light. */
   .lamp { display: none; }
   @media (hover: hover) and (prefers-reduced-motion: no-preference) {
     .lit .lamp {
       display: block; position: fixed; z-index: 40; pointer-events: none;
       inset: -35vmax auto auto -35vmax; width: 70vmax; height: 70vmax;
-      background: radial-gradient(closest-side, rgb(255 236 200 / .16), rgb(255 226 180 / .05) 45%, transparent);
+      background: radial-gradient(closest-side, rgb(178 214 255 / .17), rgb(150 180 255 / .06) 45%, transparent);
       mix-blend-mode: plus-lighter; opacity: 0; transition: opacity .6s;
       will-change: transform;
     }

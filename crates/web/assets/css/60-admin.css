@@ -5,7 +5,7 @@
   .doors :is(a, button):hover { color: var(--house); }
   .doors [aria-current] { border-block-end: 2px solid var(--house); }
   .doors form { margin-inline-start: auto; }
-  .workshop h1 { font: 340 clamp(3rem, 8vw, 6rem)/.95 var(--font-display); }
+  .workshop h1 { font: 600 clamp(3rem, 8vw, 6rem)/.95 var(--font-display); }
   .workshop h1:lang(ar), :lang(ar) .workshop h1 { line-height: 1.4; }
 
   .drop { display: grid; gap: 1.5rem; margin-block-end: 4rem; }

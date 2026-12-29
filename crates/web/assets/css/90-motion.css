@@ -12,7 +12,7 @@
   ::view-transition-old(root), ::view-transition-new(root) {
     animation-duration: .75s; animation-timing-function: var(--ease); mix-blend-mode: normal;
   }
-  ::view-transition { background: #05060a; }
+  ::view-transition { background: #0b0a2e; }
 
   /* Turning towards another wall. */
   @keyframes to-start { to { translate: calc(-100% * var(--dir)) 0; } }
@@ -42,18 +42,23 @@
   html:active-view-transition-type(out)::view-transition-old(root) { animation-name: recede; z-index: 1; }
   html:active-view-transition-type(out)::view-transition-new(root) { animation-name: release; }
 
-  /* The light spreads from the lamp. */
+  /* The light spreads from the switch. */
   @keyframes dawn { from { clip-path: circle(0 at var(--lx, 95%) var(--ly, 3%)); } }
   .dawning::view-transition-old(root) { animation: none; }
   .dawning::view-transition-new(root) { animation: dawn .9s var(--ease) both; }
   .dawning::view-transition-new(walls) { animation-duration: .9s; }
 
   @media (prefers-reduced-motion: no-preference) {
-    .leaving { animation: slide-under 1.5s var(--ease) forwards; }
-    @keyframes slide-under {
-      35% { rotate: 0deg; transform: none; }
-      to { rotate: 0deg; transform: translateY(105%) rotateX(38deg); }
+    /* The circle takes the letter: it turns, shrinks to a point, and the
+       wheels run. */
+    .leaving { animation: vanish 1.5s cubic-bezier(.6, 0, .8, .3) forwards; }
+    @keyframes vanish {
+      20% { rotate: 0deg; transform: none; opacity: 1; }
+      92% { opacity: 1; }
+      to { rotate: 0deg; transform: rotate(calc(200deg * var(--dir))) scale(0); opacity: 1; }
     }
+    .desk:has(.leaving) .circle { animation: spell 1.5s var(--ease); }
+    @keyframes spell { 70% { scale: .86; rotate: 40deg; color: var(--accent); } }
 
     .lost > .recursion > .recursion { animation: sway 14s ease-in-out infinite alternate; }
     @keyframes sway { to { transform: scale(.5) rotate(calc(-7deg * var(--dir))); } }

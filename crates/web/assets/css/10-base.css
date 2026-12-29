@@ -36,23 +36,23 @@
   :focus-visible { outline: .15rem solid var(--focus, var(--house)); outline-offset: .25rem; }
   ::selection { background: var(--house); color: var(--paper); }
 
+  :where(.title) { --share: 43vw; }
   .title {
-    --share: 43vw;
     font-family: var(--font-display);
-    font-weight: 340;
+    font-weight: 600;
     font-size: calc(var(--fit, 1) * clamp(2.4rem, min(
       (22vw + 22svh) * 1.5 / sqrt(var(--len)),
       var(--share) / (var(--word) * .43)), 16rem));
-    line-height: .86;
+    line-height: .81;
     /* The letters hang below their line. */
     padding-block-end: .13em;
-    letter-spacing: -.022em;
+    letter-spacing: -.03em;
     text-wrap: balance;
     overflow-wrap: normal;
   }
   @media (max-aspect-ratio: 1/1) {
+    :where(.title) { --share: 84vw; }
     .title {
-      --share: 84vw;
       font-size: calc(var(--fit, 1) * clamp(2.4rem, min(
         (30vw + 14svh) * 1.35 / sqrt(var(--len)),
         var(--share) / (var(--word) * .43)), 12rem));
@@ -78,7 +78,7 @@
   .tags { display: flex; flex-wrap: wrap; gap: .1em 1em; }
   .tags a {
     display: inline-block; padding-block: .3em; text-decoration: none;
-    font-family: var(--font-display); font-size: 1.35em; line-height: 1.1; font-weight: 400;
+    font-family: var(--font-display); font-size: 1.35em; line-height: 1.1; font-weight: 600;
     background: linear-gradient(currentColor 0 0) 0 88% / 0 1px no-repeat;
     transition: background-size .35s var(--ease);
   }

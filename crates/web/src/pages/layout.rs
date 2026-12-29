@@ -111,7 +111,7 @@ impl<'a> Frame<'a> {
                 }
                 body {
                     a.skip href="#main" { (t.get("nav.skip")) }
-                    div.lamp aria-hidden="true" { @for _ in 0..2 { i.flutter { (raw(art::portrait(art::FOLD))) } } }
+                    div.lamp aria-hidden="true" { @for _ in 0..2 { i.flutter { (raw(art::portrait(art::SPARK))) } } }
                     @if self.place != "admin" { (icons::stray()) }
                     header.walls {
                         a.wall.north href=(format!("/{lang}")) aria-current=[(self.place == "home").then_some("page")]
@@ -148,7 +148,7 @@ impl<'a> Frame<'a> {
                             form.light method="post" action="/light" {
                                 input type="hidden" name="back" value=(path);
                                 button.switch aria-label=(t.get("nav.light")) title=(t.get("nav.light")) {
-                                    (icons::lamp())
+                                    (icons::light())
                                 }
                             }
                         }

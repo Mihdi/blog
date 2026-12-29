@@ -4,7 +4,7 @@ I measured. From the street the house is 9.75 m wide[^tape]. From the inside it 
 
 [^tape]: Three times, with two different tapes, once at night. The second tape was bought for the purpose and has since been returned.
 
-![A corridor of doorways within doorways, with a warm light at the far end](images/corridor.jpg "Taken from the bedroom, facing where the study should be")
+![A corridor of doorways within doorways, with light coming from the far end](images/corridor.jpg "Taken from the bedroom, facing where the study should be")
 
 ## What I know
 

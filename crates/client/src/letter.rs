@@ -1,4 +1,4 @@
-//! The contact form: the letter folds, goes under the door, and is sent.
+//! The contact form: the letter turns, vanishes in the circle, and is sent.
 
 use crate::dom::{self, all, document, find, on, within};
 use wasm_bindgen::JsCast;

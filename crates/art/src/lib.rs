@@ -1,23 +1,30 @@
 //! Murals for articles that have no picture of their own.
 //!
-//! Each one is drawn from the article's number alone, so it never changes, and
-//! only in strokes and fills of `currentColor`, so it takes the colours of the
-//! room it hangs in. They return SVG markup without any text or script.
+//! They are the diagrams an arcanist would pin to the wall, and each of them is
+//! right: the star chart is a real astrolabe, the seals trace real magic
+//! squares, and the crystal really never repeats. Each one is drawn from the
+//! article's number alone, so it never changes, and only in strokes and fills
+//! of `currentColor`, so it takes the colours of the room it hangs in. They
+//! return SVG markup without any text or script.
 //!
-//! Something lives in every mural. What moves has a class (`tide`, `flip`,
-//! `drift`, `glow`, or `critter` for the inhabitants) and the style sheet of
+//! Something lives in every mural. What moves has a class (`tide`, `turn`,
+//! `flip`, `glow`, or `critter` for the inhabitants) and the style sheet of
 //! the site moves it; without one, the inhabitants are simply not at home.
 
 mod beings;
 
-pub use beings::{CORNER, FOLD, GAP, LARGE, SMALL, TWO, portrait};
+pub use beings::{CORNER, CRYSTAL, GAP, LARGE, SMALL, SPARK, TWO, portrait};
 
 use beings::being;
-use std::f64::consts::PI;
+use std::collections::{HashMap, HashSet};
+use std::f64::consts::{PI, TAU};
 use std::fmt::Write;
 
 const W: f64 = 1200.0;
 const H: f64 = 1200.0;
+const MID: f64 = 600.0;
+
+type Point = (f64, f64);
 
 /// A small, fast, well-mixed generator (SplitMix64).
 struct Dice(u64);
@@ -44,132 +51,653 @@ impl Dice {
 /// The mural of article number `seed`.
 pub fn mural(seed: u64) -> String {
     let mut dice = Dice(seed.wrapping_mul(0x5851_F42D_4C95_7F2D));
-    let body = match seed % 6 {
-        0 => whirl(&mut dice),
-        1 => arcs(&mut dice),
-        2 => cubes(&mut dice),
-        3 => moire(&mut dice),
-        4 => hilbert(&mut dice),
-        _ => arches(&mut dice),
-    };
+    frame(&match seed % 7 {
+        0 => circle(&mut dice),
+        1 => phases(&mut dice),
+        2 => crystal(&mut dice),
+        3 => astrolabe(&mut dice),
+        4 => kamea(&mut dice),
+        5 => seal(&mut dice),
+        _ => gates(&mut dice),
+    })
+}
+
+/// The circle that the whole house hangs in.
+pub fn threshold() -> String {
+    frame(&circle(&mut Dice(602)))
+}
+
+fn frame(body: &str) -> String {
     format!(
         "<svg class=\"mural-art\" viewBox=\"0 0 {W} {H}\" preserveAspectRatio=\"xMidYMid slice\" \
          fill=\"none\" stroke=\"currentColor\" aria-hidden=\"true\" focusable=\"false\">{body}</svg>"
     )
 }
 
-/// Pursuit polygons: every figure stands on the sides of the one around it.
-fn whirl(dice: &mut Dice) -> String {
-    let cells = 3;
-    let size = W / f64::from(cells);
-    let step = 0.055 + dice.unit() * 0.05;
-    // One path for each depth, so that a wave can fall into all of them.
-    let mut depths = vec![String::new(); 26];
-    for row in 0..cells {
-        for col in 0..cells {
-            let (x, y) = (f64::from(col) * size, f64::from(row) * size);
-            let mut p = [(x, y), (x + size, y), (x + size, y + size), (x, y + size)];
-            let clockwise = (row + col) % 2 == 0;
-            for path in &mut depths {
-                polygon(path, &p);
-                let q = p;
-                for i in 0..4 {
-                    let to = if clockwise {
-                        q[(i + 1) % 4]
-                    } else {
-                        q[(i + 3) % 4]
-                    };
-                    p[i] = lerp(q[i], to, step);
-                }
-            }
+/// A magic circle. Its rings turn like clockwork, except for the one with the
+/// writing, where now and then a sign lights up.
+fn circle(dice: &mut Dice) -> String {
+    const RIM: f64 = 520.0;
+    let signs = 24 + 2 * dice.below(3);
+    let points = [10, 12, 14][dice.below(3)];
+    let mut out = String::from("<g transform=\"translate(600 600)\">");
+
+    // Rays, like those around an engraved sun: long, short, broken.
+    let mut rays = String::new();
+    for i in 0..144 {
+        let (from, to) = match i % 4 {
+            0 => (RIM + 30.0, 900.0),
+            2 => (RIM + 62.0, 900.0),
+            _ => (RIM + 30.0, RIM + 46.0),
+        };
+        let a = f64::from(i) / 144.0 * TAU;
+        line(&mut rays, polar(from, a), polar(to, a));
+    }
+    let _ = write!(
+        out,
+        "<path class=\"rays\" stroke-width=\"2.5\" d=\"{rays}\"/><g stroke-width=\"3\">{}{}{}{}</g>",
+        ring(RIM),
+        ring(RIM - 26.0),
+        ring(RIM - 104.0),
+        ring(RIM - 112.0)
+    );
+    // Degrees between the two outer lines.
+    let _ = write!(
+        out,
+        "<g class=\"turn\" style=\"--t:360s;--n:360\">{}{}</g>",
+        ticks(RIM - 13.0, 14.0, 180, 2.0),
+        ticks(RIM - 13.0, 26.0, 36, 4.0)
+    );
+
+    // The writing. Every sign is the same on both sides, as faces are.
+    let place = |i: usize| {
+        let turn = i as f64 / signs as f64 * 360.0;
+        format!("rotate({turn:.2}) translate(0 -455)")
+    };
+    let mut written = String::new();
+    let mut lit = String::new();
+    for i in 0..signs {
+        let sign = sign(dice, 10);
+        let _ = write!(written, "<path transform=\"{}\" d=\"{sign}\"/>", place(i));
+        if i % 3 == 1 {
+            let _ = write!(
+                lit,
+                "<g transform=\"{}\"><g class=\"glow\" style=\"--i:{}\">\
+                 <circle class=\"halo\" r=\"40\"/><path d=\"{sign}\"/></g></g>",
+                place(i),
+                i / 3
+            );
         }
     }
-    let mut out = String::from("<g stroke-width=\"1.6\">");
-    for (i, path) in depths.iter().enumerate() {
-        let _ = write!(out, "<path class=\"tide\" style=\"--i:{i}\" d=\"{path}\"/>");
+    let _ = write!(
+        out,
+        "<g fill=\"currentColor\" stroke=\"none\">{written}</g>"
+    );
+
+    // A star that is one single line, with the moon going round it.
+    let r = RIM - 112.0;
+    let mut star_line = String::new();
+    star(&mut star_line, points, points / 2 - 1, r, 0.0);
+    let mut nodes = String::new();
+    for i in 0..points {
+        let (x, y) = polar(r - 34.0, (i as f64 + 0.5) / points as f64 * TAU);
+        let _ = write!(
+            nodes,
+            "<g transform=\"translate({x:.1} {y:.1})\"><circle r=\"15\"/>\
+             <path fill=\"currentColor\" d=\"{}\"/></g>",
+            moon(15.0, i as f64 / points as f64)
+        );
     }
-    out + "</g>" + &inhabitants("M-60 800H1260", 44, 0.6, &[(GAP, 6)], 7)
+    let _ = write!(
+        out,
+        "<g class=\"turn counter\" style=\"--t:540s;--n:360\" stroke-width=\"2.5\">\
+         <path stroke-linejoin=\"round\" d=\"{star_line}\"/>{nodes}</g>"
+    );
+
+    // Whoever comes closer finds the same again.
+    let mut inner = String::new();
+    for k in 0..4 {
+        let r = 240.0 * 0.62f64.powi(k);
+        let _ = write!(
+            inner,
+            "{}{}",
+            ring(r),
+            ticks(r - 9.0 * 0.62f64.powi(k), 14.0 * 0.62f64.powi(k), 60, 2.0)
+        );
+        let mut figure = String::new();
+        star(
+            &mut figure,
+            points,
+            points / 4,
+            r - 18.0 * 0.62f64.powi(k),
+            f64::from(k) * 0.3,
+        );
+        let _ = write!(inner, "<path d=\"{figure}\"/>");
+    }
+    let _ = write!(
+        out,
+        "<g class=\"turn\" style=\"--t:480s;--n:240\" stroke-width=\"2.5\">{inner}</g></g>"
+    );
+    // The large one has somewhere to be. The small one is not sure.
+    let _ = write!(
+        out,
+        "<g class=\"life\" transform=\"translate(600 600)\">{lit}\
+         <g class=\"critter k{LARGE} leads round\">{}</g>\
+         <g class=\"critter k{SMALL} follows round\">{}</g></g>",
+        being(LARGE, 10),
+        being(SMALL, 10)
+    );
+    out
 }
 
-/// Truchet tiles with several lanes: one tile, two rotations, endless rivers.
-fn arcs(dice: &mut Dice) -> String {
-    let cells = 6;
+/// Every phase of the moon, spreading from one place like a wave.
+fn phases(dice: &mut Dice) -> String {
+    let cells = 7;
     let size = W / f64::from(cells);
-    let lanes = 5;
-    let mut path = String::new();
-    let mut tiles = Vec::new();
+    let r = size * 0.36;
+    let from = (
+        (dice.unit() * 0.6 + 0.2) * f64::from(cells),
+        (dice.unit() * 0.6 + 0.2) * f64::from(cells),
+    );
+    let length = 4.2 + dice.unit() * 2.0;
+    let mut rims = String::new();
+    // Moons of one phase are full together.
+    let mut waves: Vec<String> = vec![String::new(); 12];
     for row in 0..cells {
         for col in 0..cells {
-            let (x, y) = (f64::from(col) * size, f64::from(row) * size);
-            let turned = dice.below(2) == 0;
-            tiles.push(turned);
-            for lane in 1..=lanes {
-                let r = size * f64::from(lane) / f64::from(lanes + 1);
-                if turned {
-                    arc(&mut path, (x + r, y), (x, y + r), r, 1);
-                    arc(
-                        &mut path,
-                        (x + size - r, y + size),
-                        (x + size, y + size - r),
-                        r,
-                        1,
-                    );
-                } else {
-                    arc(&mut path, (x + size - r, y), (x + size, y + r), r, 0);
-                    arc(&mut path, (x + r, y + size), (x, y + size - r), r, 0);
-                }
+            let (x, y) = (f64::from(col) + 0.5, f64::from(row) + 0.5);
+            let far = (x - from.0).hypot(y - from.1);
+            let phase = (far / length + 0.5).fract();
+            let _ = write!(
+                rims,
+                "<circle cx=\"{:.0}\" cy=\"{:.0}\" r=\"{r:.0}\"/>",
+                x * size,
+                y * size
+            );
+            let _ = write!(
+                waves[(phase * 12.0) as usize],
+                "<path transform=\"translate({:.0} {:.0})\" d=\"{}\"/>",
+                x * size,
+                y * size,
+                moon(r - 7.0, phase)
+            );
+        }
+    }
+    let mut out = format!("<g stroke-width=\"3\">{rims}</g><g stroke-width=\"2\">");
+    // Between the moons, where four of them meet, there is a small star.
+    let mut stars = String::new();
+    for row in 0..=cells {
+        for col in 0..=cells {
+            let c = (f64::from(col) * size, f64::from(row) * size);
+            for k in 0..4 {
+                let a = f64::from(k) * PI / 4.0;
+                let r = if k % 2 == 0 { 20.0 } else { 9.0 };
+                let (dx, dy) = polar(r, a);
+                line(&mut stars, (c.0 - dx, c.1 - dy), (c.0 + dx, c.1 + dy));
             }
         }
     }
-    let (river, bends) = longest_river(&tiles, cells as usize, size);
+    let _ = write!(
+        out,
+        "<path d=\"{stars}\"/></g><g stroke=\"none\" fill=\"currentColor\">"
+    );
+    for (i, wave) in waves.iter().enumerate().filter(|(_, w)| !w.is_empty()) {
+        let _ = write!(out, "<g class=\"wax\" style=\"--i:{i}\">{wave}</g>");
+    }
+    out.push_str("</g>");
+    // Along the gaps between them.
+    let way = format!(
+        "M-60 {0:.0}H{1:.0}V{2:.0}H1260",
+        size * 2.0,
+        size * 4.0,
+        size * 5.0
+    );
+    out + &inhabitants(&way, 60, 0.55, &[(LARGE, 22), (SMALL, 18), (CORNER, 47)], 7)
+}
+
+/// Penrose's rhombs around one star. They fill any wall, have five directions,
+/// which no crystal is supposed to have, and never repeat.
+fn crystal(dice: &mut Dice) -> String {
+    let (tiles, edge) = penrose(dice.unit() * TAU, 5);
+    // One brightness for each of the ten ways a tile can lie: the reader sees
+    // stairs and boxes, and changes their mind.
+    let mut faces: HashMap<(bool, i64), String> = HashMap::new();
+    let mut around: HashMap<(i64, i64), Vec<usize>> = HashMap::new();
+    let mut next: HashMap<(i64, i64), Vec<Point>> = HashMap::new();
+    let key = |p: Point| (p.0.round() as i64, p.1.round() as i64);
+    for (n, tile) in tiles.iter().enumerate() {
+        let [a, b, c, d] = tile.corners;
+        let axis = (c.1 - a.1).atan2(c.0 - a.0).rem_euclid(PI);
+        let way = (axis / (PI / 5.0) * 2.0).round() as i64 % 10;
+        polygon(faces.entry((tile.wide, way)).or_default(), &[a, b, c, d]);
+        if tile.wide {
+            for corner in [a, c] {
+                around.entry(key(corner)).or_default().push(n);
+            }
+        }
+        for (p, q) in [(a, b), (b, c), (c, d), (d, a)] {
+            next.entry(key(p)).or_default().push(q);
+            next.entry(key(q)).or_default().push(p);
+        }
+    }
+    let mut faces: Vec<_> = faces.into_iter().collect();
+    faces.sort_by_key(|(k, _)| *k);
+    let mut out = String::from("<g stroke-width=\"2\" fill=\"currentColor\">");
+    for ((wide, way), path) in &faces {
+        let shade = if *wide {
+            [0.04, 0.12, 0.26, 0.4, 0.18][(*way % 5) as usize]
+        } else {
+            [0.55, 0.8, 0.66, 0.9, 0.72][(*way % 5) as usize]
+        };
+        let _ = write!(out, "<path fill-opacity=\"{shade}\" d=\"{path}\"/>");
+    }
+    // Where five wide ones meet they are a star, and it can turn inside out.
+    let mut stars: Vec<_> = around
+        .iter()
+        .filter(|(p, t)| t.len() == 5 && (60..1140).contains(&p.0) && (60..1140).contains(&p.1))
+        .map(|(p, _)| *p)
+        .collect();
+    stars.sort_unstable();
+    for (i, p) in stars.iter().enumerate().take(12) {
+        let c = (p.0 as f64, p.1 as f64);
+        let mut tips: Vec<Point> = next[p].clone();
+        tips.sort_by_key(|q| ((q.1 - c.1).atan2(q.0 - c.0) * 1e6) as i64);
+        tips.dedup_by_key(|q| key(*q));
+        let mut rose = String::new();
+        for (k, tip) in tips.iter().enumerate() {
+            let after = tips[(k + 1) % tips.len()];
+            let far = (tip.0 + after.0 - c.0, tip.1 + after.1 - c.1);
+            polygon(
+                &mut rose,
+                &[c, lerp(c, *tip, 0.38), far, lerp(c, after, 0.38)],
+            );
+        }
+        let _ = write!(
+            out,
+            "<g class=\"flip\" style=\"--i:{i}\"><path d=\"{rose}\"/></g>"
+        );
+    }
+    out.push_str("</g>");
+    // Edges are all of the same length, so a walk along them has a rhythm.
+    let start = next
+        .keys()
+        .filter(|p| p.0 < -20 && p.0 > -140)
+        .min_by_key(|p| ((p.1 - 760).abs(), p.0))
+        .copied()
+        .unwrap_or((0, 700));
+    let mut at = (start.0 as f64, start.1 as f64);
+    let mut way = format!("M{} {}", start.0, start.1);
+    let mut steps = 0;
+    let mut seen = HashSet::from([start]);
+    while at.0 < W + 40.0 && steps < 60 {
+        // Not too far up or down on the way to the other side.
+        let rank = |q: &Point| (q.0 - at.0 - (q.1 - 760.0).abs() * 0.25) as i64;
+        let Some(to) = next[&key(at)]
+            .iter()
+            .filter(|q| !seen.contains(&key(**q)))
+            .max_by_key(|q| rank(q))
+        else {
+            break;
+        };
+        seen.insert(key(*to));
+        let _ = write!(way, "L{:.0} {:.0}", to.0, to.1);
+        at = *to;
+        steps += 1;
+    }
+    debug_assert!(edge > 10.0);
+    out + &inhabitants(&way, steps * 3, 0.4, &[(CRYSTAL, 9), (TWO, 26)], 7)
+}
+
+struct Tile {
+    wide: bool,
+    /// Around the tile, so 0 and 2 are the ends of one diagonal. In a wide one
+    /// they are the sharp corners.
+    corners: [Point; 4],
+}
+
+/// Cuts a wheel of ten triangles `times` times and glues their halves together.
+/// Returns the tiles that can be seen and the length of their sides.
+fn penrose(turn: f64, times: usize) -> (Vec<Tile>, f64) {
+    const GOLD: f64 = std::f64::consts::GOLDEN_RATIO;
+    const R: f64 = 980.0;
+    // Half a tile each: whether it is of the wide kind, its tip, and its base.
+    let mut halves: Vec<(bool, Point, Point, Point)> = (0..10)
+        .map(|i| {
+            let at = |k: i32| {
+                let (x, y) = polar(R, turn + f64::from(2 * k - 1) * PI / 10.0);
+                (MID + x, MID + y)
+            };
+            let (b, c) = if i % 2 == 0 {
+                (at(i), at(i + 1))
+            } else {
+                (at(i + 1), at(i))
+            };
+            (false, (MID, MID), b, c)
+        })
+        .collect();
+    for _ in 0..times {
+        let mut cut = Vec::with_capacity(halves.len() * 3);
+        for (wide, a, b, c) in halves {
+            if wide {
+                let q = lerp(b, a, 1.0 / GOLD);
+                let r = lerp(b, c, 1.0 / GOLD);
+                cut.extend([(true, r, c, a), (true, q, r, b), (false, r, q, a)]);
+            } else {
+                let p = lerp(a, b, 1.0 / GOLD);
+                cut.extend([(false, c, p, b), (true, p, c, a)]);
+            }
+        }
+        halves = cut;
+    }
+    let key = |p: Point, q: Point| ((p.0 + q.0).round() as i64, (p.1 + q.1).round() as i64);
+    let mut tiles = Vec::new();
+    let mut done = HashSet::new();
+    for (wide, a, b, c) in halves {
+        // The two halves share their base, so its middle names the tile.
+        let other = (b.0 + c.0 - a.0, b.1 + c.1 - a.1);
+        let seen = [a, b, c, other]
+            .iter()
+            .any(|p| (-90.0..W + 90.0).contains(&p.0) && (-90.0..H + 90.0).contains(&p.1));
+        if seen && done.insert((wide, key(b, c))) {
+            let corners = if wide {
+                [b, a, c, other]
+            } else {
+                [a, b, other, c]
+            };
+            tiles.push(Tile { wide, corners });
+        }
+    }
+    (tiles, R / GOLD.powi(times as i32))
+}
+
+/// The front of an astrolabe: the sky above one town, flattened from the pole,
+/// and over it a net with the brightest stars, which turns once a day.
+fn astrolabe(dice: &mut Dice) -> String {
+    /// The equator on the plate. The rim is the tropic of Capricorn.
+    const EQUATOR: f64 = 356.0;
+    const TILT: f64 = 23.44;
+    let rim = EQUATOR * (45.0 + TILT / 2.0).to_radians().tan();
+    let town = (30.0 + dice.unit() * 22.0).to_radians();
+    // Where a height above the horizon and a direction are on the plate.
+    let sky = |height: f64, way: f64| {
+        let (h, w) = (height.to_radians(), way.to_radians());
+        let up = town.sin() * h.sin() + town.cos() * h.cos() * w.cos();
+        let south = town.cos() * h.sin() - town.sin() * h.cos() * w.cos();
+        let east = h.cos() * w.sin();
+        let k = EQUATOR / (1.0 + up);
+        (east * k, south * k)
+    };
+    let mut heights = String::new();
+    for h in (0..85).step_by(6) {
+        curve(
+            &mut heights,
+            (0..=90).map(|i| sky(f64::from(h), f64::from(i) * 4.0)),
+            rim,
+        );
+    }
+    let mut ways = String::new();
+    for w in (0..360).step_by(10) {
+        let top = if w % 30 == 0 { 90 } else { 78 };
+        curve(
+            &mut ways,
+            (0..=top / 6).map(|i| sky(f64::from(i) * 6.0, f64::from(w))),
+            rim,
+        );
+    }
+    let mut horizon = String::new();
+    curve(
+        &mut horizon,
+        (0..=120).map(|i| sky(0.0, f64::from(i) * 3.0)),
+        rim,
+    );
+    let mut hours = String::new();
+    for i in 0..24 {
+        let a = f64::from(i) / 24.0 * TAU;
+        line(&mut hours, polar(rim + 48.0, a), polar(rim + 250.0, a));
+    }
+    // The net: the way of the sun, and pointers for the stars.
+    let tilt = TILT.to_radians();
+    let sun = (EQUATOR * tilt.tan(), EQUATOR / tilt.cos());
+    let mut net = format!(
+        "<g transform=\"translate(0 {:.1})\">{}{}{}</g>",
+        -sun.0,
+        ring(sun.1),
+        ring(sun.1 - 30.0),
+        ticks(sun.1 - 15.0, 30.0, 36, 3.0)
+    );
+    let mut stars = String::new();
+    let mut lines = String::new();
+    let places: Vec<Point> = (0..13)
+        .map(|i| {
+            let a = (f64::from(i) + dice.unit() * 0.7) / 13.0 * TAU;
+            // Far and near in turn, so that the lines between them are a star.
+            let near = if i % 2 == 0 { 0.95 } else { 0.42 };
+            polar(EQUATOR * (near + dice.unit() * 0.3), a)
+        })
+        .collect();
+    for (i, c) in places.iter().enumerate() {
+        line(&mut lines, *c, places[(i + 1) % places.len()]);
+        let size = 16.0 + dice.unit() * 24.0;
+        let tips: [Point; 8] = std::array::from_fn(|k| {
+            let r = if k % 2 == 0 { size } else { size * 0.24 };
+            let (dx, dy) = polar(r, k as f64 * PI / 4.0);
+            (c.0 + dx, c.1 + dy)
+        });
+        polygon(&mut stars, &tips);
+    }
+    let _ = write!(
+        net,
+        "<path stroke-width=\"2\" d=\"{lines}\"/><path stroke=\"none\" fill=\"currentColor\" d=\"{stars}\"/>\
+         <path stroke-width=\"7\" d=\"M0 {0:.0}V-{0:.0}\"/>",
+        rim - 4.0
+    );
+    let start = dice.below(360);
+    let walk = rim + 74.0;
     format!(
-        "<path stroke-width=\"5\" d=\"{path}\"/>{}",
-        inhabitants(&river, bends * 5, 0.5, &[(LARGE, 14), (SMALL, 11)], 7)
+        "<g transform=\"translate(600 600)\">\
+         <g stroke-width=\"1.6\"><path d=\"{heights}\"/><path d=\"{ways}\"/></g>\
+         <path stroke-width=\"5\" d=\"{horizon}\"/>\
+         <g stroke-width=\"3\">{}{}{}<path d=\"{hours}\"/>{}{}</g>\
+         <g transform=\"rotate({start})\"><g class=\"turn\" style=\"--t:360s;--n:360\" stroke-width=\"4\">{net}</g></g>\
+         </g>{}",
+        ring(rim),
+        ring(rim + 40.0),
+        ring(EQUATOR),
+        ticks(rim + 14.0, 14.0, 360, 1.6),
+        ticks(rim + 20.0, 38.0, 72, 3.0),
+        inhabitants(
+            &format!(
+                "M{:.0} 600A{walk:.0} {walk:.0} 0 0 1 {:.0} 600A{walk:.0} {walk:.0} 0 0 1 {:.0} 600",
+                MID - walk,
+                MID + walk,
+                MID - walk
+            ),
+            96,
+            0.6,
+            &[(CORNER, 30), (SMALL, 27), (GAP, 74)],
+            7
+        )
     )
 }
 
-/// Follows the middle lane from every edge of the floor and keeps the longest
-/// way through, with the number of tiles it crosses.
-fn longest_river(tiles: &[bool], n: usize, size: f64) -> (String, usize) {
-    // Sides of a tile: 0 top, 1 right, 2 bottom, 3 left.
-    const STEP: [(i32, i32); 4] = [(0, -1), (1, 0), (0, 1), (-1, 0)];
-    let middle = |x: i32, y: i32, side: usize| {
-        let (dx, dy) = STEP[side];
-        (
-            (f64::from(x) + 0.5 + f64::from(dx) * 0.5) * size,
-            (f64::from(y) + 0.5 + f64::from(dy) * 0.5) * size,
-        )
-    };
-    let end = n as i32;
-    let mut best = (String::new(), 0);
-    for start in 0..4 * n {
-        let k = (start % n) as i32;
-        let (mut x, mut y, mut side) = match start / n {
-            0 => (k, 0, 0),
-            1 => (end - 1, k, 1),
-            2 => (k, end - 1, 2),
-            _ => (0, k, 3),
-        };
-        let from = middle(x, y, side);
-        let mut river = format!("M{:.0} {:.0}", from.0, from.1);
-        let mut bends = 0;
-        while (0..end).contains(&x) && (0..end).contains(&y) {
-            let turned = tiles[y as usize * n + x as usize];
-            let out = if turned { 3 - side } else { side ^ 1 };
-            // Turning to the right on the way through is clockwise.
-            let sweep = u8::from((side + 3) % 4 == out);
-            let to = middle(x, y, out);
-            let r = size / 2.0;
-            let _ = write!(river, "A{r:.0} {r:.0} 0 0 {sweep} {:.0} {:.0}", to.0, to.1);
-            (x, y) = (x + STEP[out].0, y + STEP[out].1);
-            side = (out + 2) % 4;
-            bends += 1;
+/// The seal of a magic square: one line through all its numbers, in order. In
+/// the square itself, every row, column and diagonal has the same sum.
+fn kamea(dice: &mut Dice) -> String {
+    let n = [8, 12][dice.below(2)];
+    let square = magic(n);
+    let cell = W / n as f64;
+    let mut at = vec![(0.0, 0.0); n * n];
+    for (i, number) in square.iter().enumerate() {
+        at[number - 1] = (((i % n) as f64 + 0.5) * cell, ((i / n) as f64 + 0.5) * cell);
+    }
+    let mut path = String::new();
+    for (i, p) in at.iter().enumerate() {
+        let _ = write!(
+            path,
+            "{}{:.0} {:.0}",
+            if i == 0 { "M" } else { "L" },
+            p.0,
+            p.1
+        );
+    }
+    let mut grid = String::new();
+    for i in 0..=n {
+        let x = i as f64 * cell;
+        line(&mut grid, (x, 0.0), (x, H));
+        line(&mut grid, (0.0, x), (W, x));
+    }
+    // Larger numbers have larger rings.
+    let mut rings = String::new();
+    for (i, p) in at.iter().enumerate() {
+        let r = cell * (0.08 + 0.3 * (i as f64 / at.len() as f64));
+        let _ = write!(
+            rings,
+            "<circle cx=\"{:.0}\" cy=\"{:.0}\" r=\"{r:.0}\"/>",
+            p.0, p.1
+        );
+    }
+    let turn = dice.below(4) * 90;
+    let (first, last) = (at[0], at[n * n - 1]);
+    let steps = n * n * 6;
+    let procession: Vec<_> = [40, 41, 42, 43, 44, 120, 121, 170]
+        .map(|ahead| (SMALL, ahead))
+        .to_vec();
+    format!(
+        "<g transform=\"rotate({turn} 600 600)\">\
+         <path stroke-width=\"1\" d=\"{grid}\"/><g stroke-width=\"2\">{rings}</g>\
+         <path stroke-width=\"{}\" stroke-linejoin=\"round\" stroke-linecap=\"round\" d=\"{path}\"/>\
+         <circle fill=\"currentColor\" cx=\"{:.0}\" cy=\"{:.0}\" r=\"20\"/>\
+         <circle fill=\"currentColor\" cx=\"{:.0}\" cy=\"{:.0}\" r=\"20\"/></g>\
+         <g class=\"life\" transform=\"rotate({turn} 600 600)\">{}</g>",
+        cell / 18.0,
+        first.0,
+        first.1,
+        last.0,
+        last.1,
+        // Alone, each is a square. In a row, they are somebody.
+        inhabitants(&path, steps, 0.34, &procession, 7)
+    )
+}
+
+/// The magic square of an order that four divides, as Duerer engraved it.
+fn magic(n: usize) -> Vec<usize> {
+    (0..n * n)
+        .map(|i| {
+            let (row, col) = (i / n % 4, i % n % 4);
+            let diagonal = row == col || row + col == 3;
+            if diagonal { n * n - i } else { i + 1 }
+        })
+        .collect()
+}
+
+/// A star whose heart is a star whose heart is a star.
+fn seal(dice: &mut Dice) -> String {
+    let n = 7 + dice.below(3);
+    let half = PI / n as f64;
+    // The heart of {n/2} is a polygon with this share of its size, turned by
+    // half a point, and there the next star has its tips.
+    let share = (2.0 * half).cos() / half.cos();
+    let mut out = String::from("<g transform=\"translate(600 600)\" stroke-width=\"3\">");
+    let mut r = 1500.0;
+    let mut depth = 0;
+    while r > 7.0 {
+        let turn = depth as f64 * half - PI / 2.0;
+        let mut figure = String::new();
+        star(&mut figure, n, 2, r, turn);
+        // One side of every tip lies in the shadow.
+        let mut shadow = String::new();
+        for k in 0..n {
+            let tip = polar(r, turn + 2.0 * half * k as f64);
+            let foot = polar(r * share, turn + 2.0 * half * k as f64 + half);
+            let axis = polar(r * share * half.cos(), turn + 2.0 * half * k as f64);
+            polygon(&mut shadow, &[tip, foot, axis]);
         }
-        if bends > best.1 {
-            best = (river, bends);
+        let shade = [0.5, 0.16, 0.3][depth % 3];
+        let _ = write!(
+            out,
+            "<path stroke=\"none\" fill=\"currentColor\" fill-opacity=\"{shade}\" d=\"{shadow}\"/>\
+             <g class=\"tide\" style=\"--i:{depth}\"><path d=\"{figure}\"/>{}</g>",
+            ring(r)
+        );
+        r *= share;
+        depth += 1;
+    }
+    let walk = 1500.0 * share * share * share;
+    let walk = if walk > 560.0 { walk * share } else { walk };
+    out + "</g>"
+        + &inhabitants(
+            &format!(
+                "M{:.0} 600A{walk:.0} {walk:.0} 0 0 0 {:.0} 600A{walk:.0} {walk:.0} 0 0 0 {:.0} 600",
+                MID - walk,
+                MID + walk,
+                MID - walk
+            ),
+            72,
+            0.6,
+            &[(LARGE, 20), (SMALL, 17), (TWO, 52)],
+            8,
+        )
+}
+
+/// Gates seen through gates seen through gates, and something shines through
+/// the last ones.
+fn gates(dice: &mut Dice) -> String {
+    let mut path = String::new();
+    let mut stones = String::new();
+    let mut glows = String::new();
+    let cols = 3;
+    let width = W / f64::from(cols);
+    let rows = 2;
+    let height = H / f64::from(rows);
+    for row in 0..rows {
+        for col in 0..cols {
+            let cx = (f64::from(col) + 0.5) * width;
+            let base = f64::from(row + 1) * height;
+            let lean = (dice.unit() - 0.5) * 0.5;
+            for k in 0..11 {
+                let s = 0.94 * 0.82f64.powi(k);
+                let r = width / 2.0 * s;
+                let x = cx + lean * width * (1.0 - s) * 0.5;
+                let foot = base - (1.0 - s) * height * 0.32;
+                let spring = foot - (height * s - r).max(0.0) * 0.94;
+                let gate = format!(
+                    "M{:.1} {foot:.1}V{spring:.1}A{r:.1} {r:.1} 0 0 1 {:.1} {spring:.1}V{foot:.1}Z",
+                    x - r,
+                    x + r
+                );
+                path.push_str(&gate);
+                // Every other arch is built of stones.
+                if k % 2 == 0 && k < 7 {
+                    for i in 1..12 {
+                        let a = PI + f64::from(i) / 12.0 * PI;
+                        let (p, q) = (polar(r, a), polar(r * 0.84, a));
+                        line(
+                            &mut stones,
+                            (x + p.0, spring + p.1),
+                            (x + q.0, spring + q.1),
+                        );
+                    }
+                }
+                if k == 10 {
+                    let sign = sign(dice, 6);
+                    let _ = write!(
+                        glows,
+                        "<g class=\"glow\" style=\"--i:{}\"><path d=\"{gate}\"/>\
+                         <g transform=\"translate({x:.0} {:.0})\"><path class=\"look\" d=\"{sign}\"/></g></g>",
+                        row * cols + col,
+                        spring + 8.0
+                    );
+                }
+            }
         }
     }
-    best
+    format!(
+        "<path stroke-width=\"3\" d=\"{path}\"/><path stroke-width=\"2.5\" d=\"{stones}\"/>\
+         <g class=\"life\">{glows}\
+         <g class=\"critter k{LARGE} leads\">{}</g><g class=\"critter k{SMALL} follows\">{}</g></g>",
+        being(LARGE, 11),
+        being(SMALL, 11)
+    )
 }
 
 /// Beings on one way. They do not glide: they take `steps` steps from one end
@@ -191,219 +719,139 @@ fn inhabitants(way: &str, steps: usize, pace: f64, who: &[(usize, usize)], size:
     out + "</g>"
 }
 
-/// The rhombille tiling: cubes that point out or in, depending on the reader.
-fn cubes(dice: &mut Dice) -> String {
-    let r = 100.0 + dice.unit() * 25.0;
-    let half = r * (PI / 6.0).cos();
-    let mut faces = [String::new(), String::new(), String::new()];
-    let mut inner = String::new();
-    let mut flips = String::new();
-    let mut flipped = 0;
-    let rows = (H / (1.5 * r)) as i32 + 2;
-    let cols = (W / (2.0 * half)) as i32 + 2;
-    for row in 0..rows {
-        for col in 0..cols {
-            let shift = if row % 2 == 0 { 0.0 } else { half };
-            let c = (
-                f64::from(col) * 2.0 * half + shift,
-                f64::from(row) * 1.5 * r,
-            );
-            let v = |k: i32, scale: f64| {
-                let a = PI / 6.0 + f64::from(k) * PI / 3.0;
-                (c.0 + scale * r * a.cos(), c.1 + scale * r * a.sin())
-            };
-            for (f, face) in faces.iter_mut().enumerate() {
-                let k = f as i32 * 2;
-                polygon(face, &[c, v(k + 5, 1.0), v(k, 1.0), v(k + 1, 1.0)]);
-            }
-            if (row * 7 + col * 3) % 8 == 4 {
-                // The same cube, seen from the inside.
-                let _ = write!(
-                    flips,
-                    "<g class=\"flip\" style=\"--i:{flipped}\"><path class=\"back\" d=\""
-                );
-                flipped += 1;
-                polygon(
-                    &mut flips,
-                    &std::array::from_fn::<_, 6, _>(|k| v(k as i32, 1.0)),
-                );
-                flips.push_str("\"/>");
-                for (f, shade) in [".72", ".1", ".34"].iter().enumerate() {
-                    let k = f as i32 * 2;
-                    let _ = write!(flips, "<path fill-opacity=\"{shade}\" d=\"");
-                    polygon(&mut flips, &[c, v(k, 1.0), v(k + 1, 1.0), v(k + 2, 1.0)]);
-                    flips.push_str("\"/>");
+/// A sign that nobody has written before: five by five squares, the same on
+/// both sides. It means nothing, but it looks back.
+fn sign(dice: &mut Dice, size: i32) -> String {
+    loop {
+        let bits = dice.next();
+        let on = |x: i32, y: i32| bits >> (y * 3 + x.min(4 - x)) & 1 == 1;
+        let cells = |y| (0..5).filter(|x| on(*x, y)).count();
+        let count: usize = (0..5).map(cells).sum();
+        // Neither a dust nor a block, and as tall as its line.
+        if !(9..=16).contains(&count) || cells(0) == 0 || cells(4) == 0 || cells(2) == 5 {
+            continue;
+        }
+        let mut path = String::new();
+        for y in 0..5 {
+            let mut x = 0;
+            while x < 5 {
+                let run = (x..5).take_while(|x| on(*x, y)).count() as i32;
+                if run > 0 {
+                    let (left, top) = ((2 * x - 5) * size / 2, (2 * y - 5) * size / 2);
+                    let wide = run * size;
+                    let _ = write!(path, "M{left} {top}h{wide}v{size}h-{wide}z");
                 }
-                flips.push_str("</g>");
-            }
-            if dice.below(4) == 0 {
-                for k in 0..3 {
-                    polygon(
-                        &mut inner,
-                        &[c, v(2 * k, 0.5), v(2 * k + 1, 0.5), v(2 * k + 2, 0.5)],
-                    );
-                }
+                x += run.max(1);
             }
         }
+        return path;
     }
-    // Along the edges of two rows of cubes.
-    let mut way = format!("M{:.0} {:.0}", -2.0 * half, 2.0 * r);
-    for i in -1..2 * cols {
-        let _ = write!(
-            way,
-            "L{:.0} {:.0}",
-            f64::from(i) * half,
-            if i % 2 == 0 { 2.0 * r } else { 2.5 * r }
-        );
+}
+
+/// The lit part of a moon: 0 is new, a half is full.
+fn moon(r: f64, phase: f64) -> String {
+    let waning = phase > 0.5;
+    let lit = if waning { 1.0 - phase } else { phase } * 2.0;
+    if lit < 0.04 {
+        return String::new();
     }
-    let beetles = inhabitants(&way, (2 * cols) as usize, 0.8, &[(CORNER, 9), (TWO, 4)], 7);
+    let edge = r * (1.0 - 2.0 * lit);
+    // The bright side is on the right while it grows.
+    let (side, back) = (u8::from(!waning), u8::from((edge < 0.0) != waning));
     format!(
-        "<g stroke-width=\"2\" fill=\"currentColor\"><path fill-opacity=\".1\" d=\"{}\"/>\
-         <path fill-opacity=\".34\" d=\"{}\"/><path fill-opacity=\".72\" d=\"{}\"/>\
-         <path fill-opacity=\".12\" d=\"{inner}\"/>{flips}</g>{beetles}",
-        faces[0], faces[1], faces[2]
+        "M0 {0:.1}A{r:.1} {r:.1} 0 0 {side} 0 {r:.1}A{1:.1} {r:.1} 0 0 {back} 0 {0:.1}Z",
+        -r,
+        edge.abs().max(0.1)
     )
 }
 
-/// Two sets of rings that interfere.
-fn moire(dice: &mut Dice) -> String {
-    let angle = dice.unit() * 2.0 * PI;
-    let gap = 90.0 + dice.unit() * 120.0;
-    let mut out = String::from("<g stroke-width=\"5.5\">");
-    for (class, (cx, cy)) in [
-        (
-            "",
-            (W / 2.0 - gap * angle.cos(), H / 2.0 - gap * angle.sin()),
-        ),
-        (
-            "drift",
-            (W / 2.0 + gap * angle.cos(), H / 2.0 + gap * angle.sin()),
-        ),
-    ] {
-        let _ = write!(out, "<g class=\"{class}\">");
-        for i in 1..64 {
+fn polar(r: f64, angle: f64) -> Point {
+    (r * angle.cos(), r * angle.sin())
+}
+
+fn ring(r: f64) -> String {
+    format!("<circle r=\"{r:.1}\"/>")
+}
+
+/// `count` short lines across a circle, as the dashes of one wide line.
+fn ticks(r: f64, long: f64, count: u32, wide: f64) -> String {
+    let gap = r * TAU / f64::from(count) - wide;
+    format!(
+        "<circle r=\"{r:.1}\" stroke-width=\"{long:.1}\" stroke-dasharray=\"{wide} {gap:.4}\"/>"
+    )
+}
+
+/// The star {n/k}: every point is joined to the one `k` further on.
+fn star(path: &mut String, n: usize, k: usize, r: f64, turn: f64) {
+    let mut seen = vec![false; n];
+    for start in 0..n {
+        if seen[start] {
+            continue;
+        }
+        let mut points = Vec::new();
+        let mut i = start;
+        while !seen[i] {
+            seen[i] = true;
+            points.push(polar(r, turn + i as f64 / n as f64 * TAU));
+            i = (i + k) % n;
+        }
+        polygon(path, &points);
+    }
+}
+
+/// The parts of a curve that lie within a circle around the origin.
+fn curve(path: &mut String, points: impl Iterator<Item = Point>, within: f64) {
+    let mut last: Option<Point> = None;
+    let mut drawing = false;
+    for p in points {
+        let inside = p.0.hypot(p.1) <= within;
+        if let Some(q) = last.filter(|q| inside != (q.0.hypot(q.1) <= within)) {
+            // Halves the way until it meets the circle.
+            let (mut a, mut b) = (q, p);
+            for _ in 0..12 {
+                let m = lerp(a, b, 0.5);
+                if (m.0.hypot(m.1) <= within) == inside {
+                    b = m;
+                } else {
+                    a = m;
+                }
+            }
             let _ = write!(
-                out,
-                "<circle cx=\"{cx:.0}\" cy=\"{cy:.0}\" r=\"{}\"/>",
-                i * 16
+                path,
+                "{}{:.0} {:.0}",
+                if drawing { "L" } else { "M" },
+                a.0,
+                a.1
+            );
+            drawing = true;
+        }
+        if inside {
+            let _ = write!(
+                path,
+                "{}{:.0} {:.0}",
+                if drawing { "L" } else { "M" },
+                p.0,
+                p.1
             );
         }
-        out.push_str("</g>");
+        drawing = inside;
+        last = Some(p);
     }
-    out + "</g>"
 }
 
-/// One line that visits every point.
-fn hilbert(dice: &mut Dice) -> String {
-    let order = 5;
-    let n = 1usize << order;
-    let cell = W / n as f64;
-    let mut path = String::new();
-    for i in 0..n * n {
-        let (x, y) = hilbert_point(n, i);
-        let (px, py) = ((x as f64 + 0.5) * cell, (y as f64 + 0.5) * cell);
-        let _ = write!(path, "{}{px:.0} {py:.0}", if i == 0 { "M" } else { "L" });
-    }
-    let turn = dice.below(4) * 90;
-    let thick = 9.0 + dice.unit() * 9.0;
-    let procession: Vec<_> = [40, 41, 42, 43, 44, 45, 330, 331, 332, 640]
-        .map(|ahead| (SMALL, ahead))
-        .to_vec();
-    format!(
-        "<g transform=\"rotate({turn} {0} {0})\"><path stroke-width=\"{thick:.1}\" \
-         stroke-linejoin=\"round\" d=\"{path}\"/></g>\
-         <g class=\"life\" transform=\"rotate({turn} {0} {0})\">{1}</g>",
-        W / 2.0,
-        // Alone, each is a square. In a row, they are somebody.
-        inhabitants(&path, n * n - 1, 0.3, &procession, 7)
-    )
+fn line(path: &mut String, from: Point, to: Point) {
+    let _ = write!(path, "M{:.0} {:.0}L{:.0} {:.0}", from.0, from.1, to.0, to.1);
 }
 
-fn hilbert_point(n: usize, mut i: usize) -> (usize, usize) {
-    let (mut x, mut y) = (0, 0);
-    let mut s = 1;
-    while s < n {
-        let rx = 1 & (i / 2);
-        let ry = 1 & (i ^ rx);
-        if ry == 0 {
-            if rx == 1 {
-                (x, y) = (s - 1 - x, s - 1 - y);
-            }
-            (x, y) = (y, x);
-        }
-        x += s * rx;
-        y += s * ry;
-        i /= 4;
-        s *= 2;
-    }
-    (x, y)
-}
-
-/// An arcade seen through an arcade seen through an arcade.
-fn arches(dice: &mut Dice) -> String {
-    let mut path = String::new();
-    let mut glows = String::new();
-    let cols = 3 + dice.below(2);
-    let width = W / cols as f64;
-    let rows = 2;
-    let height = H / f64::from(rows);
-    for row in 0..rows {
-        for col in 0..cols {
-            let cx = (col as f64 + 0.5) * width;
-            let base = f64::from(row + 1) * height;
-            let lean = (dice.unit() - 0.5) * 0.7;
-            for k in 0..13 {
-                let s = 0.94 * 0.84f64.powi(k);
-                let r = width / 2.0 * s;
-                let x = cx + lean * width * (1.0 - s) * 0.5;
-                let foot = base - (1.0 - s) * height * 0.32;
-                let spring = foot - (height * s - r).max(0.0) * 0.94;
-                let arch = format!(
-                    "M{:.1} {foot:.1}V{spring:.1}A{r:.1} {r:.1} 0 0 1 {:.1} {spring:.1}V{foot:.1}Z",
-                    x - r,
-                    x + r
-                );
-                path.push_str(&arch);
-                if k == 12 {
-                    let i = row * cols as i32 + col as i32;
-                    let _ = write!(
-                        glows,
-                        // Lit from behind, and two dark squares in it.
-                        "<g class=\"glow\" style=\"--i:{i}\"><path d=\"{arch}\"/>\
-                         <path class=\"look\" d=\"M{:.0} {:.0}h8v14h-8zm20 0h8v14h-8z\"/></g>",
-                        x - 14.0,
-                        spring - 2.0
-                    );
-                }
-            }
-        }
-    }
-    // The large one has somewhere to be. The small one is not sure.
-    format!(
-        "<path stroke-width=\"3\" d=\"{path}\"/>{glows}\
-         <g class=\"critter k{LARGE} leads\">{}</g><g class=\"critter k{SMALL} follows\">{}</g>",
-        being(LARGE, 11),
-        being(SMALL, 11)
-    )
-}
-
-fn lerp(a: (f64, f64), b: (f64, f64), t: f64) -> (f64, f64) {
+fn lerp(a: Point, b: Point, t: f64) -> Point {
     (a.0 + (b.0 - a.0) * t, a.1 + (b.1 - a.1) * t)
 }
 
-fn polygon(path: &mut String, points: &[(f64, f64)]) {
+fn polygon(path: &mut String, points: &[Point]) {
     for (i, (x, y)) in points.iter().enumerate() {
         let _ = write!(path, "{}{x:.0} {y:.0}", if i == 0 { "M" } else { "L" });
     }
     path.push('Z');
-}
-
-fn arc(path: &mut String, from: (f64, f64), to: (f64, f64), r: f64, sweep: u8) {
-    let _ = write!(
-        path,
-        "M{:.0} {:.0}A{r:.0} {r:.0} 0 0 {sweep} {:.0} {:.0}",
-        from.0, from.1, to.0, to.1
-    );
 }
 
 #[cfg(test)]
@@ -411,44 +859,50 @@ mod tests {
     use super::*;
 
     #[test]
-    fn a_river_runs_from_edge_to_edge() {
-        let mut dice = Dice(7);
-        let tiles: Vec<_> = (0..36).map(|_| dice.below(2) == 0).collect();
-        let (river, bends) = longest_river(&tiles, 6, 200.0);
-        assert!(bends >= 6, "{river}");
-        let numbers: Vec<f64> = river
-            .split(['M', 'A', ' '])
-            .filter_map(|n| n.parse().ok())
-            .collect();
-        for end in [&numbers[..2], &numbers[numbers.len() - 2..]] {
-            assert!(end.iter().any(|v| *v == 0.0 || *v == 1200.0), "{river}");
-        }
-    }
-
-    #[test]
     fn murals_are_stable_and_small() {
-        for seed in 0..24 {
+        for seed in 0..28 {
             let svg = mural(seed);
             assert_eq!(svg, mural(seed));
             assert!(svg.len() < 48_000, "seed {seed}: {} bytes", svg.len());
-            assert!(!svg.contains("NaN"));
+            assert!(!svg.contains("NaN") && !svg.contains("inf"));
         }
     }
 
     #[test]
-    fn the_curve_visits_every_cell_once_and_never_jumps() {
-        let n = 16;
-        let points: Vec<_> = (0..n * n).map(|i| hilbert_point(n, i)).collect();
-        assert_eq!(
-            points
-                .iter()
-                .collect::<std::collections::HashSet<_>>()
-                .len(),
-            n * n
-        );
-        for pair in points.windows(2) {
-            let ((a, b), (c, d)) = (pair[0], pair[1]);
-            assert_eq!(a.abs_diff(c) + b.abs_diff(d), 1);
+    fn the_squares_are_magic() {
+        for n in [8, 12] {
+            let square = magic(n);
+            let mut all = square.clone();
+            all.sort_unstable();
+            assert!(all.into_iter().eq(1..=n * n));
+            let sum = n * (n * n + 1) / 2;
+            for i in 0..n {
+                assert_eq!(square[i * n..][..n].iter().sum::<usize>(), sum);
+                assert_eq!((0..n).map(|k| square[k * n + i]).sum::<usize>(), sum);
+            }
+            assert_eq!((0..n).map(|k| square[k * n + k]).sum::<usize>(), sum);
+            assert_eq!((1..=n).map(|k| square[k * (n - 1)]).sum::<usize>(), sum);
         }
+    }
+
+    #[test]
+    fn every_side_of_a_tile_is_equally_long() {
+        let (tiles, edge) = penrose(0.3, 5);
+        assert!(tiles.iter().any(|t| t.wide) && tiles.iter().any(|t| !t.wide));
+        for tile in &tiles {
+            for i in 0..4 {
+                let (p, q) = (tile.corners[i], tile.corners[(i + 1) % 4]);
+                let side = (p.0 - q.0).hypot(p.1 - q.1);
+                assert!((side - edge).abs() < 0.01, "{side} is not {edge}");
+            }
+        }
+    }
+
+    #[test]
+    fn a_moon_is_lit_as_much_as_its_phase_says() {
+        assert_eq!(moon(10.0, 0.0), "");
+        // Growing on the right, shrinking on the left.
+        assert!(moon(10.0, 0.25).starts_with("M0 -10.0A10.0 10.0 0 0 1 "));
+        assert!(moon(10.0, 0.75).starts_with("M0 -10.0A10.0 10.0 0 0 0 "));
     }
 }

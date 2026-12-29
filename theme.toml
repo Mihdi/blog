@@ -3,69 +3,83 @@
 # pairs, and visitors get the one their browser asks for until they choose.
 
 [fonts]
-display = '"Imbue", "Aref Ruqaa", "Bodoni 72", Didot, serif'
+display = '"Cormorant Upright", "Aref Ruqaa", "Cormorant Garamond", Garamond, serif'
 text    = '"Literata", "Amiri", Georgia, serif'
 code    = '"Sometype Mono", ui-monospace, monospace'
 math    = '"Libertinus Math", "STIX Two Math", math'
 
 # The page you read on.
 [colors]
-paper = { light = "#f5f6f3", dark = "#0f1115" }
-ink   = { light = "#15181d", dark = "#dfe2e1" }
-faint = { light = "#5b626b", dark = "#979ea6" }
-rule  = { light = "#c9cec9", dark = "#2c3138" }
-inset = { light = "#e8ebe6", dark = "#181b21" }
+paper = { light = "#f6f4ee", dark = "#0e1020" }
+ink   = { light = "#191a33", dark = "#e2e1ee" }
+faint = { light = "#5c5d78", dark = "#9c9db8" }
+rule  = { light = "#cfccd2", dark = "#2c2e48" }
+inset = { light = "#ebe8e4", dark = "#171a30" }
 # Always the colour of the word that leads home, and of links.
-house = { light = "#1f3fd6", dark = "#93a9ff" }
+house = { light = "#2f36b4", dark = "#a3adff" }
 # Strings and warnings, functions and tips.
-clay  = { light = "#9c3016", dark = "#ff9d82" }
-leaf  = { light = "#23603a", dark = "#9ed189" }
+clay  = { light = "#96265f", dark = "#ff9fc4" }
+leaf  = { light = "#0f6058", dark = "#84d9c2" }
 
-# The walls. Each article gets one of these, in turn, and keeps it. Add or
-# remove as many as you like.
+# The walls, in the colours that scribes and alchemists ground by hand. Each
+# article gets one of these, in turn, and keeps it. Add or remove as many as you
+# like.
 [[tones]]
-name   = "cobalt"
-wall   = { light = "#2347d4", dark = "#101b52" }
-ink    = { light = "#f3f4ff", dark = "#cdd7ff" }
-accent = { light = "#ffd257", dark = "#ffd05c" }
-
-[[tones]]
-name   = "shell"
-wall   = { light = "#f3c6b7", dark = "#3c0e1c" }
-ink    = { light = "#3a0d1c", dark = "#f8d2c8" }
-accent = { light = "#a8112f", dark = "#ff9280" }
+name   = "lapis"
+wall   = { light = "#2b36b8", dark = "#121748" }
+ink    = { light = "#f3f1ff", dark = "#ccd2ff" }
+accent = { light = "#9df7dc", dark = "#86f0d2" }
 
 [[tones]]
-name   = "lichen"
-wall   = { light = "#c2cda4", dark = "#0c2b21" }
-ink    = { light = "#15291c", dark = "#d2e4bd" }
-accent = { light = "#17553a", dark = "#a5d683" }
+name   = "orchil"
+wall   = { light = "#d6c6f0", dark = "#2b1450" }
+ink    = { light = "#28124d", dark = "#e6d7ff" }
+accent = { light = "#6a1cb0", dark = "#9fe9f5" }
 
 [[tones]]
-name   = "sulphur"
-wall   = { light = "#f0c545", dark = "#35250b" }
-ink    = { light = "#2a1a04", dark = "#f6dd95" }
-accent = { light = "#7d260b", dark = "#ffc432" }
+name   = "verdigris"
+wall   = { light = "#9ed3c5", dark = "#06302f" }
+ink    = { light = "#07302f", dark = "#c1eee1" }
+accent = { light = "#2b2f9e", dark = "#e9efb0" }
 
 [[tones]]
-name   = "fog"
-wall   = { light = "#d3dbe2", dark = "#171d25" }
-ink    = { light = "#111f2d", dark = "#d3dee8" }
-accent = { light = "#1f3fd6", dark = "#93b3ff" }
+name   = "vellum"
+wall   = { light = "#ebe0c4", dark = "#23253f" }
+ink    = { light = "#241d4a", dark = "#efe6cb" }
+accent = { light = "#0c615c", dark = "#e8cf8e" }
+
+[[tones]]
+name   = "moonstone"
+wall   = { light = "#d5dfef", dark = "#0f2338" }
+ink    = { light = "#14214a", dark = "#d2e3f8" }
+accent = { light = "#5a2bc4", dark = "#c5b0ff" }
 
 # Font files live in crates/web/assets/fonts. In Docker, extra files can be
 # mounted into /srv/assets/fonts.
 [[faces]]
-family = "Imbue"
-file   = "imbue-latin-opsz-normal.woff2"
-weight = "100 900"
+family = "Cormorant Upright"
+file   = "cormorant-upright-latin-400-normal.woff2"
+weight = "400"
 range  = "latin"
 preload = true
 
 [[faces]]
-family = "Imbue"
-file   = "imbue-latin-ext-opsz-normal.woff2"
-weight = "100 900"
+family = "Cormorant Upright"
+file   = "cormorant-upright-latin-600-normal.woff2"
+weight = "600"
+range  = "latin"
+preload = true
+
+[[faces]]
+family = "Cormorant Upright"
+file   = "cormorant-upright-latin-ext-400-normal.woff2"
+weight = "400"
+range  = "latin-ext"
+
+[[faces]]
+family = "Cormorant Upright"
+file   = "cormorant-upright-latin-ext-600-normal.woff2"
+weight = "600"
 range  = "latin-ext"
 
 [[faces]]

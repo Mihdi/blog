@@ -2,11 +2,11 @@
    so the colours of the first tone are written again here. */
 :root {
   color-scheme: light dark;
-  --wall: light-dark(#2347d4, #101b52);
-  --ink: light-dark(#f3f4ff, #cdd7ff);
-  --accent: light-dark(#ffd257, #ffd05c);
+  --wall: light-dark(#2b36b8, #121748);
+  --ink: light-dark(#f3f1ff, #ccd2ff);
+  --accent: light-dark(#9df7dc, #86f0d2);
 }
-@font-face { font-family: Imbue; src: url(/assets/fonts/imbue-latin-opsz-normal.woff2) format("woff2"); font-weight: 100 900; }
+@font-face { font-family: "Cormorant Upright"; src: url(/assets/fonts/cormorant-upright-latin-600-normal.woff2) format("woff2"); font-weight: 600; }
 @font-face { font-family: Literata; src: url(/assets/fonts/literata-latin-opsz-normal.woff2) format("woff2"); font-weight: 200 900; }
 @font-face { font-family: "Aref Ruqaa"; src: url(/assets/fonts/aref-ruqaa-arabic-400-normal.woff2) format("woff2"); unicode-range: U+0600-06FF; }
 
@@ -16,10 +16,10 @@ body {
   margin: 0; min-height: 100svh; padding: 1.4rem;
   display: grid; place-content: center; justify-items: center; overflow-x: hidden;
 }
-/* rooms within rooms, behind everything */
+/* stars within stars, behind everything */
 body::before {
   content: ""; position: fixed; inset: 0; z-index: -1; opacity: .22;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-640 -400 1280 800' fill='none' stroke='%23fff' stroke-width='1.2'%3E%3Crect x='-600' y='-375' width='1200' height='750' transform='rotate(0) scale(1.0000)' vector-effect='non-scaling-stroke'/%3E%3Crect x='-600' y='-375' width='1200' height='750' transform='rotate(8) scale(0.8400)' vector-effect='non-scaling-stroke'/%3E%3Crect x='-600' y='-375' width='1200' height='750' transform='rotate(16) scale(0.7056)' vector-effect='non-scaling-stroke'/%3E%3Crect x='-600' y='-375' width='1200' height='750' transform='rotate(24) scale(0.5927)' vector-effect='non-scaling-stroke'/%3E%3Crect x='-600' y='-375' width='1200' height='750' transform='rotate(32) scale(0.4979)' vector-effect='non-scaling-stroke'/%3E%3Crect x='-600' y='-375' width='1200' height='750' transform='rotate(40) scale(0.4182)' vector-effect='non-scaling-stroke'/%3E%3Crect x='-600' y='-375' width='1200' height='750' transform='rotate(48) scale(0.3513)' vector-effect='non-scaling-stroke'/%3E%3Crect x='-600' y='-375' width='1200' height='750' transform='rotate(56) scale(0.2951)' vector-effect='non-scaling-stroke'/%3E%3Crect x='-600' y='-375' width='1200' height='750' transform='rotate(64) scale(0.2479)' vector-effect='non-scaling-stroke'/%3E%3Crect x='-600' y='-375' width='1200' height='750' transform='rotate(72) scale(0.2082)' vector-effect='non-scaling-stroke'/%3E%3Crect x='-600' y='-375' width='1200' height='750' transform='rotate(80) scale(0.1749)' vector-effect='non-scaling-stroke'/%3E%3Crect x='-600' y='-375' width='1200' height='750' transform='rotate(88) scale(0.1469)' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") center / cover no-repeat;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-640 -400 1280 800' fill='none' stroke='%23fff' stroke-width='1.2'%3E%3Cpath d='M0 -900L886 -156L308 846L-779 450L-579 -689L579 -689L779 450L-308 846L-886 -156ZM251 -689L723 127L0 734L-723 127L-251 -689L635 -367L472 562L-472 562L-635 -367ZM384 -458L518 299L-205 562L-589 -104L-0 -598L589 -104L205 562L-518 299L-384 -458ZM422 -244L313 374L-313 374L-422 -244L167 -458L480 85L0 488L-480 85L-167 -458ZM391 -69L136 374L-344 199L-255 -304L255 -304L344 199L-136 374L-391 -69L-0 -397ZM319 56L0 324L-319 56L-111 -304L281 -162L208 248L-208 248L-281 -162L111 -304ZM229 132L-90 248L-260 -46L-0 -264L260 -46L90 248L-229 132L-170 -202L170 -202ZM138 165L-138 165L-186 -108L74 -202L212 37L0 215L-212 37L-74 -202L186 -108ZM60 165L-152 88L-113 -134L113 -134L152 88L-60 165L-173 -30L-0 -176L173 -30ZM0 143L-141 25L-49 -134L124 -72L92 110L-92 110L-124 -72L49 -134L141 25ZM-40 110L-115 -20L-0 -117L115 -20L40 110L-101 58L-75 -89L75 -89L101 58ZM-61 73L-82 -48L33 -89L94 17L0 95L-94 17L-33 -89L82 -48L61 73ZM-67 39L-50 -59L50 -59L67 39L-27 73L-76 -13L-0 -78L76 -13L27 73ZM-62 11L-22 -59L55 -32L41 48L-41 48L-55 -32L22 -59L62 11L0 63ZM-51 -9L-0 -52L51 -9L18 48L-45 26L-33 -39L33 -39L45 26L-18 48ZM-36 -21L14 -39L41 7L0 42L-41 7L-14 -39L36 -21L27 32L-27 32ZM-22 -26L22 -26L30 17L-12 32L-34 -6L-0 -34L34 -6L12 32L-30 17ZM-10 -26L24 -14L18 21L-18 21L-24 -14L10 -26L27 5L0 28L-27 5ZM-0 -23L22 -4L8 21L-20 11L-15 -17L15 -17L20 11L-8 21L-22 -4ZM6 -17L18 3L0 19L-18 3L-6 -17L16 -9L12 14L-12 14L-16 -9ZM10 -12L13 8L-5 14L-15 -3L-0 -15L15 -3L5 14L-13 8L-10 -12ZM11 -6L8 9L-8 9L-11 -6L4 -12L12 2L0 12L-12 2L-4 -12Z'/%3E%3Ccircle r='900'/%3E%3Ccircle r='734'/%3E%3Ccircle r='598'/%3E%3Ccircle r='488'/%3E%3Ccircle r='397'/%3E%3Ccircle r='324'/%3E%3Ccircle r='264'/%3E%3Ccircle r='215'/%3E%3Ccircle r='176'/%3E%3Ccircle r='143'/%3E%3Ccircle r='117'/%3E%3Ccircle r='95'/%3E%3Ccircle r='78'/%3E%3Ccircle r='63'/%3E%3Ccircle r='52'/%3E%3Ccircle r='42'/%3E%3Ccircle r='34'/%3E%3Ccircle r='28'/%3E%3Ccircle r='23'/%3E%3Ccircle r='19'/%3E%3Ccircle r='15'/%3E%3Ccircle r='12'/%3E%3C/svg%3E") center / cover no-repeat;
 }
 #kc-locale { position: fixed; inset-block-start: 1rem; inset-inline: 1rem; width: auto; }
 #kc-locale ul { display: flex; flex-wrap: wrap; justify-content: end; gap: .4rem 1.4rem; margin: 0; padding: 0; list-style: none; }
@@ -28,9 +28,9 @@ body::before {
 #kc-current-locale-link { display: none; }
 body > div, #kc-content, #kc-content-wrapper { width: min(26rem, 100%); }
 #kc-header { display: none; }
-h1 { margin: 0 0 1.6rem; font: 340 clamp(3rem, 12vw, 5rem)/.9 Imbue, "Aref Ruqaa", serif; letter-spacing: -.02em; }
+h1 { margin: 0 0 1.6rem; font: 600 clamp(3rem, 12vw, 5rem)/.9 "Cormorant Upright", "Aref Ruqaa", serif; letter-spacing: -.02em; }
 form { display: grid; gap: 1.2rem; }
-label { font: 400 1.6rem/1.2 Imbue, "Aref Ruqaa", serif; }
+label { font: 600 1.6rem/1.2 "Cormorant Upright", "Aref Ruqaa", serif; }
 input:not([type="checkbox"], [type="submit"], [type="hidden"]) {
   width: 100%; padding: .4rem 0; font: inherit; color: inherit; appearance: none;
   background: none; border: 0; border-bottom: 1px solid; border-radius: 0;
@@ -38,8 +38,8 @@ input:not([type="checkbox"], [type="submit"], [type="hidden"]) {
 input:focus { outline: none; border-color: var(--accent); box-shadow: 0 1px var(--accent); }
 button, input[type="submit"] { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
 button[type="submit"], input[type="submit"] {
-  width: 100%; padding: .8rem 1.2rem; background: var(--accent); color: light-dark(#17206a, #101b52);
-  font: 400 1.6rem/1 Imbue, "Aref Ruqaa", serif;
+  width: 100%; padding: .8rem 1.2rem; background: var(--accent); color: light-dark(#1a2080, #121748);
+  font: 600 1.6rem/1 "Cormorant Upright", "Aref Ruqaa", serif;
 }
 a { color: inherit; }
 :focus-visible { outline: .15rem solid var(--accent); outline-offset: .25rem; }
