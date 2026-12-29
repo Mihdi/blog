@@ -35,7 +35,6 @@ READER_DB_PASSWORD=$(secret)
 KEYCLOAK_ROOT_PASSWORD=$(secret)
 WEB_CLIENT_SECRET=$(secret)
 GRAFANA_CLIENT_SECRET=$(secret)
-GRAFANA_ADMIN_PASSWORD=$(secret)
 ENV
 fi
 docker compose up -d --build --wait "$@"

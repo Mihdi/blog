@@ -206,10 +206,7 @@ pub async fn prepare(app: &App, tarball: &Path) -> anyhow::Result<Prepared> {
     warnings.sort();
     warnings.dedup();
     Ok(Prepared {
-        slug: metadata
-            .slug
-            .map(slug::slugify)
-            .filter(|s| !s.is_empty()),
+        slug: metadata.slug.map(slug::slugify).filter(|s| !s.is_empty()),
         default_lang,
         tags: metadata::clean_tags(metadata.tags),
         cover,

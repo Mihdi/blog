@@ -21,6 +21,11 @@ def panel(title, kind, w, h, source, queries, unit=None, options=None, custom=No
             t |= {"rawSql": text, "format": fmt, "rawQuery": True, "editorMode": "code"}
         targets.append(t)
     defaults = {"custom": custom or {}}
+    # Grafana paints everything above 80 red unless told otherwise.
+    steps = [{"color": "green", "value": None}]
+    if queries == [("up", "{{job}}")]:
+        steps = [{"color": "red", "value": None}, {"color": "green", "value": 1}]
+    defaults["thresholds"] = {"mode": "absolute", "steps": steps}
     if unit:
         defaults["unit"] = unit
     return {"title": title, "type": kind, "datasource": source, "targets": targets,
@@ -62,7 +67,7 @@ dashboard("readers", "Readers", [
     panel("Pages seen", "stat", 6, 4, PG, [one("count(*) FILTER (WHERE kind = 'view')")]),
     panel("Read to the end", "stat", 6, 4, PG,
           [one("avg((depth >= 90)::int) FILTER (WHERE kind = 'read')")], "percentunit"),
-    panel("Typical time on an article", "stat", 6, 4, PG,
+    panel("Typical reading time", "stat", 6, 4, PG,
           [one("percentile_cont(0.5) WITHIN GROUP (ORDER BY seconds) FILTER (WHERE kind = 'read')")], "s"),
     panel("Visitors and pages by day", "timeseries", 24, 8, PG, [
         f"SELECT $__timeGroupAlias(at, '1d', 0), count(DISTINCT visitor) AS visitors, "
@@ -87,10 +92,10 @@ dashboard("readers", "Readers", [
 
 RATE = "rate(blog_http_request_duration_seconds_bucket[5m])"
 dashboard("machinery", "Machinery", [
-    panel("Parts that answer", "stat", 12, 4, PROM, [("up", "{{job}}")]),
-    panel("Published articles", "stat", 4, 4, PROM, ['blog_articles{state="published"}']),
-    panel("Media", "stat", 4, 4, PROM, ["blog_media_bytes"], "bytes"),
-    panel("Mails waiting", "stat", 4, 4, PROM, ["blog_mail_queue"]),
+    panel("Parts that answer", "stat", 9, 4, PROM, [("up", "{{job}}")]),
+    panel("Published articles", "stat", 5, 4, PROM, ['blog_articles{state="published"}']),
+    panel("Media", "stat", 5, 4, PROM, ["blog_media_bytes"], "bytes"),
+    panel("Mails waiting", "stat", 5, 4, PROM, ["blog_mail_queue"]),
     panel("Requests by route", "timeseries", 12, 8, PROM,
           [("sum by (route) (rate(blog_http_request_duration_seconds_count[5m]))", "{{route}}")], "reqps"),
     panel("Time to answer", "timeseries", 12, 8, PROM, [

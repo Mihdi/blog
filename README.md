@@ -62,7 +62,7 @@ downloaded once, when you upload, and then served from here.
 Everything is set in `.env`. After a change, run `./start.sh` again.
 
 **Real mail.** Set `SMTP_HOST`, `SMTP_PORT`, `SMTP_TLS` (`starttls` or `tls`),
-`SMTP_USERNAME`, `SMTP_PASSWORD` and `MAIL_FROM`. `CONTACT_TO` is who receives
+`SMTP_USERNAME`, `SMTP_PASSWORD` (in single quotes) and `MAIL_FROM`. `CONTACT_TO` is who receives
 the messages.
 
 **Your domain, with HTTPS.** Best done before the first start, because

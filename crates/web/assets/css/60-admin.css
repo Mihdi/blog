@@ -77,7 +77,7 @@
   .group { border-block-start: 1px solid var(--rule); }
   .group > summary { padding-block: 1rem; font: 400 2.2rem/1.1 var(--font-display); }
   .group > summary sup { font: .8rem var(--font-code); margin-inline-start: .5em; color: var(--faint); }
-  .text { border: 0; padding: 0 0 1.8rem; min-width: 0; display: grid; gap: .8rem 1.2rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); }
+  .text { border: 0; padding: 0 0 1.8rem; min-width: 0; display: grid; align-items: start; gap: .8rem 1.2rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); }
   .text.long { grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr)); }
   .text legend { padding-block-end: .5rem; }
   .text legend small { color: var(--faint); }

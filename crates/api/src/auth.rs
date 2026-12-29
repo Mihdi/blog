@@ -82,10 +82,7 @@ impl Keys {
                 Error::Unauthorised
             })?
             .claims;
-        if claims
-            .realm_access
-            .roles.contains(&self.config.role)
-        {
+        if claims.realm_access.roles.contains(&self.config.role) {
             Ok(())
         } else {
             Err(Error::Forbidden)

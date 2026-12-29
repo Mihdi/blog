@@ -98,7 +98,6 @@ fn send(kind: &str, page: &str, depth: u32, seconds: u32) {
         let _ = headers.set("content-type", "application/json");
         init.set_headers(&headers);
     }
-    wasm_bindgen_futures::spawn_local(async move {
-        let _ = crate::dom::fetch("/events", &init).await;
-    });
+    // Sent right now: a page that is leaving does not wait for a task.
+    let _ = window().fetch_with_str_and_init("/events", &init);
 }

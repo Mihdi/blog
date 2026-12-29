@@ -41,7 +41,16 @@
    "options": {},
    "fieldConfig": {
     "defaults": {
-     "custom": {}
+     "custom": {},
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "green",
+        "value": null
+       }
+      ]
+     }
     },
     "overrides": []
    },
@@ -76,7 +85,16 @@
    "options": {},
    "fieldConfig": {
     "defaults": {
-     "custom": {}
+     "custom": {},
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "green",
+        "value": null
+       }
+      ]
+     }
     },
     "overrides": []
    },
@@ -112,6 +130,15 @@
    "fieldConfig": {
     "defaults": {
      "custom": {},
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "green",
+        "value": null
+       }
+      ]
+     },
      "unit": "percentunit"
     },
     "overrides": []
@@ -119,7 +146,7 @@
    "id": 3
   },
   {
-   "title": "Typical time on an article",
+   "title": "Typical reading time",
    "type": "stat",
    "datasource": {
     "type": "grafana-postgresql-datasource",
@@ -148,6 +175,15 @@
    "fieldConfig": {
     "defaults": {
      "custom": {},
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "green",
+        "value": null
+       }
+      ]
+     },
      "unit": "s"
     },
     "overrides": []
@@ -187,6 +223,15 @@
       "drawStyle": "bars",
       "fillOpacity": 70,
       "lineWidth": 0
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "green",
+        "value": null
+       }
+      ]
      }
     },
     "overrides": []
@@ -222,7 +267,16 @@
    "options": {},
    "fieldConfig": {
     "defaults": {
-     "custom": {}
+     "custom": {},
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "green",
+        "value": null
+       }
+      ]
+     }
     },
     "overrides": []
    },
@@ -267,7 +321,16 @@
    },
    "fieldConfig": {
     "defaults": {
-     "custom": {}
+     "custom": {},
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "green",
+        "value": null
+       }
+      ]
+     }
     },
     "overrides": []
    },
@@ -312,7 +375,16 @@
    },
    "fieldConfig": {
     "defaults": {
-     "custom": {}
+     "custom": {},
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "green",
+        "value": null
+       }
+      ]
+     }
     },
     "overrides": []
    },
@@ -357,7 +429,16 @@
    },
    "fieldConfig": {
     "defaults": {
-     "custom": {}
+     "custom": {},
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "green",
+        "value": null
+       }
+      ]
+     }
     },
     "overrides": []
    },
@@ -402,7 +483,16 @@
    },
    "fieldConfig": {
     "defaults": {
-     "custom": {}
+     "custom": {},
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "green",
+        "value": null
+       }
+      ]
+     }
     },
     "overrides": []
    },
@@ -437,7 +527,16 @@
    "options": {},
    "fieldConfig": {
     "defaults": {
-     "custom": {}
+     "custom": {},
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "green",
+        "value": null
+       }
+      ]
+     }
     },
     "overrides": []
    },
@@ -474,6 +573,15 @@
       "drawStyle": "bars",
       "fillOpacity": 70,
       "lineWidth": 0
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "green",
+        "value": null
+       }
+      ]
      }
     },
     "overrides": []

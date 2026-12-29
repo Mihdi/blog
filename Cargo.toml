@@ -35,7 +35,6 @@ tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 uuid = { version = "1", features = ["v4", "serde"] }
 
 [profile.release]
-lto = "thin"
 strip = true
 
 # The browser client: every kilobyte is a kilobyte someone downloads.

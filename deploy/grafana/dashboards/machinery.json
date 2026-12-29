@@ -32,7 +32,7 @@
     }
    ],
    "gridPos": {
-    "w": 12,
+    "w": 9,
     "h": 4,
     "x": 0,
     "y": 0
@@ -40,7 +40,20 @@
    "options": {},
    "fieldConfig": {
     "defaults": {
-     "custom": {}
+     "custom": {},
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "red",
+        "value": null
+       },
+       {
+        "color": "green",
+        "value": 1
+       }
+      ]
+     }
     },
     "overrides": []
    },
@@ -66,15 +79,24 @@
     }
    ],
    "gridPos": {
-    "w": 4,
+    "w": 5,
     "h": 4,
-    "x": 12,
+    "x": 9,
     "y": 0
    },
    "options": {},
    "fieldConfig": {
     "defaults": {
-     "custom": {}
+     "custom": {},
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "green",
+        "value": null
+       }
+      ]
+     }
     },
     "overrides": []
    },
@@ -100,15 +122,24 @@
     }
    ],
    "gridPos": {
-    "w": 4,
+    "w": 5,
     "h": 4,
-    "x": 16,
+    "x": 14,
     "y": 0
    },
    "options": {},
    "fieldConfig": {
     "defaults": {
      "custom": {},
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "green",
+        "value": null
+       }
+      ]
+     },
      "unit": "bytes"
     },
     "overrides": []
@@ -135,15 +166,24 @@
     }
    ],
    "gridPos": {
-    "w": 4,
+    "w": 5,
     "h": 4,
-    "x": 20,
+    "x": 19,
     "y": 0
    },
    "options": {},
    "fieldConfig": {
     "defaults": {
-     "custom": {}
+     "custom": {},
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "green",
+        "value": null
+       }
+      ]
+     }
     },
     "overrides": []
    },
@@ -177,6 +217,15 @@
    "fieldConfig": {
     "defaults": {
      "custom": {},
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "green",
+        "value": null
+       }
+      ]
+     },
      "unit": "reqps"
     },
     "overrides": []
@@ -229,6 +278,15 @@
    "fieldConfig": {
     "defaults": {
      "custom": {},
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "green",
+        "value": null
+       }
+      ]
+     },
      "unit": "s"
     },
     "overrides": []
@@ -263,6 +321,15 @@
    "fieldConfig": {
     "defaults": {
      "custom": {},
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "green",
+        "value": null
+       }
+      ]
+     },
      "unit": "reqps"
     },
     "overrides": []
@@ -309,6 +376,15 @@
       "drawStyle": "bars",
       "fillOpacity": 70,
       "lineWidth": 0
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "green",
+        "value": null
+       }
+      ]
      }
     },
     "overrides": []
@@ -343,6 +419,15 @@
    "fieldConfig": {
     "defaults": {
      "custom": {},
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "green",
+        "value": null
+       }
+      ]
+     },
      "unit": "bytes"
     },
     "overrides": []
@@ -376,7 +461,16 @@
    "options": {},
    "fieldConfig": {
     "defaults": {
-     "custom": {}
+     "custom": {},
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "green",
+        "value": null
+       }
+      ]
+     }
     },
     "overrides": []
    },
@@ -409,7 +503,16 @@
    "options": {},
    "fieldConfig": {
     "defaults": {
-     "custom": {}
+     "custom": {},
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "green",
+        "value": null
+       }
+      ]
+     }
     },
     "overrides": []
    },
