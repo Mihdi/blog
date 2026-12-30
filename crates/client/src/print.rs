@@ -147,15 +147,13 @@ async fn print(room: &HtmlElement, wall: &HtmlElement, child: Option<&Child>) ->
                 ph,
             )
             .ok()?;
-        // And a little of the wall on top.
-        let wall_paper = window()
-            .get_computed_style_with_pseudo_elt(room, "::before")
-            .ok()??;
+        // And the darker colour of the room in its shadows, as in `rooms.css`.
+        let colour = window().get_computed_style(wall).ok()??;
         paper.set_filter("none");
-        paper.set_global_composite_operation("source-over").ok()?;
-        paper.set_global_alpha(0.2);
-        paper.set_fill_style_str(&wall_paper.get_property_value("background-color").ok()?);
+        paper.set_global_composite_operation("screen").ok()?;
+        paper.set_fill_style_str(&colour.get_property_value("background-color").ok()?);
         paper.fill_rect(0.0, 0.0, w, h);
+        paper.set_global_composite_operation("source-over").ok()?;
     } else {
         paper
             .draw_image_with_html_image_element_and_dw_and_dh(&picture, 0.0, 0.0, w, h)

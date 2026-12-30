@@ -94,7 +94,8 @@ pub async fn rooms(visit: Visit, Query(wanted): Query<Wanted>) -> Response {
 fn vestibule(t: &Texts, wanted: &Wanted, tags: &[TagCount]) -> Markup {
     html! {
         section.room.vestibule.current data-tone="0" data-layout="0" {
-            div.mural { (raw(art::mural(5))) }
+            div.mural { (raw(art::threshold())) }
+            (icons::sitters())
             div.inscription {
                 h1.title style=(measure(t.get("site.name"))) { (t.get("site.name")) }
                 p.lede { (t.get("site.tagline")) }
@@ -160,6 +161,7 @@ pub fn room(visit: &Visit, card: &ArticleCard, layout: usize, eager: bool) -> Ma
     html! {
         article.room data-tone=(visit.tone(card.seq)) data-layout=(layout) data-slug=(card.slug) {
             div.mural { (mural(card, eager)) }
+            (icons::sitters())
             div.inscription lang=[(card.lang != t.lang).then(|| card.lang.html())]
                 dir=[(card.lang != t.lang).then(|| card.lang.dir())] {
                 p.meta {
@@ -185,11 +187,8 @@ pub fn mural(card: &ArticleCard, eager: bool) -> Markup {
     match &card.cover {
         Some(cover) => html! {
             (render::picture(cover, "(min-width: 60rem) 56vw, 100vw", "mural-photo", eager))
-            (icons::climber())
+            (icons::floater())
         },
-        None => html! {
-            (raw(art::mural(card.seq.unsigned_abs())))
-            @if card.seq % 6 == 3 { (icons::climber()) }
-        },
+        None => raw(art::mural(card.seq.unsigned_abs())),
     }
 }

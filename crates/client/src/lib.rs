@@ -13,6 +13,7 @@ mod reading;
 mod rooms;
 mod sound;
 mod touch;
+mod toys;
 mod visits;
 
 use wasm_bindgen::prelude::*;

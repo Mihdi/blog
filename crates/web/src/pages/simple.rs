@@ -1,5 +1,9 @@
 use super::{Visit, cookie, failed, icons, layout::Frame, measure, preferred, respond, to};
-use crate::{api::ApiError, render, state::App};
+use crate::{
+    api::ApiError,
+    render::{self, raw},
+    state::App,
+};
 use axum::{
     Form, Json,
     extract::State,
@@ -34,8 +38,8 @@ pub async fn favicon(State(app): State<App>) -> Response {
     let svg = format!(
         "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\">\
          <path fill=\"{}\" d=\"M0 0h32v32H0z\"/>\
-         <g fill=\"none\" stroke=\"#fff\" stroke-width=\"2\"><path d=\"M5 5h22v22H5z\"/>\
-         <path d=\"M12 9h12v12H12z\"/><path d=\"M17 11h5v5h-5z\"/></g></svg>",
+         <g fill=\"none\" stroke=\"#fff\" stroke-width=\"2\"><circle cx=\"16\" cy=\"16\" r=\"13\"/>\
+         <path stroke-linejoin=\"round\" d=\"M16.0 3.6L28.1 18.8L10.6 27.2L6.3 8.3L25.7 8.3L21.4 27.2L3.9 18.8z\"/></g></svg>",
         look.browser.0
     );
     let headers = [
@@ -161,9 +165,9 @@ fn letter(visit: &Visit, form: &Contact, outcome: Option<&str>) -> Markup {
                 p.lede { (t.get("contact.intro")) }
             }
             div.desk {
-                (icons::lurker())
-                div.slot aria-hidden="true" {}
+                div.mural.circle aria-hidden="true" { (raw(art::threshold())) }
                 form.letter method="post" action=(format!("/{}/contact", t.lang)) {
+                    (icons::reader())
                     p.line {
                         label for="name" { (t.get("contact.name")) }
                         input #name name="name" required maxlength="120" autocomplete="name" value=(form.name);

@@ -1,9 +1,9 @@
-# Mise en abyme
+# Arcanite Thoughts
 
 A blog in which every article is a room, and every room has a door to a smaller
 one. Scrolling is falling. The last door opens on the first room.
 
-"Mise en abyme" is a working title. Change it at `/login` under *Texts*.
+The name is a text like any other. Change it at `/login` under *Texts*.
 
 ## Run it
 

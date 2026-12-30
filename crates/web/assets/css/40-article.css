@@ -48,7 +48,7 @@
   .prose > * + * { margin-block-start: 1.25em; }
   .prose > :is(h2, h3, h4) + * { margin-block-start: .7em; }
   .prose :is(h2, h3, h4, h5, h6) {
-    font-family: var(--font-display); font-weight: 380; line-height: 1; text-wrap: balance;
+    font-family: var(--font-display); font-weight: 600; line-height: 1; text-wrap: balance;
     scroll-margin-block-start: 5rem;
   }
   .prose:lang(ar) :is(h2, h3, h4) { line-height: 1.5; }
@@ -65,7 +65,7 @@
 
   .prose a:not(.anchor, .back) { color: var(--house); }
   .prose > p:first-child:not(:lang(ar))::first-letter {
-    font-family: var(--font-display); font-weight: 340; color: var(--house);
+    font-family: var(--font-display); font-weight: 600; color: var(--house);
     initial-letter: 3; -webkit-initial-letter: 3; margin-inline-end: .08em;
   }
   .prose :is(ul, ol):not(.stairs) { padding-inline-start: 1.4em; list-style: revert; }
@@ -82,10 +82,10 @@
   dd { padding-inline-start: 1.4em; }
   dd + dt { margin-block-start: .8em; }
 
-  .prose mark { background: linear-gradient(transparent 12%, color-mix(in oklab, #ffd257 75%, transparent) 12% 90%, transparent 90%); color: inherit; }
-  html[data-theme="dark"] mark { background: color-mix(in oklab, #ffd257 30%, transparent); }
+  .prose mark { background: linear-gradient(transparent 12%, color-mix(in oklab, #ff8ed0 75%, transparent) 12% 90%, transparent 90%); color: inherit; }
+  html[data-theme="dark"] mark { background: color-mix(in oklab, #ff8ed0 30%, transparent); }
   @media (prefers-color-scheme: dark) {
-    html:not([data-theme="light"]) mark { background: color-mix(in oklab, #ffd257 30%, transparent); }
+    html:not([data-theme="light"]) mark { background: color-mix(in oklab, #ff8ed0 30%, transparent); }
   }
   kbd {
     padding: .1em .4em; border: 1px solid var(--rule); border-block-end-width: 3px;
@@ -188,7 +188,7 @@
   .table { overflow-x: auto; }
   table { border-collapse: collapse; min-width: 100%; font-size: .92em; }
   th, td { padding: .55em .9em; text-align: start; vertical-align: top; border-block-end: 1px solid var(--rule); }
-  th { font-family: var(--font-display); font-size: 1.3em; font-weight: 500; border-block-end: 2px solid; }
+  th { font-family: var(--font-display); font-size: 1.3em; font-weight: 600; border-block-end: 2px solid; }
 
   /* notes live in the margin when there is one, at the end when not */
   .ref a { text-decoration: none; padding: .3em .25em; font: .68em var(--font-code); }

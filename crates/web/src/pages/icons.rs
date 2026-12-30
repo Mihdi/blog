@@ -16,12 +16,16 @@ pub fn plan(place: &str) -> Markup {
     }
 }
 
-pub fn lamp() -> Markup {
+/// The sun and the moon, of which the style sheet shows one.
+pub fn light() -> Markup {
     html! {
-        svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" {
-            path d="M12 2v5" {}
-            path.shade d="M5 15a7 8 0 0 1 14 0z" {}
-            path.rays d="M12 18v3M7 17.500l-2 3M17 17.500l2 3" {}
+        svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" {
+            g.sun {
+                circle cx="12" cy="12" r="4.500" {}
+                circle.shade cx="12" cy="12" r="1.200" {}
+                path d="M12 1.500v3.500M12 19v3.500M1.500 12h3.500M19 12h3.500M4.600 4.600l2.200 2.200M17.200 17.200l2.200 2.200M4.600 19.400l2.200-2.200M17.200 6.800l2.200-2.200" {}
+            }
+            path.moon.shade d="M14.500 3a9 9 0 1 0 6.500 12.500a7.500 7.500 0 0 1-6.500-12.500z" {}
         }
     }
 }
@@ -44,12 +48,22 @@ pub fn stray() -> Markup {
     }
 }
 
-/// Hangs from the ceiling of rooms with a photograph, and of the ringed one.
-pub fn climber() -> Markup {
-    html! { span.climber aria-hidden="true" { (raw(art::portrait(art::TWO))) } }
+/// Floats in rooms with a photograph.
+pub fn floater() -> Markup {
+    html! { span.floater aria-hidden="true" { (raw(art::portrait(art::CRYSTAL))) } }
 }
 
-/// Looks out from under the door on the contact page.
-pub fn lurker() -> Markup {
-    html! { span.lurker aria-hidden="true" { (raw(art::portrait(art::TWO))) } }
+/// They walk on top of the door that leads to their room.
+pub fn sitters() -> Markup {
+    html! {
+        div.sitters aria-hidden="true" {
+            span { (raw(art::portrait(art::LARGE))) }
+            span { (raw(art::portrait(art::SMALL))) }
+        }
+    }
+}
+
+/// Walks along the upper edge of the letter on the contact page.
+pub fn reader() -> Markup {
+    html! { span.reader aria-hidden="true" { (raw(art::portrait(art::SMALL))) } }
 }

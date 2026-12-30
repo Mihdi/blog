@@ -32,6 +32,8 @@ struct Tone {
     wall: Pair,
     ink: Pair,
     accent: Pair,
+    /// The other end of every line of light, for decoration only.
+    spark: Option<Pair>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -154,10 +156,11 @@ fn look(text: &str) -> anyhow::Result<Look> {
     for (i, t) in file.tones.iter().enumerate() {
         writeln!(
             css,
-            "[data-tone=\"{i}\"]{{--wall:{};--wall-ink:{};--accent:{}}}",
+            "[data-tone=\"{i}\"]{{--wall:{};--wall-ink:{};--accent:{};--spark:{}}}",
             pair(&t.wall),
             pair(&t.ink),
-            pair(&t.accent)
+            pair(&t.accent),
+            pair(t.spark.as_ref().unwrap_or(&t.accent))
         )?;
     }
     let first = &file.tones[0].wall;

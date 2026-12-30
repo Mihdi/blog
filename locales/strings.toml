@@ -5,11 +5,11 @@
 
 [site.name]
 hint = "The name of the blog, shown everywhere"
-en  = "Mise en abyme"
-fr  = "Mise en abyme"
-es  = "Mise en abyme"
-ar  = "Mise en abyme"
-aeb = "Mise en abyme"
+en  = "Arcanite Thoughts"
+fr  = "Arcanite Thoughts"
+es  = "Arcanite Thoughts"
+ar  = "Arcanite Thoughts"
+aeb = "Arcanite Thoughts"
 
 [site.tagline]
 en  = "A house that is larger on the inside."
@@ -91,11 +91,11 @@ ar  = "اللغة"
 aeb = "Lougha"
 
 [nav.sound]
-en  = "Music: something tiptoes through the house"
-fr  = "Musique : quelque chose marche sur la pointe des pieds"
-es  = "Música: algo anda de puntillas por la casa"
-ar  = "موسيقى: شيءٌ ما يمشي على أطراف أصابعه في البيت"
-aeb = "Mousi9a: 7aja temchi 3la trafha fel dar"
+en  = "Music: somewhere in the house a wheel turns"
+fr  = "Musique : quelque part dans la maison, une roue tourne"
+es  = "Música: en algún lugar de la casa gira una rueda"
+ar  = "موسيقى: عجلةٌ تدور في مكانٍ ما من البيت"
+aeb = "Mousi9a: 3ajla dour fi blasa fel dar"
 
 [nav.light]
 en  = "Switch the light"
@@ -430,11 +430,11 @@ ar  = "راسلني"
 aeb = "Ektebli"
 
 [contact.intro]
-en  = "Fill the page and slide it under the door."
-fr  = "Remplissez la page et glissez-la sous la porte."
-es  = "Llena la página y deslízala bajo la puerta."
-ar  = "املأ الورقة ومرّرها من تحت الباب."
-aeb = "3abbi elwar9a w 3addiha men ta7t elbeb."
+en  = "Fill the page and lay it in the circle."
+fr  = "Remplissez la page et posez-la dans le cercle."
+es  = "Llena la página y déjala en el círculo."
+ar  = "املأ الورقة وضعها في الدائرة."
+aeb = "3abbi elwar9a w 7ottha fel dayra."
 
 [contact.name]
 en  = "My name is"
@@ -465,11 +465,11 @@ ar  = "كلمات فقط: بلا ملفات ولا تنسيق."
 aeb = "Klem bark: la fichiers la mise en forme."
 
 [contact.send]
-en  = "Slide it under the door"
-fr  = "La glisser sous la porte"
-es  = "Deslizarla bajo la puerta"
-ar  = "مرّرها من تحت الباب"
-aeb = "3addiha men ta7t elbeb"
+en  = "Send it through the circle"
+fr  = "L’envoyer par le cercle"
+es  = "Enviarla por el círculo"
+ar  = "أرسلها عبر الدائرة"
+aeb = "Eb3athha mel dayra"
 
 [contact.sent]
 en  = "It went through. Thank you."
@@ -507,11 +507,11 @@ ar  = "هذه رسائل كثيرة. عُد بعد ساعة من فضلك."
 aeb = "Barcha jwebet hedhom. Erja3 ba3d se3a."
 
 [contact.failed]
-en  = "The door is stuck. Nothing was lost, please try again."
-fr  = "La porte est coincée. Rien n’est perdu, réessayez."
-es  = "La puerta está atascada. No se ha perdido nada, inténtalo de nuevo."
-ar  = "الباب عالق. لم يضع شيء، حاول مجددًا."
-aeb = "Elbeb we7el. Chay ma dha3, 3awed jarreb."
+en  = "The circle did not close. Nothing was lost, please try again."
+fr  = "Le cercle ne s’est pas refermé. Rien n’est perdu, réessayez."
+es  = "El círculo no se cerró. No se ha perdido nada, inténtalo de nuevo."
+ar  = "لم تنغلق الدائرة. لم يضع شيء، حاول مجددًا."
+aeb = "Eddayra ma tsakretch. Chay ma dha3, 3awed jarreb."
 
 [error.lost_title]
 en  = "This room contains itself"

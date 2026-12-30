@@ -4,7 +4,7 @@ J’ai mesuré. Depuis la rue, la maison fait 9,75 m de large[^metre]. De l’in
 
 [^metre]: Trois fois, avec deux mètres différents, dont une fois la nuit. Le second mètre avait été acheté pour l’occasion et a été rendu depuis.
 
-![Un couloir de portes dans des portes, avec une lumière chaude tout au bout](images/corridor.jpg "Prise depuis la chambre, face à l’endroit où devrait être le bureau")
+![Un couloir de portes dans des portes, avec de la lumière tout au bout](images/corridor.jpg "Prise depuis la chambre, face à l’endroit où devrait être le bureau")
 
 ## Ce que je sais
 

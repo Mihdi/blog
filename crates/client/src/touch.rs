@@ -1,19 +1,20 @@
 //! What the creatures do when somebody touches them. Each kind has its own way:
 //! two squares are never alone, the large one falls apart and has to collect
-//! itself, the small one is many, the corner rolls, the gap stretches, and
-//! behind a window somebody answers.
+//! itself, the small one is many, the corner rolls, the gap and the crystal
+//! stretch, and signs answer each other with light. Everywhere else, the
+//! wall answers with a little light, and with its own game (toys.rs).
 
 use crate::{
     dom::{self, all, animate, document, find, on, root, set, sleep, window},
-    sound,
+    sound, toys,
 };
 use std::{cell::RefCell, f64::consts::TAU};
 use wasm_bindgen::JsCast;
 use web_sys::{DomRect, Element, HtmlElement, MouseEvent};
 
-const WHO: &str = ".critter, .stray, .climber, .lurker, .glow";
+const WHO: &str = ".critter, .stray, .floater, .glow";
 
-fn dice() -> f64 {
+pub fn dice() -> f64 {
     js_sys::Math::random()
 }
 
@@ -21,6 +22,7 @@ pub fn start() {
     let Some(stage) = find(".echoes").filter(|_| !dom::still()) else {
         return;
     };
+    on(&window(), "scroll", |_: web_sys::Event| toys::leave());
     let touched = RefCell::new((0, 0.0));
     on(&document(), "click", move |e: MouseEvent| {
         let Some(target) = e.target().and_then(|t| t.dyn_into::<Element>().ok()) else {
@@ -28,6 +30,13 @@ pub fn start() {
         };
         let at = (f64::from(e.client_x()), f64::from(e.client_y()));
         startle_lamp();
+        if matches!(
+            target.closest("a, button, input, textarea, .corridor"),
+            Ok(None)
+        ) && (matches!(target.closest(WHO), Ok(Some(_))) || !toys::play(&stage, &target, at))
+        {
+            burst(&stage, at);
+        }
         // In a room that one is not in, a click means "go there".
         if matches!(
             target.closest(".room:not(.current), a, button"),
@@ -41,7 +50,7 @@ pub fn start() {
         if who.class_list().contains("away") {
             return;
         }
-        let kind = (0..6).find(|k| {
+        let kind = (0..7).find(|k| {
             who.class_list().contains(&format!("k{k}"))
                 || matches!(who.query_selector(&format!(".k{k}")), Ok(Some(_)))
         });
@@ -158,7 +167,7 @@ fn colour(who: &Element) -> String {
 }
 
 /// Puts `count` elements on the stage that disappear after `ms`.
-fn bits(stage: &HtmlElement, class: &str, count: usize, ms: i32) -> Vec<HtmlElement> {
+pub fn bits(stage: &HtmlElement, class: &str, count: usize, ms: i32) -> Vec<HtmlElement> {
     let bits: Vec<HtmlElement> = (0..count)
         .filter_map(|_| document().create_element("b").ok()?.dyn_into().ok())
         .collect();
@@ -174,7 +183,7 @@ fn bits(stage: &HtmlElement, class: &str, count: usize, ms: i32) -> Vec<HtmlElem
     bits
 }
 
-fn go(x: f64, y: f64) -> String {
+pub fn go(x: f64, y: f64) -> String {
     format!("translate({x:.0}px,{y:.0}px)")
 }
 
@@ -309,9 +318,10 @@ fn eyes(stage: &HtmlElement, who: &Element, body: &DomRect, at: (f64, f64)) {
     pose(who, wide, 3200.0);
 }
 
-/// A knock on one window. Its light answers, and then the whole street does.
+/// A knock on one gate, or a finger on one sign. Its light answers, and then
+/// the whole wall does.
 fn windows(who: &Element, at: (f64, f64)) {
-    let Some(wall) = who.parent_element() else {
+    let Ok(Some(wall)) = who.closest(".life") else {
         return;
     };
     let Ok(all) = wall.query_selector_all(".glow") else {
@@ -363,7 +373,52 @@ fn windows(who: &Element, at: (f64, f64)) {
     }
 }
 
-/// Whatever circles around the lamp does not like clicks.
+/// The wall answers: a little coloured light, and a few sparks.
+fn burst(stage: &HtmlElement, at: (f64, f64)) {
+    let here = go(at.0, at.1);
+    for flash in bits(stage, "flash", 1, 700) {
+        set(&flash, "opacity", "0");
+        animate(
+            &flash,
+            &[
+                (0.0, &format!("{here} scale(.3)"), 0.0),
+                (0.25, &format!("{here} scale(1)"), 0.8),
+                (1.0, &format!("{here} scale(1.15)"), 0.0),
+            ],
+            620.0,
+            0.0,
+            "linear",
+        );
+    }
+    let turn = dice();
+    for (i, bit) in bits(stage, "streak", 7, 900).iter().enumerate() {
+        let angle = (i as f64 / 7.0 + turn + 0.03 * dice()) * TAU;
+        let far = 36.0 + 60.0 * dice();
+        let on_the_way = |share: f64, long: f64| {
+            format!(
+                "{} rotate({angle:.2}rad) scale({long},1)",
+                go(
+                    at.0 + far * share * angle.cos(),
+                    at.1 + far * share * angle.sin() + 40.0 * share * share
+                )
+            )
+        };
+        set(bit, "opacity", "0");
+        animate(
+            bit,
+            &[
+                (0.0, &on_the_way(0.1, 0.3), 1.0),
+                (0.35, &on_the_way(0.7, 1.6), 1.0),
+                (1.0, &on_the_way(1.0, 0.15), 1.0),
+            ],
+            480.0 + 300.0 * dice(),
+            0.0,
+            "steps(6)",
+        );
+    }
+}
+
+/// The sparks around the light do not like clicks.
 fn startle_lamp() {
     for one in all(&root(), ".flutter") {
         let side = if dice() < 0.5 { -1.0 } else { 1.0 };

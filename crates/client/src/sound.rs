@@ -2,7 +2,7 @@
 //! creatures join in on notes that fit. Silent until somebody asks for it.
 
 use crate::dom::{document, find, on, sleep};
-use music::{Bar, Piece, RATE, Voice, tempo};
+use music::{Bar, Piece, RATE, TEMPO, Voice};
 use std::{
     cell::RefCell,
     collections::{HashMap, VecDeque},
@@ -12,8 +12,6 @@ use web_sys::{AudioBuffer, AudioContext, AudioNode, BiquadFilterType, Event, Gai
 
 /// How many different notes a creature can have.
 pub const NOTES: usize = 10;
-/// Seconds without moving until the music forgets the danger.
-const CALM: f64 = 45.0;
 
 struct Band {
     context: AudioContext,
@@ -28,8 +26,7 @@ struct Band {
     at: f64,
     /// Bars that are being heard: their start, their beat and their scale.
     heard: VecDeque<(f64, f64, [i32; NOTES])>,
-    danger: f64,
-    moved: f64,
+    depth: f64,
     room: i64,
     on: bool,
     /// Counts the switch, so an old loop knows that it is over.
@@ -82,25 +79,22 @@ fn with(f: impl FnOnce(&mut Band) -> Result<(), JsValue>) {
 }
 
 /// Tells the band how deep the visitor is, from 0 to 1, and in which room.
-pub fn fall(danger: f64, room: i64, moving: bool) {
+pub fn fall(depth: f64, room: i64) {
     with(|b| {
-        b.danger = danger;
+        b.depth = depth;
         let now = b.context.current_time();
-        if moving {
-            b.moved = now;
-        }
         if room != b.room {
-            // Four small bells, down a room or up again.
+            // Two small bells, down a room or up again.
             let down = room > b.room;
             b.room = room;
             let (_, scale) = b.now();
-            for i in 0..4 {
-                let k = if down { 8 - 2 * i } else { 2 + 2 * i };
+            for i in 0..2 {
+                let k = if down { 7 - 3 * i } else { 4 + 3 * i };
                 b.play(
                     Voice::Bell,
                     scale[k] + 12,
-                    now + 0.075 * i as f64,
-                    0.26,
+                    now + 0.34 * i as f64,
+                    0.2,
                     0.4 - 0.25 * i as f64,
                 )?;
             }
@@ -114,7 +108,7 @@ pub fn note(k: usize, loud: f64) {
     with(|b| {
         let (at, scale) = b.now();
         let (voice, up) = if k < 4 {
-            (Voice::Pluck, 0)
+            (Voice::Harp, 0)
         } else {
             (Voice::Bell, 12)
         };
@@ -125,22 +119,21 @@ pub fn note(k: usize, loud: f64) {
 /// What a creature says when it is touched. Kinds are those of crates/art, and
 /// everything else is a window.
 pub fn say(kind: Option<usize>) {
-    use Voice::{Bassoon, Bell, Clarinet, Coo, Knock, Pluck};
+    use Voice::{Bell, Choir, Glass, Harp, Tick, Toll};
     // Who, which note of the scale, how many octaves up, when, how loud.
     let words: &[(Voice, usize, i32, f64, f64)] = match kind {
         Some(0) => &[
-            (Coo, 4, 0, 0.0, 0.6),
-            (Coo, 6, 0, 0.75, 0.35),
-            (Coo, 5, 0, 1.3, 0.2),
+            (Glass, 4, 0, 0.0, 0.7),
+            (Glass, 6, 0, 0.4, 0.6),
+            (Glass, 5, 0, 0.9, 0.4),
         ],
         Some(1) => &[
-            (Bassoon, 3, -1, 0.0, 0.8),
-            (Pluck, 6, 0, 0.12, 0.5),
-            (Pluck, 4, 0, 0.21, 0.45),
-            (Pluck, 3, 0, 0.32, 0.4),
-            (Pluck, 1, 0, 0.45, 0.4),
-            (Bassoon, 2, -1, 1.9, 0.5),
-            (Bassoon, 0, -1, 2.2, 0.7),
+            (Toll, 0, 0, 0.0, 0.4),
+            (Harp, 1, 0, 0.15, 0.5),
+            (Harp, 3, 0, 0.26, 0.5),
+            (Harp, 5, 0, 0.37, 0.5),
+            (Harp, 7, 0, 0.48, 0.5),
+            (Choir, 2, 0, 0.6, 0.6),
         ],
         Some(2) => &[
             (Bell, 7, 1, 0.0, 0.5),
@@ -151,25 +144,25 @@ pub fn say(kind: Option<usize>) {
             (Bell, 9, 1, 0.59, 0.25),
         ],
         Some(3) => &[
-            (Pluck, 1, 0, 0.0, 0.6),
-            (Knock, 1, 0, 0.14, 0.5),
-            (Pluck, 3, 0, 0.3, 0.5),
-            (Knock, 3, 0, 0.44, 0.4),
-            (Pluck, 5, 0, 0.6, 0.5),
-            (Knock, 0, 0, 0.9, 0.5),
+            (Harp, 1, 0, 0.0, 0.6),
+            (Tick, 7, 0, 0.14, 0.6),
+            (Harp, 4, 0, 0.3, 0.5),
+            (Tick, 9, 0, 0.44, 0.5),
+            (Harp, 7, 0, 0.6, 0.5),
         ],
-        Some(_) => &[
-            (Clarinet, 2, 0, 0.0, 0.5),
-            (Clarinet, 4, 0, 0.09, 0.5),
-            (Clarinet, 5, 0, 0.18, 0.5),
-            (Clarinet, 7, 0, 0.27, 0.6),
-            (Clarinet, 3, 0, 0.62, 0.4),
+        Some(4) => &[
+            (Choir, 2, 0, 0.0, 0.7),
+            (Choir, 4, 0, 0.25, 0.6),
+            (Bell, 6, 0, 0.7, 0.4),
         ],
-        None => &[
-            (Knock, 0, 0, 0.0, 0.8),
-            (Knock, 0, 0, 0.17, 0.7),
-            (Coo, 3, 0, 0.8, 0.35),
+        Some(5) => &[
+            (Glass, 9, 0, 0.0, 0.6),
+            (Bell, 9, 0, 0.0, 0.5),
+            (Bell, 6, 0, 0.16, 0.4),
+            (Bell, 3, 0, 0.32, 0.4),
         ],
+        Some(_) => &[(Bell, 5, 1, 0.0, 0.4), (Bell, 8, 1, 0.07, 0.5)],
+        None => &[(Toll, 0, 0, 0.0, 0.5), (Bell, 7, 0, 0.12, 0.4)],
     };
     with(|b| {
         let now = b.context.current_time() + 0.01;
@@ -222,8 +215,7 @@ impl Band {
             next: None,
             at: 0.0,
             heard: VecDeque::new(),
-            danger: 0.0,
-            moved: 0.0,
+            depth: 0.0,
             room: 0,
             on: false,
             turn: 0,
@@ -246,7 +238,6 @@ impl Band {
             self.next = None;
             self.heard.clear();
             self.at = now + 0.4;
-            self.moved = now;
         }
         wasm_bindgen_futures::spawn_local(async move {
             if !on {
@@ -277,11 +268,9 @@ impl Band {
     /// and hands a bar over shortly before it starts.
     fn conduct(&mut self) -> Result<(), JsValue> {
         let now = self.context.current_time();
-        let calm = ((now - self.moved - CALM) / 20.0).clamp(0.0, 1.0);
-        let heat = self.danger * (1.0 - calm);
         let bar = match self.next.take() {
             Some(bar) => bar,
-            None => self.piece.bar(heat),
+            None => self.piece.bar(self.depth),
         };
         let missing = bar
             .notes
@@ -298,7 +287,7 @@ impl Band {
             return Ok(());
         }
         let start = self.at.max(now + 0.03);
-        let beat = 60.0 / tempo(heat);
+        let beat = 60.0 / TEMPO;
         for note in &bar.notes {
             let at = start + note.at * beat;
             self.play(note.voice, note.pitch, at, note.loud, note.side)?;
@@ -346,17 +335,7 @@ impl Band {
         loud: f64,
         side: f64,
     ) -> Result<(), JsValue> {
-        // How loud an instrument is, and how far away it sits.
-        let (level, far) = match voice {
-            Voice::Pluck => (0.66, 0.32),
-            Voice::Bassoon => (0.24, 0.45),
-            Voice::Clarinet => (0.20, 0.60),
-            Voice::Bell => (0.20, 0.60),
-            Voice::Coo => (0.10, 0.90),
-            Voice::Strings => (0.09, 0.40),
-            Voice::Knock => (0.26, 0.60),
-            Voice::Drum => (0.28, 0.35),
-        };
+        let (level, far) = voice.seat();
         let source = self.context.create_buffer_source()?;
         source.set_buffer(Some(&self.buffer(voice, pitch)?));
         let gain = self.context.create_gain()?;
