@@ -1,5 +1,5 @@
-//! What the house plays: a small piece that turns like a wheel, and the
-//! instruments that play it. Everything is computed here, there are no recordings.
+//! What the house plays: a small piece without a pulse, and the instruments
+//! that play it. Everything is computed here, there are no recordings.
 //!
 //! * [`Piece`] is the composer. It writes one bar after another and never ends.
 //! * [`Voice::play`] is the orchestra. It turns one note into samples.
@@ -7,7 +7,7 @@
 mod piece;
 mod voice;
 
-pub use piece::{Bar, Note, Piece, tempo};
+pub use piece::{Bar, Note, Piece, TEMPO};
 pub use voice::{RATE, Voice, hall};
 
 /// Always the same numbers in the same order, so a mistake can be found again.

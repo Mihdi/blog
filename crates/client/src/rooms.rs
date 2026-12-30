@@ -261,14 +261,14 @@ impl House {
         };
         h.draw();
         h.wake_or_print(moving);
-        // One lap is one climb of the music. A house without an end keeps
-        // getting closer to the top.
-        let danger = if h.closed() {
+        // How far down one is, for whoever sings. A house without an end has
+        // no bottom to reach.
+        let depth = if h.closed() {
             h.depth.rem_euclid(count) / count
         } else {
             1.0 - (-h.depth / 6.0).exp()
         };
-        sound::fall(danger, h.depth.round() as i64, moving);
+        sound::fall(depth, h.depth.round() as i64);
         moving
     }
 

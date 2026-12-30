@@ -19,6 +19,6 @@ https://www.youtube.com/watch?v=xUHQ2ybTejU
 | Par augmentation | prend deux fois plus de temps |
 | À l’écrevisse | commence par la fin |
 
-Il en existe un cinquième. Dans le canon *per tonos*, chaque reprise finit un ton plus haut qu’elle n’a commencé, et après six reprises on est revenu au départ, une octave trop haut. La musique de la page d’accueil fait l’inverse : chaque reprise commence une tierce plus bas, et après trois reprises on est revenu au premier ton[^shepard].
+Il en existe un cinquième. Dans le canon *per tonos*, chaque reprise finit un ton plus haut qu’elle n’a commencé, et après six reprises on est revenu au départ, une octave trop haut. La musique de la page d’accueil fait de même, à plus grands pas : chaque reprise commence une tierce plus haut, et après trois reprises on est revenu au premier ton, sans avoir gagné d’octave[^shepard].
 
-[^shepard]: Elle triche : l’une des trois marches monte au lieu de descendre. En 1964, Roger Shepard a trouvé comment cacher même cela. Dans sa gamme, chaque voix s’éteint avant d’arriver en bas, et une autre est déjà entrée par le haut.
+[^shepard]: Elle triche : l’une des trois marches descend au lieu de monter. En 1964, Roger Shepard a trouvé comment cacher même cela. Dans sa gamme, chaque voix s’éteint avant d’arriver en haut, et une autre est déjà entrée par le bas.

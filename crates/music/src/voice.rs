@@ -55,11 +55,11 @@ impl Voice {
     /// How loud it is among the others, and how much of it goes to the hall.
     pub fn seat(self) -> (f64, f64) {
         match self {
-            Self::Harp => (0.60, 0.34),
-            Self::Glass => (0.11, 0.50),
-            Self::Choir => (0.14, 0.62),
-            Self::Bell => (0.19, 0.50),
-            Self::Strings => (0.13, 0.30),
+            Self::Harp => (0.62, 0.55),
+            Self::Glass => (0.16, 0.70),
+            Self::Choir => (0.17, 0.80),
+            Self::Bell => (0.22, 0.80),
+            Self::Strings => (0.13, 0.45),
             Self::Toll => (0.27, 0.42),
             Self::Tick => (0.32, 0.60),
         }
@@ -138,6 +138,10 @@ fn harp(f: f64, pitch: i32) -> Vec<f64> {
     let dry = out.clone();
     for (middle, sharpness, share) in [(160.0, 4.0, 0.35), (330.0, 4.0, 0.25)] {
         resonate(&dry, &mut out, middle, sharpness, share);
+    }
+    // The flesh of a finger and not a hammer.
+    for (i, x) in out.iter_mut().take(samples(0.06)).enumerate() {
+        *x *= 1.0 - (-(i as f64) / RATE_F / 0.009).exp();
     }
     out
 }
@@ -221,7 +225,7 @@ fn bell(f: f64) -> Vec<f64> {
 }
 
 fn strings(f: f64, pitch: i32) -> Vec<f64> {
-    let seconds = 4.6;
+    let seconds = 7.6;
     let mut out = vec![0.0; samples(seconds)];
     let mut dice = Dice(0x57A1 + pitch as u32);
     for player in 0..4 {
@@ -234,8 +238,8 @@ fn strings(f: f64, pitch: i32) -> Vec<f64> {
                 break;
             }
             sine(&mut out, f * apart * h, dice.roll() * TAU, |t| {
-                let rise = (t / 1.1).min(1.0);
-                let sink = ((seconds - t) / 2.6).min(1.0);
+                let rise = (t / 2.4).min(1.0);
+                let sink = ((seconds - t) / 3.4).min(1.0);
                 // A triangle wave is enough of a swell.
                 let turn = ((t * slow + start) % 1.0 - 0.5).abs() * 2.0;
                 share * rise * rise * sink * sink * (0.6 + 0.4 * turn)

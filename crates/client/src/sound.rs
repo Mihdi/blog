@@ -2,7 +2,7 @@
 //! creatures join in on notes that fit. Silent until somebody asks for it.
 
 use crate::dom::{document, find, on, sleep};
-use music::{Bar, Piece, RATE, Voice, tempo};
+use music::{Bar, Piece, RATE, TEMPO, Voice};
 use std::{
     cell::RefCell,
     collections::{HashMap, VecDeque},
@@ -12,8 +12,6 @@ use web_sys::{AudioBuffer, AudioContext, AudioNode, BiquadFilterType, Event, Gai
 
 /// How many different notes a creature can have.
 pub const NOTES: usize = 10;
-/// Seconds without moving until the music forgets the danger.
-const CALM: f64 = 45.0;
 
 struct Band {
     context: AudioContext,
@@ -28,8 +26,7 @@ struct Band {
     at: f64,
     /// Bars that are being heard: their start, their beat and their scale.
     heard: VecDeque<(f64, f64, [i32; NOTES])>,
-    danger: f64,
-    moved: f64,
+    depth: f64,
     room: i64,
     on: bool,
     /// Counts the switch, so an old loop knows that it is over.
@@ -82,25 +79,22 @@ fn with(f: impl FnOnce(&mut Band) -> Result<(), JsValue>) {
 }
 
 /// Tells the band how deep the visitor is, from 0 to 1, and in which room.
-pub fn fall(danger: f64, room: i64, moving: bool) {
+pub fn fall(depth: f64, room: i64) {
     with(|b| {
-        b.danger = danger;
+        b.depth = depth;
         let now = b.context.current_time();
-        if moving {
-            b.moved = now;
-        }
         if room != b.room {
-            // Four small bells, down a room or up again.
+            // Two small bells, down a room or up again.
             let down = room > b.room;
             b.room = room;
             let (_, scale) = b.now();
-            for i in 0..4 {
-                let k = if down { 8 - 2 * i } else { 2 + 2 * i };
+            for i in 0..2 {
+                let k = if down { 7 - 3 * i } else { 4 + 3 * i };
                 b.play(
                     Voice::Bell,
                     scale[k] + 12,
-                    now + 0.075 * i as f64,
-                    0.26,
+                    now + 0.34 * i as f64,
+                    0.2,
                     0.4 - 0.25 * i as f64,
                 )?;
             }
@@ -134,7 +128,7 @@ pub fn say(kind: Option<usize>) {
             (Glass, 5, 0, 0.9, 0.4),
         ],
         Some(1) => &[
-            (Toll, 0, -1, 0.0, 0.8),
+            (Toll, 0, 0, 0.0, 0.4),
             (Harp, 1, 0, 0.15, 0.5),
             (Harp, 3, 0, 0.26, 0.5),
             (Harp, 5, 0, 0.37, 0.5),
@@ -221,8 +215,7 @@ impl Band {
             next: None,
             at: 0.0,
             heard: VecDeque::new(),
-            danger: 0.0,
-            moved: 0.0,
+            depth: 0.0,
             room: 0,
             on: false,
             turn: 0,
@@ -245,7 +238,6 @@ impl Band {
             self.next = None;
             self.heard.clear();
             self.at = now + 0.4;
-            self.moved = now;
         }
         wasm_bindgen_futures::spawn_local(async move {
             if !on {
@@ -276,11 +268,9 @@ impl Band {
     /// and hands a bar over shortly before it starts.
     fn conduct(&mut self) -> Result<(), JsValue> {
         let now = self.context.current_time();
-        let calm = ((now - self.moved - CALM) / 20.0).clamp(0.0, 1.0);
-        let heat = self.danger * (1.0 - calm);
         let bar = match self.next.take() {
             Some(bar) => bar,
-            None => self.piece.bar(heat),
+            None => self.piece.bar(self.depth),
         };
         let missing = bar
             .notes
@@ -297,7 +287,7 @@ impl Band {
             return Ok(());
         }
         let start = self.at.max(now + 0.03);
-        let beat = 60.0 / tempo(heat);
+        let beat = 60.0 / TEMPO;
         for note in &bar.notes {
             let at = start + note.at * beat;
             self.play(note.voice, note.pitch, at, note.loud, note.side)?;

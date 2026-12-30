@@ -19,6 +19,6 @@ https://www.youtube.com/watch?v=xUHQ2ybTejU
 | Augmentation | takes twice as long |
 | Crab | starts at the end |
 
-There is a fifth. In the canon *per tonos* each repeat ends one tone higher than it began, and after six of them you are back where you started, only an octave too high. The music on the home page does this the other way round: each round starts a third lower, and after three of them you are back in the first key[^shepard].
+There is a fifth. In the canon *per tonos* each repeat ends one tone higher than it began, and after six of them you are back where you started, only an octave too high. The music on the home page does the same in larger steps: each round starts a third higher, and after three of them it is back in the first key, and no octave higher[^shepard].
 
-[^shepard]: It cheats: one of the three steps goes up instead. In 1964 Roger Shepard found a way to hide even that. In his scale each voice fades out before it reaches the bottom, and another has already come in at the top.
+[^shepard]: It cheats: one of the three steps goes down instead. In 1964 Roger Shepard found a way to hide even that. In his scale each voice fades out before it reaches the top, and another has already come in at the bottom.

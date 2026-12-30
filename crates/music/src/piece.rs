@@ -1,38 +1,34 @@
 //! The composer.
 //!
-//! A wheel that turns. A bar has seven steps, and the harp walks through them
-//! as one draws a star with seven points: always three ahead, until every point
-//! was touched once. Above it goes a slow tune in a bright mode. Each round
-//! starts a major third lower than the one before, and behind the third door is
-//! the first key again. Every fourth round a bell plays the tune backwards
-//! against itself, as a crab canon.
+//! Music for a room in which nothing is about to happen. There is no beat that
+//! one could count: a harp lets a few notes fall, slower and slower, and waits. A
+//! tune of a dozen notes comes back every other time, and leaves whole bars empty.
+//! Nothing here ever gets faster, louder or denser, however deep the visitor
+//! falls. Only the voice of the tune changes, from glass to people.
 //!
-//! `heat`, from 0 to 1, says how deep the visitor has fallen.
+//! Each round starts a major third higher than the one before, and the third step
+//! leads to the first key again.
 
 use crate::{Dice, Voice};
 
-/// A rest.
-const R: i8 = -99;
 /// Everything is written in half steps above this D.
 const HOME: i32 = 50;
-/// Steps in a bar. Two of them are one beat.
-const POINTS: usize = 7;
-/// Three thirds make an octave, so the way down leads back to the start.
-const KEYS: [i32; 3] = [0, -4, 4];
+/// Three thirds make an octave, so the way up leads back to the start.
+const KEYS: [i32; 3] = [0, 4, -4];
+const BEATS: f64 = 4.0;
+/// Beats per minute, slower than a heart at rest.
+pub const TEMPO: f64 = 50.0;
 
-/// Two bars open, two bars look around.
-const TUNE: [[i8; POINTS]; 4] = [
-    [7, R, 11, R, 14, R, R],
-    [12, R, 9, R, 6, R, R],
-    [7, R, 9, R, 11, R, 16],
-    [14, R, 12, R, 9, R, R],
-];
-/// The light changes, and the last two notes already belong to the next key.
-const ANSWER: [[i8; POINTS]; 4] = [
-    [15, R, 12, R, 7, R, R],
-    [14, R, 9, R, 5, R, 9],
-    [11, R, R, R, 7, R, 6],
-    [8, R, 10, R, R, R, R],
+/// When, in beats, and which note. None of them is on a grid.
+const TUNE: [&[(f64, i32)]; 8] = [
+    &[(0.3, 7), (1.6, 11), (2.5, 14)],
+    &[(0.2, 12), (2.2, 9)],
+    &[],
+    &[(0.4, 14), (1.3, 12), (2.9, 9)],
+    &[(0.2, 15), (2.4, 12)],
+    &[(0.5, 14), (1.7, 9)],
+    &[(0.2, 11), (2.1, 7)],
+    &[],
 ];
 /// The chord under each of the eight bars, the note of the bass first.
 const CHORDS: [[i8; 4]; 8] = [
@@ -66,11 +62,6 @@ pub struct Bar {
     pub notes: Vec<Note>,
 }
 
-/// Beats per minute.
-pub fn tempo(heat: f64) -> f64 {
-    66.0 + 36.0 * heat.clamp(0.0, 1.0)
-}
-
 pub struct Piece {
     round: usize,
     bar: usize,
@@ -92,36 +83,36 @@ impl Piece {
         }
     }
 
-    /// Writes the next bar.
-    pub fn bar(&mut self, heat: f64) -> Bar {
-        let heat = heat.clamp(0.0, 1.0);
-        let bar = self.bar;
-        // Between two rounds the wheel turns alone. The deeper, the shorter.
-        let pause = if heat < 0.5 { 2 } else { 1 };
-        // It already does so in the key of the round that comes next.
-        let key = KEYS[(self.round + usize::from(bar >= 8)) % KEYS.len()];
-        let chord = CHORDS[if bar < 8 { bar } else { 0 }];
+    /// Writes the next bar. `depth`, from 0 to 1, says how far the visitor has
+    /// fallen.
+    pub fn bar(&mut self, depth: f64) -> Bar {
+        let (round, bar) = (self.round, self.bar);
+        let key = KEYS[round % KEYS.len()];
+        let chord = CHORDS[bar];
         let mut page = Page {
             notes: Vec::new(),
             dice: self.dice.clone(),
             key,
         };
-
-        page.air(bar, &chord, heat);
-        page.star(bar, &chord, heat);
-        if bar < 8 {
-            page.tune(self.round, bar, heat);
+        // The first round is only the room, so that the tune is a surprise.
+        let sung = round % 2 == 1;
+        page.air(&chord);
+        page.harp(bar, &chord, sung);
+        if sung {
+            let voice = if depth > 0.5 {
+                Voice::Choir
+            } else {
+                Voice::Glass
+            };
+            page.tune(bar, voice);
         }
         let Page { notes, dice, .. } = page;
         self.dice = dice;
 
-        self.bar += 1;
-        if self.bar >= 8 + pause {
-            self.bar = 0;
-            self.round += 1;
-        }
+        self.bar = (bar + 1) % CHORDS.len();
+        self.round += usize::from(self.bar == 0);
         Bar {
-            beats: POINTS as f64 / 2.0,
+            beats: BEATS,
             scale: scale(&chord).map(|step| HOME + key + 12 + step),
             notes,
         }
@@ -150,112 +141,63 @@ struct Page {
 
 impl Page {
     fn put(&mut self, at: f64, voice: Voice, step: i32, loud: f64, side: f64) {
-        // Nobody plays exactly on the beat or twice the same.
-        let late = self.dice.roll() * 0.02;
-        let loud = loud * (0.85 + 0.3 * self.dice.roll());
+        // Nobody plays the same twice.
+        let late = self.dice.roll() * 0.12;
+        let loud = loud * (0.9 + 0.2 * self.dice.roll());
         self.notes.push(Note {
             at: at + late,
             voice,
             pitch: HOME + self.key + step,
-            loud: loud.min(1.0),
+            loud,
             side,
         });
     }
 
-    /// The room itself: held notes, and a spark now and then.
-    fn air(&mut self, bar: usize, chord: &[i8; 4], heat: f64) {
+    /// The room itself: held notes, and a drop now and then.
+    fn air(&mut self, chord: &[i8; 4]) {
         for (i, step) in chord[..3].iter().enumerate() {
             let side = i as f64 * 0.6 - 0.6;
-            let step = i32::from(*step);
-            self.put(0.0, Voice::Strings, step, 0.34 + 0.16 * heat, side);
+            // One after another, or the chords would come like a tide table.
+            let at = self.dice.roll() * 0.9;
+            self.put(at, Voice::Strings, i32::from(*step), 0.4, side);
         }
-        if bar >= 8 || self.dice.roll() < 0.25 {
+        if self.dice.roll() < 0.3 {
             let step = chord[(self.dice.roll() * 3.99) as usize];
-            let at = (self.dice.roll() * 6.99).floor() / 2.0;
+            let at = 0.5 + self.dice.roll() * 3.0;
             let side = self.dice.noise() * 0.9;
-            self.put(at, Voice::Bell, i32::from(step) + 24, 0.2, side);
-        }
-        // Something large has gone round once.
-        if bar == 0 || (bar == 4 && heat > 0.5) {
-            let low = i32::from(chord[0]) - 12;
-            self.put(0.0, Voice::Toll, low, 0.45 + 0.3 * heat, 0.0);
-        }
-        if bar == 8 {
-            self.put(1.0, Voice::Choir, 7, 0.4, 0.5);
-            self.put(1.0, Voice::Choir, 14, 0.3, -0.5);
+            self.put(at, Voice::Bell, i32::from(step) + 24, 0.18, side);
         }
     }
 
-    /// The harp, and the wheel work behind it.
-    fn star(&mut self, bar: usize, chord: &[i8; 4], heat: f64) {
-        let ring = scale(chord);
-        let low = i32::from(chord[0]);
-        self.put(0.0, Voice::Harp, low - 12, 0.55, -0.1);
-        if heat > 0.2 && bar < 8 {
-            self.put(2.0, Voice::Harp, low, 0.36, -0.1);
-        }
-        for i in 0..POINTS {
-            let point = i * 3 % POINTS;
-            let at = i as f64 / 2.0;
-            // The first point rests on the bass. A calm wheel skips two more.
-            let skipped = i == 0 || (heat < 0.15 && (i == 3 || i == 6));
-            if !skipped {
-                let loud = if i % 2 == 0 { 0.32 } else { 0.25 };
-                let side = point as f64 / 6.0 - 0.5;
-                self.put(at, Voice::Harp, ring[point], loud + 0.08 * heat, side);
-            }
-            // Deeper down a second star turns against the first.
-            if heat > 0.6 && bar < 8 {
-                let back = ring[(POINTS - point) % POINTS];
-                self.put(at + 0.25, Voice::Harp, back + 12, 0.2, 0.6);
-            }
-            if heat > 0.4 {
-                let loud = if [0, 2, 4].contains(&i) { 0.2 } else { 0.1 };
-                self.put(at, Voice::Tick, 36 + (i as i32 % 2) * 5, loud, -0.6);
-            }
-        }
-    }
-
-    fn tune(&mut self, round: usize, bar: usize, heat: f64) {
-        let (lead, side) = match round % 4 {
-            0 | 3 => (Voice::Glass, -0.2),
-            1 => (Voice::Choir, 0.2),
-            _ => (Voice::Bell, -0.2),
+    /// Four notes upwards, each later and softer than one expects.
+    fn harp(&mut self, bar: usize, chord: &[i8; 4], sung: bool) {
+        // Under the tune it only fills the gaps.
+        let plays = if sung {
+            bar == 2 || bar == 7
+        } else {
+            [0, 1, 3, 4, 6].contains(&bar)
         };
-        let line = if bar < 4 { TUNE[bar] } else { ANSWER[bar - 4] };
-        for (i, step) in line.into_iter().enumerate().filter(|(_, s)| *s != R) {
-            let (at, step) = (i as f64 / 2.0, i32::from(step));
-            // The first note of a gesture leans.
-            let loud = if i == 0 { 0.72 } else { 0.58 };
-            // Voices sing where voices can.
-            let up = if lead == Voice::Choir { 0 } else { 12 };
-            self.put(at, lead, step + up, loud, side);
-            if bar >= 4 && lead != Voice::Bell {
-                self.put(at, Voice::Bell, step + 12, 0.3, 0.45);
-            }
-            if heat > 0.7 && lead != Voice::Choir && i % 4 == 0 {
-                self.put(at, Voice::Choir, step, 0.42, 0.4);
-            }
+        if !plays {
+            return;
         }
-        // The crab: from the last note to the first.
-        if round % 4 == 3 && bar < 4 {
-            for (i, step) in TUNE[3 - bar].into_iter().rev().enumerate() {
-                if step != R {
-                    // Bent to the chord, or the two would quarrel.
-                    let step = nearest(&CHORDS[bar], i32::from(step));
-                    self.put(i as f64 / 2.0, Voice::Bell, step + 24, 0.3, 0.6);
-                }
-            }
+        let tones = scale(chord);
+        let first = (self.dice.roll() * 2.99) as usize;
+        let start = 0.2 + self.dice.roll() * 0.7;
+        let slow = 0.8 + self.dice.roll() * 0.6;
+        for (i, at) in [0.0, 0.42, 0.98, 1.75].into_iter().enumerate() {
+            let loud = 0.36 - 0.05 * i as f64;
+            let side = i as f64 * 0.25 - 0.4;
+            self.put(start + at * slow, Voice::Harp, tones[first + i], loud, side);
         }
     }
-}
 
-/// The note of the chord, in any octave, that is closest to `step`.
-fn nearest(chord: &[i8; 4], step: i32) -> i32 {
-    (step - 6..=step + 6)
-        .filter(|s| chord.iter().any(|c| (s - i32::from(*c)) % 12 == 0))
-        .min_by_key(|s| (s - step).abs())
-        .unwrap_or(step)
+    fn tune(&mut self, bar: usize, voice: Voice) {
+        // People sing where people can.
+        let up = if voice == Voice::Choir { 0 } else { 12 };
+        for (at, step) in TUNE[bar] {
+            self.put(*at, voice, step + up, 0.5, -0.15);
+        }
+    }
 }
 
 #[cfg(test)]
@@ -263,23 +205,29 @@ mod tests {
     use super::*;
 
     #[test]
-    fn it_grows_with_the_depth_and_never_ends() {
-        let count = |heat| {
-            let mut piece = Piece::new();
-            (0..200).map(|_| piece.bar(heat).notes.len()).sum::<usize>()
-        };
-        assert!(count(0.0) * 2 < count(1.0));
-        assert!(tempo(0.0) < tempo(1.0));
+    fn three_keys_lead_home() {
+        for i in 0..KEYS.len() {
+            let up = KEYS[(i + 1) % KEYS.len()] - KEYS[i];
+            assert_eq!(up.rem_euclid(12), 4);
+        }
     }
 
+    /// It once did, and it felt like a countdown.
     #[test]
-    fn the_harp_touches_every_point_and_three_keys_lead_home() {
-        let mut points: Vec<_> = (0..POINTS).map(|i| i * 3 % POINTS).collect();
-        points.sort_unstable();
-        assert!(points.into_iter().eq(0..POINTS));
-        for i in 0..KEYS.len() {
-            let down = KEYS[i] - KEYS[(i + 1) % KEYS.len()];
-            assert_eq!(down.rem_euclid(12), 4);
+    fn it_never_gets_denser_or_louder() {
+        let weigh = |depth| {
+            let mut piece = Piece::new();
+            let round = |piece: &mut Piece| {
+                let notes: Vec<Note> = (0..16).flat_map(|_| piece.bar(depth).notes).collect();
+                (notes.len(), notes.iter().map(|n| n.loud).sum::<f64>())
+            };
+            (0..12).map(|_| round(&mut piece)).collect::<Vec<_>>()
+        };
+        let (top, bottom) = (weigh(0.0), weigh(1.0));
+        assert_eq!(top, bottom);
+        for (count, loud) in top {
+            assert!((70..125).contains(&count), "{count}");
+            assert!((25.0..46.0).contains(&loud), "{loud}");
         }
     }
 
@@ -289,9 +237,10 @@ mod tests {
         for n in 0..200 {
             let bar = piece.bar(f64::from(n % 11) / 10.0);
             for note in bar.notes {
-                assert!(note.at >= 0.0 && note.at < bar.beats + 0.05, "{note:?}");
+                assert!(note.at >= 0.0 && note.at < bar.beats, "{note:?}");
                 assert!((26..=96).contains(&note.pitch), "{note:?}");
-                assert!(note.loud > 0.0 && note.side.abs() <= 1.0, "{note:?}");
+                assert!(note.loud > 0.0 && note.loud < 0.6, "{note:?}");
+                assert!(note.side.abs() <= 1.0, "{note:?}");
             }
             assert!(bar.scale.is_sorted());
         }
