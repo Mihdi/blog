@@ -187,6 +187,7 @@ pub fn mural(card: &ArticleCard, eager: bool) -> Markup {
     match &card.cover {
         Some(cover) => html! {
             (render::picture(cover, "(min-width: 60rem) 56vw, 100vw", "mural-photo", eager))
+            (icons::keepsakes())
             (icons::floater())
         },
         None => raw(art::mural(card.seq.unsigned_abs())),

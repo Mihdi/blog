@@ -96,6 +96,7 @@ pub async fn about(visit: Visit) -> Response {
             div.reflections aria-hidden="true" {
                 @for i in 0..9 { span style=(format!("--i:{i}")) { (title) } }
             }
+            (raw(art::keepsakes::aqueduct()))
             h1.title style=(measure(title)) { (title) }
             div.prose { (render::document(&doc, t)) }
         }
@@ -168,6 +169,7 @@ fn letter(visit: &Visit, form: &Contact, outcome: Option<&str>) -> Markup {
                 div.mural.circle aria-hidden="true" { (raw(art::threshold())) }
                 form.letter method="post" action=(format!("/{}/contact", t.lang)) {
                     (icons::reader())
+                    (icons::postage())
                     p.line {
                         label for="name" { (t.get("contact.name")) }
                         input #name name="name" required maxlength="120" autocomplete="name" value=(form.name);

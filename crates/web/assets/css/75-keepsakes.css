@@ -1,0 +1,36 @@
+/* Things from France and Tunisia, drawn in crates/art/src/keepsakes.rs. They
+   are only there to be seen: nothing moves, and no click ever lands on them. */
+
+@layer plan {
+  .keepsake, .aqueduct, .postages { pointer-events: none; }
+  .keepsake .blank, .aqueduct .blank { fill: var(--wall); }
+  .keepsake .paint { fill: var(--accent); }
+
+  /* In front of a photograph, which is dark in both lights. */
+  .mural > .keepsake { color: light-dark(var(--wall), var(--wall-ink)); }
+  .mural > .keepsake .blank { fill: light-dark(var(--wall-ink), var(--wall)); }
+  .mural > .keepsake .paint { fill: currentColor; }
+  .mural > .keepsake { position: absolute; z-index: 1; width: clamp(5.5rem, 11vw, 10rem); height: auto; }
+  .mural > .hangs { inset-block-start: 0; inset-inline-start: 7%; }
+  .mural > .stands { inset-block-end: 3.6rem; inset-inline-end: 2.6%; }
+  .chamber .mural > .keepsake { display: none; }
+
+  /* on the letter */
+  .postages { position: absolute; inset-block-start: -1.7rem; inset-inline-end: 1.4rem; display: flex; }
+  .postage { width: 4.4rem; rotate: 5deg; }
+  .postage + .postage { rotate: -4deg; margin-inline-start: -.35rem; }
+  .postage .blank { fill: var(--paper); }
+  .postage .paint { fill: var(--house); }
+
+  /* behind the page about the author */
+  .aqueduct {
+    position: fixed; inset: auto 0 0; width: 100%; height: clamp(9rem, 22vw, 34svh);
+    color: var(--wall-ink); opacity: .26;
+  }
+  @media (max-width: 60rem) {
+    .aqueduct { opacity: .15; }
+    .postages { inset-block-start: -1.1rem; inset-inline-end: .8rem; }
+    .postage { width: 3.5rem; }
+  }
+  .circle .keepsake { display: none; }
+}

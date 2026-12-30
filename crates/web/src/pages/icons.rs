@@ -53,6 +53,18 @@ pub fn floater() -> Markup {
     html! { span.floater aria-hidden="true" { (raw(art::portrait(art::CRYSTAL))) } }
 }
 
+/// Hang and stand in rooms with a photograph. Drawn walls have their own.
+pub fn keepsakes() -> Markup {
+    use art::keepsakes::{alone, cage, metro};
+    html! { (raw(alone("hangs", &cage()))) (raw(alone("stands", &metro()))) }
+}
+
+/// What it costs to send a letter over the Mediterranean, in both directions.
+pub fn postage() -> Markup {
+    use art::keepsakes::{khomsa, postage, tower};
+    html! { div.postages aria-hidden="true" { (raw(postage(&khomsa()))) (raw(postage(&tower()))) } }
+}
+
 /// They walk on top of the door that leads to their room.
 pub fn sitters() -> Markup {
     html! {
