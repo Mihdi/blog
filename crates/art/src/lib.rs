@@ -7,7 +7,10 @@
 //! of `currentColor`, so it takes the ink of the room it hangs in. They return
 //! SVG markup without any text or script.
 //!
-//! Somebody lives in every mural, but never many. What moves has a class (`tide`, `turn`,
+//! They are also blueprints: squared paper, centre lines, measures, and a stamp
+//! with the number of the sheet. The measures are right as well.
+//!
+//! Somebody lives in every mural. What moves has a class (`tide`, `turn`,
 //! `flip`, `glow`, or `critter` for the inhabitants) and the style sheet of
 //! the site moves it; without one, the inhabitants are simply not at home.
 
@@ -51,29 +54,41 @@ impl Dice {
 /// The mural of article number `seed`.
 pub fn mural(seed: u64) -> String {
     let mut dice = Dice(seed.wrapping_mul(0x5851_F42D_4C95_7F2D));
-    let body = match seed % 8 {
-        0 => circle(&mut dice),
-        1 => phases(&mut dice),
-        2 => crystal(&mut dice),
-        3 => astrolabe(&mut dice),
-        4 => kamea(&mut dice),
-        5 => rule(&mut dice),
-        6 => seal(&mut dice),
-        _ => gates(&mut dice),
+    let (name, body) = match seed % 9 {
+        0 => ("circle", circle(&mut dice)),
+        1 => ("crystal", crystal(&mut dice)),
+        2 => ("gates", gates(&mut dice)),
+        3 => ("rule", rule(&mut dice)),
+        4 => ("kamea", kamea(&mut dice)),
+        5 => ("portals", portals(&mut dice)),
+        6 => ("seal", seal(&mut dice)),
+        7 => ("astrolabe", astrolabe(&mut dice)),
+        _ => ("phases", phases(&mut dice)),
     };
-    frame(&(body + &eyes(&mut dice)))
+    // Some are full already, and one is a plan from the start.
+    let paper = match name {
+        "crystal" | "kamea" | "portals" | "rule" => String::new(),
+        _ => sheet(),
+    };
+    let size = match name {
+        "circle" => 5.0,
+        "portals" => 4.0,
+        _ => 7.0,
+    };
+    let stamp = stamp(seed, size);
+    frame(name, &(paper + &body + &stamp + &eyes(&mut dice)))
 }
 
 /// The circle that the whole house hangs in.
 pub fn threshold() -> String {
     let mut dice = Dice(602);
-    let body = circle(&mut dice);
-    frame(&(body + &eyes(&mut dice)))
+    let body = sheet() + &circle(&mut dice);
+    frame("circle", &(body + &stamp(0, 5.0) + &eyes(&mut dice)))
 }
 
-fn frame(body: &str) -> String {
+fn frame(name: &str, body: &str) -> String {
     format!(
-        "<svg class=\"mural-art\" viewBox=\"0 0 {W} {H}\" preserveAspectRatio=\"xMidYMid slice\" \
+        "<svg class=\"mural-art\" data-wall=\"{name}\" viewBox=\"0 0 {W} {H}\" preserveAspectRatio=\"xMidYMid slice\" \
          fill=\"none\" stroke=\"currentColor\" aria-hidden=\"true\" focusable=\"false\">{body}</svg>"
     )
 }
@@ -187,9 +202,17 @@ fn circle(dice: &mut Dice) -> String {
         out,
         "<g class=\"life\" transform=\"translate(600 600)\">{lit}\
          <g class=\"critter k{LARGE} leads round\">{}</g>\
-         <g class=\"critter k{SMALL} follows round\">{}</g></g>",
+         <g class=\"critter k{SMALL} follows round\">{}</g></g>{}",
         sprayed(LARGE, 10),
-        sprayed(SMALL, 10)
+        sprayed(SMALL, 10),
+        // Others live between the lines, and go the other way.
+        inhabitants(
+            &round(372.0, false),
+            72,
+            0.7,
+            &[(CORNER, 6), (GAP, 40), (SPARK, 44)],
+            8
+        )
     );
     out
 }
@@ -256,7 +279,13 @@ fn phases(dice: &mut Dice) -> String {
         size * 4.0,
         size * 5.0
     );
-    out + &inhabitants(&way, 60, 0.55, &[(LARGE, 22), (SMALL, 18)], 9)
+    out + &inhabitants(
+        &way,
+        60,
+        0.55,
+        &[(LARGE, 22), (SMALL, 18), (SMALL, 16), (GAP, 48)],
+        9,
+    )
 }
 
 /// Penrose's rhombs around one star. They fill any wall, have five directions,
@@ -349,7 +378,17 @@ fn crystal(dice: &mut Dice) -> String {
         steps += 1;
     }
     debug_assert!(edge > 10.0);
-    out + &inhabitants(&way, steps * 3, 0.4, &[(CRYSTAL, 9)], 8)
+    out + &inhabitants(
+        &way,
+        steps * 3,
+        0.4,
+        &[
+            (CRYSTAL, 9),
+            (CORNER, steps * 3 / 2),
+            (SMALL, steps * 3 / 2 - 5),
+        ],
+        8,
+    )
 }
 
 struct Tile {
@@ -518,7 +557,7 @@ fn astrolabe(dice: &mut Dice) -> String {
             ),
             96,
             0.6,
-            &[(CORNER, 30)],
+            &[(CORNER, 30), (SMALL, 26), (CRYSTAL, 78)],
             9
         )
     )
@@ -563,10 +602,12 @@ fn kamea(dice: &mut Dice) -> String {
     let turn = dice.below(4) * 90;
     let (first, last) = (at[0], at[n * n - 1]);
     let steps = n * n * 6;
-    let procession: Vec<_> = [40, 41, 42, 43, 44].map(|ahead| (SMALL, ahead)).to_vec();
+    let procession: Vec<_> = [40, 41, 42, 43, 44, 45, 150, 151, 152, 260]
+        .map(|ahead| (SMALL, ahead))
+        .to_vec();
     format!(
         "<g transform=\"rotate({turn} 600 600)\">\
-         <path stroke-width=\"1\" d=\"{grid}\"/><g stroke-width=\"2\">{rings}</g>\
+         <path data-n=\"{n}\" stroke-width=\"1\" d=\"{grid}\"/><g stroke-width=\"2\">{rings}</g>\
          <path stroke-width=\"{}\" stroke-linejoin=\"round\" stroke-linecap=\"round\" d=\"{path}\"/>\
          <circle fill=\"currentColor\" cx=\"{:.0}\" cy=\"{:.0}\" r=\"20\"/>\
          <circle fill=\"currentColor\" cx=\"{:.0}\" cy=\"{:.0}\" r=\"20\"/></g>\
@@ -637,7 +678,13 @@ fn rule(dice: &mut Dice) -> String {
     }
     let steps = 2 * (peak as usize + 2);
     format!("<path stroke=\"none\" fill=\"currentColor\" d=\"{path}\"/>")
-        + &inhabitants(&way, steps, 0.9, &[(SMALL, 12)], 11)
+        + &inhabitants(
+            &way,
+            steps,
+            0.9,
+            &[(SMALL, 12), (SMALL, 14), (LARGE, steps / 2 + 12)],
+            9,
+        )
 }
 
 /// A star whose heart is a star whose heart is a star.
@@ -684,7 +731,7 @@ fn seal(dice: &mut Dice) -> String {
             ),
             72,
             0.6,
-            &[(GAP, 20)],
+            &[(GAP, 20), (LARGE, 50), (SMALL, 46)],
             9,
         )
 }
@@ -728,14 +775,15 @@ fn gates(dice: &mut Dice) -> String {
                         );
                     }
                 }
-                if k == 10 {
-                    let sign = sign(dice, 6);
+                if k == 7 {
+                    // Lit from behind, and two dark squares in it.
+                    let eyes = "M-25 -15h15v28h-15zM10 -15h15v28h-15z";
                     let _ = write!(
                         glows,
                         "<g class=\"glow\" style=\"--i:{}\"><path d=\"{gate}\"/>\
-                         <g transform=\"translate({x:.0} {:.0})\"><path class=\"look\" d=\"{sign}\"/></g></g>",
+                         <g transform=\"translate({x:.0} {:.0})\"><path class=\"look\" d=\"{eyes}\"/></g></g>",
                         row * cols + col,
-                        spring + 8.0
+                        spring + 16.0
                     );
                 }
             }
@@ -750,18 +798,286 @@ fn gates(dice: &mut Dice) -> String {
     )
 }
 
-/// One pair of eyes somewhere in the pattern, closed most of the time. More of
-/// them would be a crowd, and nobody wonders about a crowd. The middle stays
-/// free for the next door.
+/// Two pairs of eyes somewhere in the pattern, closed most of the time and
+/// hardly ever open together. The middle stays free for the next door.
 fn eyes(dice: &mut Dice) -> String {
-    let (x, y) = polar(420.0 + dice.unit() * 90.0, dice.unit() * TAU);
+    let first = dice.unit() * TAU;
+    [(first, 0), (first + 2.4, 1)]
+        .map(|(angle, i)| {
+            let (x, y) = polar(420.0 + dice.unit() * 90.0, angle);
+            format!(
+                "<g class=\"life\"><g transform=\"translate({:.0} {:.0})\">\
+                 <g class=\"critter k{TWO} peek\" style=\"--i:{i}\">{}</g></g></g>",
+                MID + x,
+                MID + y,
+                being(TWO, 9)
+            )
+        })
+        .concat()
+}
+
+/// Once around the middle, for `inhabitants`.
+fn round(r: f64, clockwise: bool) -> String {
+    let sweep = u8::from(clockwise);
+    let (left, right) = (MID - r, MID + r);
     format!(
-        "<g class=\"life\"><g transform=\"translate({:.0} {:.0})\">\
-         <g class=\"critter k{TWO} peek\">{}</g></g></g>",
-        MID + x,
-        MID + y,
-        being(TWO, 9)
+        "M{left:.0} 600A{r:.0} {r:.0} 0 0 {sweep} {right:.0} 600A{r:.0} {r:.0} 0 0 {sweep} {left:.0} 600"
     )
+}
+
+/// Two holes in one wall. Whoever goes in at the bottom comes out at the top,
+/// falls down, and is on the way to the bottom one again: a loop that never
+/// goes up. It is drawn as an engineer would, cut open and with its measures.
+fn portals(dice: &mut Dice) -> String {
+    const LEFT: f64 = 170.0;
+    const RIGHT: f64 = 1050.0;
+    let ledge = 220.0 + 10.0 * dice.below(4) as f64;
+    let floor = 1000.0 - 10.0 * dice.below(4) as f64;
+    let edge = 860.0;
+    let shelf = 610.0;
+    let mut hatch = String::new();
+    let mut walls = String::new();
+    for (x, y, w, h) in [
+        (-300.0, -20.0, LEFT + 300.0, H + 40.0),
+        (LEFT, -20.0, RIGHT - LEFT, 80.0),
+        (RIGHT, -20.0, 450.0, H + 40.0),
+        (LEFT, floor, RIGHT - LEFT, H + 20.0 - floor),
+        (LEFT, ledge, edge - LEFT, 34.0),
+        (LEFT, shelf, 150.0, 26.0),
+        (RIGHT - 110.0, shelf + 40.0, 110.0, 26.0),
+    ] {
+        hatching(&mut hatch, x, y, w, h);
+    }
+    // The outline of the room, once around, and the things that stand in it.
+    let _ = write!(
+        walls,
+        "M{LEFT} 60H{RIGHT}V{0}h-110v26h110V{floor}H{LEFT}V{1}h150v-26h-150V{2}H{edge}v-34H{LEFT}Z",
+        shelf + 40.0,
+        shelf + 26.0,
+        ledge + 34.0
+    );
+    // Where somebody falls, with the way they fly at every moment.
+    let land = 975.0;
+    let mut flight = String::new();
+    let mut arrows = String::new();
+    let fall = |t: f64| {
+        (
+            edge + (land - edge) * t,
+            ledge - 36.0 + (floor - ledge) * t * t,
+        )
+    };
+    for i in 0..=20 {
+        let p = fall(f64::from(i) / 20.0);
+        let _ = write!(
+            flight,
+            "{}{:.0} {:.0}",
+            if i == 0 { "M" } else { "L" },
+            p.0,
+            p.1
+        );
+    }
+    for i in 1..5 {
+        let p = fall(f64::from(i) / 5.0);
+        arrow(&mut arrows, p, (p.0, p.1 + 18.0 * f64::from(i)));
+        arrow(&mut arrows, p, (p.0 + 34.0, p.1));
+    }
+    let mut out = sheet();
+    let _ = write!(
+        out,
+        "<path stroke-width=\"1.6\" d=\"{hatch}\"/><path stroke-width=\"5\" stroke-linejoin=\"round\" d=\"{walls}\"/>\
+         <path stroke-width=\"3\" stroke-dasharray=\"14 10\" d=\"{flight}\"/><path stroke-width=\"2\" d=\"{arrows}\"/>"
+    );
+    out += &measure((LEFT, ledge + 100.0), (edge, ledge + 100.0));
+    out += &measure((RIGHT - 34.0, 60.0), (RIGHT - 34.0, shelf + 40.0));
+    out += &measure((LEFT + 40.0, ledge + 34.0), (LEFT + 40.0, shelf));
+    // A detail, ten times as large: how to build one of the inhabitants.
+    let (x, y, r) = (LEFT + 150.0, 800.0, 112.0);
+    let mut cells = String::new();
+    for i in 0..=7 {
+        let k = f64::from(i) * 20.0 - 70.0;
+        line(&mut cells, (x + k, y - 70.0), (x + k, y + 70.0));
+        line(&mut cells, (x - 70.0, y + k), (x + 70.0, y + k));
+    }
+    let _ = write!(
+        out,
+        "<g stroke-width=\"3\"><circle cx=\"{x}\" cy=\"{y}\" r=\"{r}\"/>\
+         <path d=\"M{0:.0} {1:.0}L{2:.0} {3:.0}\"/></g><path stroke-width=\"1.4\" d=\"{cells}\"/>\
+         <g transform=\"translate({x} {y})\" fill=\"currentColor\" stroke=\"none\">{4}</g>",
+        x + 79.0,
+        y + 79.0,
+        x + 150.0,
+        floor - 8.0,
+        plan_of(LARGE, 20)
+    );
+    // A wheel that lifts nothing, and its teeth.
+    let _ = write!(
+        out,
+        "<g transform=\"translate({:.0} {:.0})\" stroke-width=\"3\">{}{}<g class=\"turn\" style=\"--t:60s;--n:120\">{}{}\
+         <path d=\"M-58 0H58M0 -58V58\"/></g></g>",
+        880.0,
+        floor - 96.0,
+        ring(14.0),
+        ring(62.0),
+        ticks(78.0, 22.0, 18, 14.0),
+        ring(68.0)
+    );
+    let way = format!(
+        "M{LEFT} {0:.0}H{edge}Q{land} {0:.0} {land} {1:.0}H{LEFT}",
+        ledge - 36.0,
+        floor - 36.0
+    );
+    let hole = |class: &str, y: f64| {
+        format!(
+            "<g class=\"portal {class}\"><ellipse cx=\"{LEFT}\" cy=\"{y:.0}\" rx=\"17\" ry=\"62\"/>\
+             <ellipse cx=\"{LEFT}\" cy=\"{y:.0}\" rx=\"30\" ry=\"76\"/></g>"
+        )
+    };
+    out + "<g class=\"life\">"
+        + &hole("out", ledge - 58.0)
+        + &hole("in", floor - 58.0)
+        + "</g>"
+        + &inhabitants(
+            &way,
+            76,
+            0.45,
+            &[(LARGE, 4), (SMALL, 1), (SMALL, 71), (CORNER, 38)],
+            9,
+        )
+        + &inhabitants(
+            &format!("M{0} {1}H{2}H{0}", LEFT + 30.0, shelf - 32.0, LEFT + 120.0),
+            10,
+            1.1,
+            &[(GAP, 3)],
+            8,
+        )
+}
+
+/// Lines at half a right angle: here the drawing cuts through something solid.
+fn hatching(path: &mut String, x: f64, y: f64, w: f64, h: f64) {
+    const GAP: f64 = 16.0;
+    // Every line has x + y = sum. Neighbours use the same lines, so they join.
+    let mut sum = ((x + y) / GAP).ceil() * GAP;
+    while sum < x + w + y + h {
+        let from = (sum - y - h).max(x);
+        let to = (sum - y).min(x + w);
+        line(path, (from, sum - from), (to, sum - to));
+        sum += GAP;
+    }
+}
+
+fn arrow(path: &mut String, from: Point, to: Point) {
+    line(path, from, to);
+    let back = (from.1 - to.1).atan2(from.0 - to.0);
+    for side in [-0.4, 0.4] {
+        let (x, y) = polar(13.0, back + side);
+        line(path, to, (to.0 + x, to.1 + y));
+    }
+}
+
+/// How far it is from one point to another, in the way of engineers. Only for
+/// lines along the edges of the sheet.
+fn measure(a: Point, b: Point) -> String {
+    let flat = a.1 == b.1;
+    let middle = lerp(a, b, 0.5);
+    let mut path = String::new();
+    arrow(&mut path, middle, a);
+    arrow(&mut path, middle, b);
+    for p in [a, b] {
+        let (x, y) = if flat { (0.0, 16.0) } else { (16.0, 0.0) };
+        line(&mut path, (p.0 - x, p.1 - y), (p.0 + x, p.1 + y));
+    }
+    let long = (a.0 - b.0).hypot(a.1 - b.1).round() as u64;
+    let turn = if flat { 0 } else { -90 };
+    format!(
+        "<path stroke-width=\"2\" d=\"{path}\"/><g transform=\"translate({:.0} {:.0}) rotate({turn})\">\
+         <path class=\"blank\" stroke=\"none\" d=\"M-38 -16h76v32h-76z\"/>\
+         <path stroke=\"none\" fill=\"currentColor\" d=\"{}\"/></g>",
+        middle.0,
+        middle.1,
+        number(long, 4.0)
+    )
+}
+
+/// Squared paper and its centre lines.
+fn sheet() -> String {
+    let (mut fine, mut wide) = (String::new(), String::new());
+    for i in -10..=40 {
+        let at = f64::from(i) * 40.0;
+        let path = if i % 5 == 0 { &mut wide } else { &mut fine };
+        line(path, (at, -400.0), (at, 1600.0));
+        line(path, (-400.0, at), (1600.0, at));
+    }
+    format!(
+        "<g class=\"grid\"><path stroke-width=\"1\" d=\"{fine}\"/><path stroke-width=\"2\" d=\"{wide}\"/></g>\
+         <path stroke-width=\"2\" stroke-dasharray=\"60 10 8 10\" d=\"M600 -400V1600M-400 600H1600\"/>"
+    )
+}
+
+/// What the corner of every sheet says: its number, how many of ten are done,
+/// and who has been seen there. One square of the number is `size` wide.
+fn stamp(seed: u64, size: f64) -> String {
+    let mut done = String::new();
+    let mut open = String::new();
+    for i in 0..10 {
+        let path = if i <= seed % 10 { &mut done } else { &mut open };
+        let _ = write!(path, "M{} 0h1.3v1.6h-1.3z", i as f64 * 2.0 - 10.0);
+    }
+    let who = [LARGE, SMALL, CORNER, GAP, CRYSTAL];
+    let mut seen = String::new();
+    let mut boxes = String::new();
+    for i in 0..3 {
+        let x = f64::from(i) * 6.6 - 6.6;
+        let _ = write!(boxes, "M{:.1} 3.4h6v6h-6z", x - 3.0);
+        let _ = write!(
+            seen,
+            "<g transform=\"translate({x:.1} 6.4) scale(.6)\">{}</g>",
+            plan_of(who[(seed as usize + i as usize * 2) % who.len()], 1)
+        );
+    }
+    format!(
+        "<g class=\"plate\" transform=\"translate({:.0} {:.0}) scale({size})\">\
+         <path class=\"blank\" stroke-width=\".4\" d=\"M-12 -13h24v24h-24z\"/>\
+         <g stroke=\"none\" fill=\"currentColor\"><path d=\"{}\" transform=\"translate(0 -6.2)\"/>\
+         <path d=\"{done}\"/>{seen}</g><path stroke-width=\".25\" d=\"{open}{boxes}\"/></g>",
+        1070.0 - 12.0 * size,
+        1110.0 - 11.0 * size,
+        number(seed % 100, 2.0)
+    )
+}
+
+/// The first pose of a being, for a drawing of one that is not alive.
+fn plan_of(kind: usize, size: i32) -> String {
+    let being = being(kind, size);
+    let end = being.find("/>").map_or(0, |i| i + 2);
+    being[..end].replace("class=\"pose\" ", "")
+}
+
+/// A number in the squares of the inhabitants, around the origin.
+fn number(n: u64, size: f64) -> String {
+    // Three by five, a row after the other.
+    const DIGITS: [&str; 10] = [
+        "####.##.##.####",
+        ".#.##..#..#.###",
+        "###..#####..###",
+        "###..####..####",
+        "#.##.####..#..#",
+        "####..###..####",
+        "####..####.####",
+        "###..#.#..#..#.",
+        "####.#####.####",
+        "####.####..####",
+    ];
+    let text = format!("{n:02}");
+    let left = -(text.len() as f64 * 4.0 - 1.0) / 2.0;
+    let mut path = String::new();
+    for (i, digit) in text.bytes().enumerate() {
+        for (k, _) in DIGITS[usize::from(digit - b'0')].match_indices('#') {
+            let x = (left + (i * 4 + k % 3) as f64) * size;
+            let y = ((k / 3) as f64 - 2.5) * size;
+            let _ = write!(path, "M{x:.1} {y:.1}h{size}v{size}h-{size}z");
+        }
+    }
+    path
 }
 
 /// A being, and the paint that landed next to it.
@@ -933,7 +1249,7 @@ mod tests {
 
     #[test]
     fn murals_are_stable_and_small() {
-        for seed in 0..28 {
+        for seed in 0..36 {
             let svg = mural(seed);
             assert_eq!(svg, mural(seed));
             assert!(svg.len() < 48_000, "seed {seed}: {} bytes", svg.len());

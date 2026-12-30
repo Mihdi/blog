@@ -10,62 +10,63 @@ math    = '"Libertinus Math", "STIX Two Math", math'
 
 # The page you read on.
 [colors]
-paper = { light = "#f6eedb", dark = "#15110d" }
-ink   = { light = "#261b13", dark = "#eadfc8" }
-faint = { light = "#6b5a48", dark = "#ac9c84" }
-rule  = { light = "#d8c9a9", dark = "#3a3026" }
-inset = { light = "#ece0c4", dark = "#211a14" }
+paper = { light = "#fcf6e6", dark = "#14131a" }
+ink   = { light = "#241a16", dark = "#ede6d8" }
+faint = { light = "#665a54", dark = "#aaa3a0" }
+rule  = { light = "#dfd3b8", dark = "#37343f" }
+inset = { light = "#f3ead2", dark = "#1f1d27" }
 # Always the colour of the word that leads home, and of links.
 house = { light = "#1b49c4", dark = "#8db4ff" }
 # Strings and warnings, functions and tips.
 clay  = { light = "#9a2f16", dark = "#ff9e80" }
 leaf  = { light = "#0b625f", dark = "#6fd6d0" }
 
-# The walls: old paper and ink, and one of them is loud. `accent` is for words,
-# and has to be readable. `spark` is spray paint: only who lives in the walls
-# wears it, so wherever it turns up, somebody is there. Each article gets one of
-# these, in turn, and keeps it. Add or remove as many as you like.
+# The walls: paper, and what an engineer would pin on it. No two that hang next
+# to each other look alike. `accent` is for words, and has to be readable.
+# `spark` belongs to whoever lives in the walls, so wherever it turns up,
+# somebody is there. Each article gets one of these, in turn, and keeps it. Add
+# or remove as many as you like.
 [[tones]]
 name   = "vellum"
-wall   = { light = "#e4d2aa", dark = "#1a1410" }
-ink    = { light = "#2a1d15", dark = "#ecdab4" }
-accent = { light = "#a60d55", dark = "#ff86b8" }
-spark  = { light = "#ff2d87", dark = "#ff3d90" }
+wall   = { light = "#f8ecc9", dark = "#1f1a2b" }
+ink    = { light = "#2a1a12", dark = "#f7e8c6" }
+accent = { light = "#a60d55", dark = "#ff8fbd" }
+spark  = { light = "#ff2d87", dark = "#ff4397" }
 
 [[tones]]
-name   = "bone"
-wall   = { light = "#ebe4d2", dark = "#14171c" }
-ink    = { light = "#20222a", dark = "#e6e1d2" }
-accent = { light = "#1546b8", dark = "#7fdcf0" }
-spark  = { light = "#1f6bff", dark = "#2fdcfb" }
+name   = "saffron"
+wall   = { light = "#f8c63d", dark = "#2f1257" }
+ink    = { light = "#2b1604", dark = "#ffe3a0" }
+accent = { light = "#6d1346", dark = "#ffc54a" }
+spark  = { light = "#d3127c", dark = "#ff5aa6" }
 
 [[tones]]
-name   = "clay"
-wall   = { light = "#dcbd9c", dark = "#26150f" }
-ink    = { light = "#2e1811", dark = "#f0d8c0" }
-accent = { light = "#7d2410", dark = "#ffa184" }
-spark  = { light = "#1f5cf5", dark = "#4d8dff" }
+name   = "chalk"
+wall   = { light = "#eef2f3", dark = "#20262d" }
+ink    = { light = "#14202b", dark = "#e8f0f4" }
+accent = { light = "#0b4fae", dark = "#7fd2ff" }
+spark  = { light = "#ff6a00", dark = "#ff8a2b" }
 
 [[tones]]
 name   = "lagoon"
-wall   = { light = "#3fb3b8", dark = "#07323a" }
-ink    = { light = "#190b20", dark = "#d9f3ec" }
-accent = { light = "#5a0036", dark = "#ff9bc9" }
-spark  = { light = "#f0197f", dark = "#ff3d90" }
+wall   = { light = "#3fc6bf", dark = "#04434b" }
+ink    = { light = "#0a1c2c", dark = "#d6fbf3" }
+accent = { light = "#4a0a3a", dark = "#ffb0d4" }
+spark  = { light = "#e8127a", dark = "#ff4f9f" }
 
 [[tones]]
-name   = "ash"
-wall   = { light = "#d3cfbf", dark = "#1c1b19" }
-ink    = { light = "#25211c", dark = "#e5dfcd" }
-accent = { light = "#8a1650", dark = "#ffa0c6" }
-spark  = { light = "#00a3cc", dark = "#2fdcfb" }
+name   = "coral"
+wall   = { light = "#f9a78c", dark = "#4d1626" }
+ink    = { light = "#33101b", dark = "#ffdccf" }
+accent = { light = "#5f0f3c", dark = "#ffb199" }
+spark  = { light = "#2479ff", dark = "#54c8ff" }
 
 [[tones]]
-name   = "sage"
-wall   = { light = "#d0d0a6", dark = "#171e18" }
-ink    = { light = "#1d2417", dark = "#e0e6cf" }
-accent = { light = "#86124c", dark = "#ff9ec4" }
-spark  = { light = "#ff2d87", dark = "#ff3d90" }
+name   = "blueprint"
+wall   = { light = "#1554b5", dark = "#0a2a6b" }
+ink    = { light = "#eef6ff", dark = "#d5e6ff" }
+accent = { light = "#a5f3ff", dark = "#8eeaff" }
+spark  = { light = "#ff9d2e", dark = "#ff9d2e" }
 
 # Font files live in crates/web/assets/fonts. In Docker, extra files can be
 # mounted into /srv/assets/fonts.

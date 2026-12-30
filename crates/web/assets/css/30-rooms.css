@@ -14,7 +14,11 @@
   .mural { position: absolute; z-index: -1; overflow: hidden; color: var(--wall-ink); }
   .mural-art { width: 100%; height: 100%; }
   /* The lines stay in the background, the inhabitants do not. */
-  .mural-art > :not(.life, .critter, .glow) { opacity: .55; }
+  .mural-art > :not(.life, .critter, .glow, .grid, .plate) { opacity: .72; }
+  .mural-art > .grid { opacity: .16; }
+  .mural-art .blank { fill: var(--wall); }
+  /* Every wall has something to play with. */
+  .deep .current .mural { cursor: crosshair; }
   .mural-photo {
     width: 100%; height: 100%; object-fit: cover;
     /* Its shadows have the darker colour of the room. */
@@ -163,7 +167,7 @@
      not reach everything inside the room. */
   .deep .room::after {
     content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none;
-    background: #150d07; --far: inherit; opacity: var(--far);
+    background: #0b0a1c; --far: inherit; opacity: var(--far);
   }
   .deep .deeper { display: none; }
 

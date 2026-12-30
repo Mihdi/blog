@@ -2,11 +2,11 @@
 //! two squares are never alone, the large one falls apart and has to collect
 //! itself, the small one is many, the corner rolls, the gap and the crystal
 //! stretch, and signs answer each other with light. Everywhere else, the
-//! wall answers with a little light.
+//! wall answers with a little light, and with its own game (toys.rs).
 
 use crate::{
     dom::{self, all, animate, document, find, on, root, set, sleep, window},
-    sound,
+    sound, toys,
 };
 use std::{cell::RefCell, f64::consts::TAU};
 use wasm_bindgen::JsCast;
@@ -14,7 +14,7 @@ use web_sys::{DomRect, Element, HtmlElement, MouseEvent};
 
 const WHO: &str = ".critter, .stray, .floater, .glow";
 
-fn dice() -> f64 {
+pub fn dice() -> f64 {
     js_sys::Math::random()
 }
 
@@ -22,6 +22,7 @@ pub fn start() {
     let Some(stage) = find(".echoes").filter(|_| !dom::still()) else {
         return;
     };
+    on(&window(), "scroll", |_: web_sys::Event| toys::leave());
     let touched = RefCell::new((0, 0.0));
     on(&document(), "click", move |e: MouseEvent| {
         let Some(target) = e.target().and_then(|t| t.dyn_into::<Element>().ok()) else {
@@ -32,7 +33,8 @@ pub fn start() {
         if matches!(
             target.closest("a, button, input, textarea, .corridor"),
             Ok(None)
-        ) {
+        ) && (matches!(target.closest(WHO), Ok(Some(_))) || !toys::play(&stage, &target, at))
+        {
             burst(&stage, at);
         }
         // In a room that one is not in, a click means "go there".
@@ -165,7 +167,7 @@ fn colour(who: &Element) -> String {
 }
 
 /// Puts `count` elements on the stage that disappear after `ms`.
-fn bits(stage: &HtmlElement, class: &str, count: usize, ms: i32) -> Vec<HtmlElement> {
+pub fn bits(stage: &HtmlElement, class: &str, count: usize, ms: i32) -> Vec<HtmlElement> {
     let bits: Vec<HtmlElement> = (0..count)
         .filter_map(|_| document().create_element("b").ok()?.dyn_into().ok())
         .collect();
@@ -181,7 +183,7 @@ fn bits(stage: &HtmlElement, class: &str, count: usize, ms: i32) -> Vec<HtmlElem
     bits
 }
 
-fn go(x: f64, y: f64) -> String {
+pub fn go(x: f64, y: f64) -> String {
     format!("translate({x:.0}px,{y:.0}px)")
 }
 
