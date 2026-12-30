@@ -3,8 +3,9 @@
 //! large one stops when the pointer is near and wants to know, both run when they
 //! have been touched too often, and the small one is always late.
 //!
-//! Every step leaves a mark. Its colour is the note that the step would make,
-//! and with the sound on it does. Links answer in the same way.
+//! Some steps leave a mark. Its colour is the note that the step would make, but
+//! feet are silent: steps that one can hear are steps that one waits for. Links
+//! leave a mark too, and with the sound on they play their note.
 
 use crate::{
     dom::{self, Frames, all, closest, on, root, set, sleep, window},
@@ -85,7 +86,7 @@ pub fn start() {
     };
     let (large, small) = (large.clone(), small.clone());
     wasm_bindgen_futures::spawn_local(async move {
-        sleep(1800).await;
+        sleep(45_000).await;
         loop {
             // Never while somebody reads.
             if walk.get().is_none() && !root().class_list().contains("reading") {
@@ -106,7 +107,7 @@ pub fn start() {
                 }
                 frames.wake();
             }
-            sleep(6_000 + (dice() * 9_000.0) as i32).await;
+            sleep(28_000 + (dice() * 30_000.0) as i32).await;
         }
     });
 }
@@ -171,12 +172,12 @@ fn step(
     let _ = large.class_list().toggle_with_force("curious", curious);
     let _ = small.class_list().toggle_with_force("resting", !w.hurrying);
 
-    // Every third step can be heard. Where it lands decides the note.
-    let beat = (w.at / (3.0 * STEP)).floor() as i64;
+    // Every sixth step leaves a mark. Where it lands decides the note.
+    let beat = (w.at / (6.0 * STEP)).floor() as i64;
     if beat != w.beat && w.at > 0.0 && w.at < length {
         w.beat = beat;
         let note = (w.at / length * sound::NOTES as f64) as usize;
-        echoes.ring(x, y, note, 0.3);
+        echoes.mark(x, y, note);
     }
     for (stray, at) in [(large, w.at), (small, w.behind)] {
         let (x, y, angle) = place(at);
@@ -216,7 +217,7 @@ fn answers(echoes: &Rc<Echoes>) {
                 x,
                 b.top() + b.height() / 2.0,
                 sum as usize % sound::NOTES,
-                0.2,
+                0.12,
             );
         }
         last.replace(link);
@@ -231,6 +232,10 @@ struct Echoes {
 impl Echoes {
     fn ring(&self, x: f64, y: f64, note: usize, loud: f64) {
         sound::note(note, loud);
+        self.mark(x, y, note);
+    }
+
+    fn mark(&self, x: f64, y: f64, note: usize) {
         let Some(mark) = self.marks.get(self.next.get()) else {
             return;
         };

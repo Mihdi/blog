@@ -10,54 +10,62 @@ math    = '"Libertinus Math", "STIX Two Math", math'
 
 # The page you read on.
 [colors]
-paper = { light = "#fbf7ff", dark = "#0d0719" }
-ink   = { light = "#1c0f38", dark = "#ece4fb" }
-faint = { light = "#66567f", dark = "#a898c6" }
-rule  = { light = "#d9cde8", dark = "#33244d" }
-inset = { light = "#f1e8fb", dark = "#1a0f2e" }
+paper = { light = "#f6eedb", dark = "#15110d" }
+ink   = { light = "#261b13", dark = "#eadfc8" }
+faint = { light = "#6b5a48", dark = "#ac9c84" }
+rule  = { light = "#d8c9a9", dark = "#3a3026" }
+inset = { light = "#ece0c4", dark = "#211a14" }
 # Always the colour of the word that leads home, and of links.
-house = { light = "#6a1be0", dark = "#5fe9ff" }
+house = { light = "#1b49c4", dark = "#8db4ff" }
 # Strings and warnings, functions and tips.
-clay  = { light = "#b8005f", dark = "#ff7cc0" }
-leaf  = { light = "#00695f", dark = "#9dff6b" }
+clay  = { light = "#9a2f16", dark = "#ff9e80" }
+leaf  = { light = "#0b625f", dark = "#6fd6d0" }
 
-# The walls: by day sprayed, by night lit by tubes of two colours, `accent` and
-# `spark`, which run into each other. Each article gets one of these, in turn,
-# and keeps it. Add or remove as many as you like.
+# The walls: old paper and ink, and one of them is loud. `accent` is for words,
+# and has to be readable. `spark` is spray paint: only who lives in the walls
+# wears it, so wherever it turns up, somebody is there. Each article gets one of
+# these, in turn, and keeps it. Add or remove as many as you like.
 [[tones]]
-name   = "fuse"
-wall   = { light = "#4a1ad9", dark = "#13072b" }
-ink    = { light = "#ffffff", dark = "#f3e8ff" }
-accent = { light = "#5ff4ff", dark = "#ff4fb4" }
-spark  = { light = "#ff7ccb", dark = "#27dfff" }
-
-[[tones]]
-name   = "arc"
-wall   = { light = "#2fdcf5", dark = "#03152c" }
-ink    = { light = "#1b0846", dark = "#d8f7ff" }
-accent = { light = "#93005f", dark = "#2fe4ff" }
-spark  = { light = "#5b1ff0", dark = "#a66bff" }
+name   = "vellum"
+wall   = { light = "#e4d2aa", dark = "#1a1410" }
+ink    = { light = "#2a1d15", dark = "#ecdab4" }
+accent = { light = "#a60d55", dark = "#ff86b8" }
+spark  = { light = "#ff2d87", dark = "#ff3d90" }
 
 [[tones]]
-name   = "shimmer"
-wall   = { light = "#ff6cba", dark = "#2b0436" }
-ink    = { light = "#25033a", dark = "#ffe0f8" }
-accent = { light = "#3a0aa8", dark = "#ff62dc" }
-spark  = { light = "#fff36b", dark = "#ffab2e" }
+name   = "bone"
+wall   = { light = "#ebe4d2", dark = "#14171c" }
+ink    = { light = "#20222a", dark = "#e6e1d2" }
+accent = { light = "#1546b8", dark = "#7fdcf0" }
+spark  = { light = "#1f6bff", dark = "#2fdcfb" }
 
 [[tones]]
-name   = "acid"
-wall   = { light = "#c8f53a", dark = "#041d22" }
-ink    = { light = "#1c0a45", dark = "#e2ffe8" }
-accent = { light = "#a8006c", dark = "#9dff45" }
-spark  = { light = "#5b1ff0", dark = "#17d9f0" }
+name   = "clay"
+wall   = { light = "#dcbd9c", dark = "#26150f" }
+ink    = { light = "#2e1811", dark = "#f0d8c0" }
+accent = { light = "#7d2410", dark = "#ffa184" }
+spark  = { light = "#1f5cf5", dark = "#4d8dff" }
 
 [[tones]]
-name   = "powder"
-wall   = { light = "#ff9448", dark = "#28071c" }
-ink    = { light = "#2a0536", dark = "#ffe9dc" }
-accent = { light = "#5c0a8c", dark = "#ff8d3a" }
-spark  = { light = "#e6006a", dark = "#ff3f9f" }
+name   = "lagoon"
+wall   = { light = "#3fb3b8", dark = "#07323a" }
+ink    = { light = "#190b20", dark = "#d9f3ec" }
+accent = { light = "#5a0036", dark = "#ff9bc9" }
+spark  = { light = "#f0197f", dark = "#ff3d90" }
+
+[[tones]]
+name   = "ash"
+wall   = { light = "#d3cfbf", dark = "#1c1b19" }
+ink    = { light = "#25211c", dark = "#e5dfcd" }
+accent = { light = "#8a1650", dark = "#ffa0c6" }
+spark  = { light = "#00a3cc", dark = "#2fdcfb" }
+
+[[tones]]
+name   = "sage"
+wall   = { light = "#d0d0a6", dark = "#171e18" }
+ink    = { light = "#1d2417", dark = "#e0e6cf" }
+accent = { light = "#86124c", dark = "#ff9ec4" }
+spark  = { light = "#ff2d87", dark = "#ff3d90" }
 
 # Font files live in crates/web/assets/fonts. In Docker, extra files can be
 # mounted into /srv/assets/fonts.

@@ -11,6 +11,15 @@
   }
   html:is([data-place="admin"]) { --ground: var(--paper); --focus: var(--house); }
 
+  /* The grain of the paper. It stays where it is while the rooms move, because
+     a pattern that changes its size has to be drawn again for every frame. */
+  html:not([data-place="admin"]) body::after {
+    content: ""; position: fixed; inset: 0; z-index: 60; pointer-events: none;
+    background: url(/assets/img/grain.png); opacity: var(--grain, 1);
+  }
+  html[data-theme="dark"] { --grain: .45; }
+  @media (prefers-color-scheme: dark) { html:not([data-theme="light"]) { --grain: .45; } }
+
   .walls {
     position: fixed; inset: 0; z-index: 50; pointer-events: none;
     color: var(--wall-ink);
@@ -93,10 +102,14 @@
       display: block; position: fixed; z-index: 40; pointer-events: none;
       inset: -30vmax auto auto -30vmax; width: 60vmax; height: 60vmax;
       background:
-        radial-gradient(circle at 38% 44%, color-mix(in srgb, var(--accent) 30%, transparent), transparent 42%),
-        radial-gradient(circle at 63% 57%, color-mix(in srgb, var(--spark) 30%, transparent), transparent 40%);
-      mix-blend-mode: plus-lighter;
+        radial-gradient(circle at 38% 44%, color-mix(in srgb, var(--house) 12%, transparent), transparent 42%),
+        radial-gradient(circle at 63% 57%, color-mix(in srgb, var(--spark) 24%, transparent), transparent 40%);
+      mix-blend-mode: var(--shine); --shine: multiply;
       will-change: transform;
+    }
+    html[data-theme="dark"] .lamp { --shine: plus-lighter; }
+    @media (prefers-color-scheme: dark) {
+      html:not([data-theme="light"]) .lamp { --shine: plus-lighter; }
     }
     .reading .lamp { opacity: .3; }
     html[data-place="admin"] .lamp { display: none; }

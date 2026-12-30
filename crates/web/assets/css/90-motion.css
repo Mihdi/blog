@@ -12,7 +12,7 @@
   ::view-transition-old(root), ::view-transition-new(root) {
     animation-duration: .75s; animation-timing-function: var(--ease); mix-blend-mode: normal;
   }
-  ::view-transition { background: #0b0a2e; }
+  ::view-transition { background: #150d07; }
 
   /* Turning towards another wall. */
   @keyframes to-start { to { translate: calc(-100% * var(--dir)) 0; } }

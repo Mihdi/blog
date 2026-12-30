@@ -1,19 +1,16 @@
 //! What the creatures do when somebody touches them. Each kind has its own way:
 //! two squares are never alone, the large one falls apart and has to collect
 //! itself, the small one is many, the corner rolls, the gap and the crystal
-//! stretch, and signs answer each other with light. Everywhere else, a click is a
-//! cracker.
+//! stretch, and signs answer each other with light. Everywhere else, the
+//! wall answers with a little light.
 
 use crate::{
     dom::{self, all, animate, document, find, on, root, set, sleep, window},
     sound,
 };
-use std::{
-    cell::{Cell, RefCell},
-    f64::consts::TAU,
-};
+use std::{cell::RefCell, f64::consts::TAU};
 use wasm_bindgen::JsCast;
-use web_sys::{DomRect, Element, HtmlElement, MouseEvent, PointerEvent};
+use web_sys::{DomRect, Element, HtmlElement, MouseEvent};
 
 const WHO: &str = ".critter, .stray, .floater, .glow";
 
@@ -26,7 +23,6 @@ pub fn start() {
         return;
     };
     let touched = RefCell::new((0, 0.0));
-    trail(stage.clone());
     on(&document(), "click", move |e: MouseEvent| {
         let Some(target) = e.target().and_then(|t| t.dyn_into::<Element>().ok()) else {
             return;
@@ -375,39 +371,7 @@ fn windows(who: &Element, at: (f64, f64)) {
     }
 }
 
-/// The pointer burns like a fuse while it moves, except over a text.
-fn trail(stage: HtmlElement) {
-    let last = Cell::new((0.0, 0.0, 0.0));
-    on(&window(), "pointermove", move |e: PointerEvent| {
-        let (x, y) = (f64::from(e.client_x()), f64::from(e.client_y()));
-        let (now, (then, px, py)) = (js_sys::Date::now(), last.get());
-        if now - then < 45.0
-            || (x - px).hypot(y - py) < 14.0
-            || e.pointer_type() != "mouse"
-            || root().class_list().contains("reading")
-        {
-            return;
-        }
-        last.set((now, x, y));
-        for bit in bits(&stage, "ember", 1, 760) {
-            let (dx, dy) = ((dice() - 0.5) * 46.0, 24.0 + 46.0 * dice());
-            set(&bit, "opacity", "0");
-            animate(
-                &bit,
-                &[
-                    (0.0, &go(x, y), 1.0),
-                    (0.5, &go(x + dx * 0.7, y + dy * 0.3), 1.0),
-                    (1.0, &format!("{} scale(.3)", go(x + dx, y + dy)), 0.6),
-                ],
-                700.0,
-                0.0,
-                "steps(4)",
-            );
-        }
-    });
-}
-
-/// A cracker: one flash of coloured light, and streaks.
+/// The wall answers: a little coloured light, and a few sparks.
 fn burst(stage: &HtmlElement, at: (f64, f64)) {
     let here = go(at.0, at.1);
     for flash in bits(stage, "flash", 1, 700) {
@@ -415,7 +379,7 @@ fn burst(stage: &HtmlElement, at: (f64, f64)) {
         animate(
             &flash,
             &[
-                (0.0, &format!("{here} scale(.3)"), 0.9),
+                (0.0, &format!("{here} scale(.3)"), 0.0),
                 (0.25, &format!("{here} scale(1)"), 0.8),
                 (1.0, &format!("{here} scale(1.15)"), 0.0),
             ],
@@ -425,9 +389,9 @@ fn burst(stage: &HtmlElement, at: (f64, f64)) {
         );
     }
     let turn = dice();
-    for (i, bit) in bits(stage, "streak", 16, 900).iter().enumerate() {
-        let angle = (i as f64 / 16.0 + turn + 0.03 * dice()) * TAU;
-        let far = 70.0 + 150.0 * dice();
+    for (i, bit) in bits(stage, "streak", 7, 900).iter().enumerate() {
+        let angle = (i as f64 / 7.0 + turn + 0.03 * dice()) * TAU;
+        let far = 36.0 + 60.0 * dice();
         let on_the_way = |share: f64, long: f64| {
             format!(
                 "{} rotate({angle:.2}rad) scale({long},1)",
