@@ -54,30 +54,13 @@
     font-size: clamp(2.2rem, 1.4rem + 2.4vw, 4rem);
   }
 
-  /* The last sentence is written in blood, word by word. It runs, and dries to
-     white. crates/client/src/blood.rs lays the wet words over the dry ones. For
-     tears, make --fluid #4f9dff. */
-  .bleeds { --fluid: #c20d1c; }
+  /* The last sentence is written in blood that drains out of it. While it runs,
+     crates/client/src/blood.rs draws the letters, and the real ones wait. */
   .bleeds .words { animation: none; }
-  .bleeds .words > p { position: relative; opacity: 0; }
-  .bleeds.written .words > p:not(.blood) { animation: dry .8s calc(var(--end) + .5s) ease-in-out both; }
-  .bleeds .words > .blood { position: absolute; inset: 0; color: var(--fluid); pointer-events: none; }
-  .bleeds.written .blood { filter: url(#wet); animation: fade 1s calc(var(--end) + .5s) ease-in-out both; }
-  @keyframes dry { from { opacity: 0; } to { opacity: 1; } }
-  @keyframes fade { from { opacity: 1; } to { opacity: 0; visibility: hidden; } }
-  .blood span { display: inline-block; clip-path: inset(-.5em 130% -6em -.2em); }
-  .written .blood span { animation: write var(--for) var(--at) linear both; }
-  @keyframes write { to { clip-path: inset(-.5em -.2em -6em -.2em); } }
-  .blood b { position: relative; font-weight: inherit; }
-  .blood b::before, .blood b::after {
-    content: ""; position: absolute; inset-block-start: calc(100% - .42em); inset-inline-start: calc(50% - .03em);
-    width: .06em; height: 0; background: currentColor; border-radius: 1em;
-  }
-  .blood b::after { width: .11em; inset-inline-start: calc(50% - .055em); }
-  .written .blood b::before { animation: run var(--run) calc(var(--at) + var(--for)) cubic-bezier(.5, 0, .6, 1) both; }
-  .written .blood b::after { animation: drop var(--run) calc(var(--at) + var(--for)) cubic-bezier(.5, 0, .6, 1) both; }
-  @keyframes run { to { height: var(--long); } }
-  @keyframes drop { 15% { height: .1em; } to { height: .16em; translate: 0 calc(var(--long) - .1em); } }
+  .bleeds .words > p { opacity: 0; }
+  .bleeds.dry .words > p { opacity: 1; }
+  .blood { position: absolute; pointer-events: none; }
+  .bleeds.dry .blood { opacity: 0; transition: opacity .3s; }
 
   /* The photograph. It lies exactly over the sky that was drawn from it, so
      FOCUS in the client has to say the same as `object-position`. */
@@ -113,8 +96,8 @@
     .starlit .revelation .sight { opacity: 1; }
     .revelation .credits { position: static; padding: 1em 0; color: inherit; }
     .part > .words { max-width: none; }
-    .bleeds .words > p { opacity: 1 !important; animation: none !important; }
-    .bleeds .words > .blood { display: none; }
+    .bleeds .words > p { opacity: 1; }
+    .blood { display: none; }
     .endymion { --paper: #fff; --ink: #000; --starlight: #000; }
   }
 }

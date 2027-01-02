@@ -11,19 +11,6 @@ pub fn firmament(visit: &Visit) -> Markup {
         div.firmament aria-hidden="true" data-sky=(format!("/assets/sky.bin?v={}", visit.app.version)) {
             canvas {}
         }
-        // Letters that run into each other and shine, for the last sentence.
-        svg.wet width="0" height="0" aria-hidden="true" {
-            filter #wet x="-5%" y="-15%" width="110%" height="160%" color-interpolation-filters="sRGB" {
-                feGaussianBlur in="SourceGraphic" stdDeviation="1.5" result="soft" {}
-                feColorMatrix in="soft" values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 15 -5.5" result="run" {}
-                feMerge result="body" { feMergeNode in="run" {} feMergeNode in="SourceGraphic" {} }
-                feGaussianBlur in="body" stdDeviation="1.1" result="round" {}
-                feSpecularLighting in="round" surfaceScale="3.5" specularConstant=".9" specularExponent="22"
-                    lighting-color="#ffffff" result="shine" { feDistantLight azimuth="235" elevation="48" {} }
-                feComposite in="shine" in2="body" operator="in" result="shine" {}
-                feComposite in="body" in2="shine" operator="arithmetic" k1="0" k2="1" k3=".55" k4="0" {}
-            }
-        }
     }
 }
 
