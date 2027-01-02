@@ -1,4 +1,4 @@
-//! How a liquid lies in letters, and how it runs out of them.
+//! How blood is scrawled, how it finds its place in letters, and how it runs out of them.
 
 /// How far every pixel is from the edge of the letters, in pixels: more than
 /// zero inside them, less outside. `cover` says how much of each pixel the
@@ -134,6 +134,137 @@ pub fn cloud(x: f32, y: f32) -> f32 {
     top * (1.0 - v) + bottom * v
 }
 
+/// A point on the way of the pen, in sizes of a letter: `y` goes down from the
+/// line, and `press` is how hard the pen is held, around 1.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Nib {
+    pub x: f32,
+    pub y: f32,
+    pub press: f32,
+}
+
+/// How far apart the points of a scrawl are.
+pub const GRAIN: f32 = 0.013;
+
+/// Handwriting that nobody can read. It has the length of the word, and its
+/// tall and hanging letters in the right places, so the eye believes that it
+/// says something.
+pub fn scrawl(word: &str, wide: f32, seed: f32) -> Vec<Nib> {
+    // Every letter is one to three turns of the pen: how high it goes, or how
+    // low, and how wide the loop is.
+    let mut turns: Vec<(f32, f32)> = Vec::new();
+    let mut dabs: Vec<(f32, f32)> = Vec::new();
+    for (i, c) in word.chars().enumerate() {
+        let any = |k: f32| cloud(seed * 37.0 + i as f32 * 1.7, k * 5.3);
+        let small = 0.44 + 0.12 * any(1.0);
+        let count = match c {
+            'm' | 'w' => 2,
+            'i' | 'l' | 't' | 'r' | 'j' | '\'' | '’' | ',' | '.' | ':' | 's' | 'c' | 'e' | 'o'
+            | 'v' => 1,
+            _ => 2,
+        };
+        for turn in 0..count {
+            let high = match c {
+                'b' | 'h' | 'k' | 'l' | 'f' | 't' if turn == 0 => 0.86 + 0.12 * any(2.0),
+                'd' if turn == 1 => 0.88 + 0.12 * any(2.0),
+                'g' | 'j' | 'p' | 'q' | 'y' if turn == count - 1 => -0.46 - 0.1 * any(2.0),
+                '.' | ',' | ':' => 0.1,
+                c if c.is_uppercase() && turn == 0 => 0.95,
+                _ => small + 0.1 * any(3.0 + turn as f32),
+            };
+            turns.push((high, 0.08 + 0.08 * any(7.0 + turn as f32)));
+        }
+        if matches!(
+            c,
+            'i' | 'j' | 'é' | 'è' | 'ê' | 'à' | 'À' | '\'' | '’' | ':'
+        ) {
+            let high = if c.is_uppercase() { 1.05 } else { 0.72 };
+            dabs.push((turns.len() as f32 - 0.5, high));
+        }
+    }
+    let step = wide / turns.len().max(1) as f32;
+    let place = |at: f32| {
+        let n = (at as usize).min(turns.len() - 1);
+        let (high, round) = turns[n];
+        let (sin, cos) = ((at - n as f32) * std::f32::consts::TAU).sin_cos();
+        let y = -high * (1.0 - cos) / 2.0;
+        // It leans to the right, and wanders around its line.
+        let wander = 0.05 * cloud(seed * 11.0 + at * 0.4, 3.0);
+        ((at * step - round * sin - 0.2 * y), y + wander)
+    };
+    let mut path = Vec::new();
+    if turns.is_empty() {
+        return path;
+    }
+    let fine = turns.len() * 260;
+    let mut last = place(0.0);
+    let mut way = 0.0;
+    for i in 1..=fine {
+        let next = place(i as f32 / fine as f32 * turns.len() as f32);
+        let (dx, dy) = (next.0 - last.0, next.1 - last.1);
+        let long = dx.hypot(dy);
+        way += long;
+        if way >= GRAIN {
+            way -= GRAIN;
+            // Down is heavy, up is light.
+            let press = 0.95
+                + 0.36 * dy / long.max(1e-6)
+                + 0.2 * cloud(seed * 23.0 + i as f32 * 0.008, 9.0);
+            path.push(Nib {
+                x: next.0,
+                y: next.1,
+                press,
+            });
+        }
+        last = next;
+    }
+    for (at, high) in dabs {
+        for i in 0..12 {
+            let t = i as f32 / 11.0;
+            path.push(Nib {
+                x: at * step + 0.2 * high + 0.1 * t,
+                y: -high - 0.06 * t,
+                press: 1.3 - 0.6 * t,
+            });
+        }
+    }
+    path
+}
+
+/// Gives every point of a scrawl a place in the letters that is not far away.
+/// Both are cut into narrow columns, and each column is handed out from top to
+/// bottom. Returns an index into `to` for every one of `from`.
+pub fn pair(from: &[(f32, f32)], to: &[(f32, f32)]) -> Vec<usize> {
+    let order = |points: &[(f32, f32)]| {
+        let mut order: Vec<usize> = (0..points.len()).collect();
+        order.sort_by(|a, b| points[*a].0.total_cmp(&points[*b].0));
+        order
+    };
+    let (mut ours, mut theirs) = (order(from), order(to));
+    let mut out = vec![0; from.len()];
+    if to.is_empty() {
+        return out;
+    }
+    let columns = (from.len() / 40).max(1);
+    let cut = |long: usize, n: usize| long * n / columns;
+    for n in 0..columns {
+        let a = cut(ours.len(), n)..cut(ours.len(), n + 1);
+        let b = cut(theirs.len(), n)..cut(theirs.len(), n + 1);
+        let b = if b.is_empty() {
+            b.start.min(to.len() - 1)..b.start.min(to.len() - 1) + 1
+        } else {
+            b
+        };
+        let (ours, theirs) = (&mut ours[a], &mut theirs[b]);
+        ours.sort_by(|a, b| from[*a].1.total_cmp(&from[*b].1));
+        theirs.sort_by(|a, b| to[*a].1.total_cmp(&to[*b].1));
+        for (i, one) in ours.iter().enumerate() {
+            out[*one] = theirs[i * theirs.len() / ours.len()];
+        }
+    }
+    out
+}
+
 /// A drop that gathers at the foot of a letter and runs down. Lengths are in
 /// the size of the letters, times in seconds.
 #[derive(Clone, Copy, Debug)]
@@ -246,6 +377,42 @@ mod tests {
         assert!((soft.iter().sum::<f32>() - 1.0).abs() < 1e-4);
         assert!(soft[10 * 20 + 10] > soft[10 * 20 + 12]);
         assert!(soft[10 * 20 + 14].abs() < 1e-6);
+    }
+
+    #[test]
+    fn a_scrawl_is_one_line_as_long_as_its_word() {
+        let path = scrawl("regarder", 3.0, 0.3);
+        assert!(path.len() > 200);
+        for pair in path.windows(2) {
+            let far = (pair[0].x - pair[1].x).hypot(pair[0].y - pair[1].y);
+            assert!(far < GRAIN * 2.5, "{far}");
+        }
+        assert!(path.iter().all(|n| (-0.4..3.5).contains(&n.x)));
+        // The g hangs and the d is tall.
+        assert!(path.iter().any(|n| n.y > 0.3) && path.iter().any(|n| n.y < -0.7));
+        assert!(scrawl("", 1.0, 0.3).is_empty());
+    }
+
+    #[test]
+    fn pairs_are_near_and_use_the_whole_word() {
+        let grid = |n: usize, wide: f32| -> Vec<(f32, f32)> {
+            (0..n)
+                .map(|i| ((i * 7 % n) as f32 / n as f32 * wide, chance(i)))
+                .collect()
+        };
+        fn chance(i: usize) -> f32 {
+            cloud(i as f32 * 1.37, 0.5)
+        }
+        let (from, to) = (grid(500, 3.0), grid(900, 3.0));
+        let found = pair(&from, &to);
+        for (a, b) in from.iter().zip(&found) {
+            assert!((a.0 - to[*b].0).abs() < 0.4);
+        }
+        let mut all = found.clone();
+        all.sort_unstable();
+        all.dedup();
+        assert!(all.len() > 450);
+        assert_eq!(pair(&from, &[]).len(), 500);
     }
 
     #[test]

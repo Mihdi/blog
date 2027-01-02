@@ -179,7 +179,7 @@ mail apps ──────── stalwart     mail, if turned on; api hands it
 | `crates/content` | the article format that api and web share |
 | `crates/spiral` | the geometry of the doors |
 | `crates/sky` | the stars, the camera and the moon of the article about Endymion |
-| `crates/ink` | how blood lies in the letters of that article, and runs out of them |
+| `crates/ink` | the blood in that article: its scrawl, and how it finds and leaves the letters |
 | `crates/music` | the piece that plays in the house, and its instruments |
 | `crates/art` | the drawings for articles without a picture, and who lives in them |
 | `deploy` | nginx, PostgreSQL, Keycloak, Prometheus, Grafana, the mail server |

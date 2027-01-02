@@ -1,13 +1,18 @@
-//! The last sentence about Endymion is written in blood. It wells up along the
-//! letters, and while the pen is still on its way the first words are already
-//! draining: what runs out of them leaves them white and hangs from their feet
-//! until it is heavy enough to fall.
+//! The last sentence about Endymion comes as blood. At first it is no text: a
+//! scrawl that looks like handwriting and drifts while it is being written. Then
+//! it lets go, flows together into the real letters, and drains out of them, so
+//! that they are left white. What runs out hangs from their feet until it is
+//! heavy enough to fall.
+//!
+//! The scrawl is some ten thousand grains. The graphics card moves them
+//! (`blood-flow.vert`), adds them up, and draws a skin around the sum
+//! (`blood.frag`).
 //!
 //! The real sentence stays in its place for whoever listens to it, and is shown
 //! again when all of this is over, or cannot be done.
 
 use crate::dom::{self, Frames, all, document, on, root, set, sleep, window, within};
-use ink::{Drop, cloud, distance, ease, soften};
+use ink::{Drop, cloud, distance, ease, pair, scrawl, soften};
 use js_sys::Float32Array;
 use sky::chance;
 use std::{
@@ -17,14 +22,19 @@ use std::{
 use wasm_bindgen::{JsCast, JsValue};
 use web_sys::{
     CanvasRenderingContext2d, Event, HtmlCanvasElement, HtmlElement, WebGl2RenderingContext as Gl,
-    WebGlProgram, WebGlUniformLocation,
+    WebGlBuffer, WebGlFramebuffer, WebGlProgram, WebGlTexture,
 };
 
-/// How many sizes of a letter the pen moves in a second.
-const PACE: f64 = 16.0;
+/// How long the scrawl takes, in seconds, when the first of it lets go, and how
+/// much later the last.
+const WRITING: f32 = 2.3;
+const HOLD: f32 = 1.9;
+const SPREAD: f32 = 1.5;
+/// How long a grain travels: as in `blood-flow.vert`.
+const TRAVEL: f32 = 1.05;
 /// How long a letter is full before it drains, and how long that takes.
-const FULL: f32 = 0.75;
-const DRAIN: f32 = 0.7;
+const FULL: f32 = 0.22;
+const DRAIN: f32 = 0.6;
 const MOST_DROPS: usize = 24;
 /// Space for what runs, in sizes of a letter: at the sides, and below.
 const SIDE: f64 = 0.6;
@@ -71,7 +81,8 @@ struct Wound {
     sentence: HtmlElement,
     canvas: HtmlCanvasElement,
     gl: Gl,
-    program: WebGlProgram,
+    skin: WebGlProgram,
+    flow: WebGlProgram,
     page: RefCell<Page>,
     /// When it began, by the clock of the frames. `None` while it does not run.
     since: Cell<Option<f64>>,
@@ -88,6 +99,10 @@ struct Page {
     high: f64,
     sharp: f64,
     em: f64,
+    /// How many grains there are, and the size of the sheet they are added up on.
+    grains: i32,
+    sheet: (i32, i32),
+    film: WebGlFramebuffer,
     drops: Vec<Drop>,
     end: f32,
 }
@@ -107,7 +122,16 @@ impl Wound {
         canvas.set_class_name("blood");
         canvas.set_attribute("aria-hidden", "true").ok()?;
         let gl: Gl = canvas.get_context("webgl2").ok()??.dyn_into().ok()?;
-        let program = program(&gl)?;
+        // Sums of grains need more than 256 steps.
+        gl.get_extension("EXT_color_buffer_float")
+            .ok()?
+            .or(gl.get_extension("EXT_color_buffer_half_float").ok()?)?;
+        let skin = program(&gl, WHOLE, include_str!("blood.frag"))?;
+        let flow = program(
+            &gl,
+            include_str!("blood-flow.vert"),
+            include_str!("blood-flow.frag"),
+        )?;
         let page = lay(&gl, &canvas, &words, &sentence)?;
         words.append_child(&canvas).ok()?;
         part.class_list().add_1("bleeds").ok()?;
@@ -117,7 +141,8 @@ impl Wound {
             sentence,
             canvas,
             gl,
-            program,
+            skin,
+            flow,
             page: RefCell::new(page),
             since: Cell::new(None),
             begun: Cell::new(false),
@@ -191,18 +216,32 @@ impl Wound {
 
     fn draw(&self, page: &Page, drops: &[Drop], now: f32) {
         let gl = &self.gl;
-        let at = |name: &str| -> Option<WebGlUniformLocation> {
-            gl.get_uniform_location(&self.program, name)
-        };
         let em = page.em as f32;
-        gl.viewport(
-            0,
-            0,
-            self.canvas.width() as i32,
-            self.canvas.height() as i32,
-        );
-        gl.use_program(Some(&self.program));
-        gl.uniform2f(at("size").as_ref(), page.wide as f32, page.high as f32);
+        let at = |program: &WebGlProgram, name: &str| gl.get_uniform_location(program, name);
+        // The grains, added up.
+        gl.bind_framebuffer(Gl::FRAMEBUFFER, Some(&page.film));
+        gl.viewport(0, 0, page.sheet.0, page.sheet.1);
+        gl.clear_color(0.0, 0.0, 0.0, 0.0);
+        gl.clear(Gl::COLOR_BUFFER_BIT);
+        gl.enable(Gl::BLEND);
+        gl.blend_func(Gl::ONE, Gl::ONE);
+        gl.use_program(Some(&self.flow));
+        let (wide, high) = (page.wide as f32, page.high as f32);
+        gl.uniform2f(at(&self.flow, "size").as_ref(), wide / em, high / em);
+        gl.uniform1f(at(&self.flow, "now").as_ref(), now);
+        let grain = em * page.sheet.0 as f32 / wide;
+        gl.uniform1f(at(&self.flow, "grain").as_ref(), grain);
+        gl.draw_arrays(Gl::POINTS, 0, page.grains);
+
+        gl.bind_framebuffer(Gl::FRAMEBUFFER, None);
+        gl.disable(Gl::BLEND);
+        let (w, h) = (self.canvas.width() as i32, self.canvas.height() as i32);
+        gl.viewport(0, 0, w, h);
+        gl.use_program(Some(&self.skin));
+        let at = |name: &str| at(&self.skin, name);
+        gl.uniform1i(at("letters").as_ref(), 0);
+        gl.uniform1i(at("flow").as_ref(), 1);
+        gl.uniform2f(at("size").as_ref(), wide, high);
         gl.uniform1f(at("em").as_ref(), em);
         gl.uniform1f(at("now").as_ref(), now);
         gl.uniform1f(at("sharp").as_ref(), page.sharp as f32);
@@ -230,23 +269,19 @@ fn measure(words: &HtmlElement) -> (i32, i32) {
     (words.offset_width(), words.offset_height())
 }
 
-fn program(gl: &Gl) -> Option<WebGlProgram> {
+/// One triangle that is larger than the canvas.
+const WHOLE: &str = "#version 300 es
+uniform vec2 size;
+out vec2 at;
+void main() {
+  vec2 p = vec2(gl_VertexID & 1, gl_VertexID >> 1) * 2.;
+  at = vec2(p.x, 1. - p.y) * size;
+  gl_Position = vec4(p * 2. - 1., 0., 1.);
+}";
+
+fn program(gl: &Gl, vertex: &str, fragment: &str) -> Option<WebGlProgram> {
     let program = gl.create_program()?;
-    for (kind, text) in [
-        // One triangle that is larger than the canvas.
-        (
-            Gl::VERTEX_SHADER,
-            "#version 300 es
-            uniform vec2 size;
-            out vec2 at;
-            void main() {
-              vec2 p = vec2(gl_VertexID & 1, gl_VertexID >> 1) * 2.;
-              at = vec2(p.x, 1. - p.y) * size;
-              gl_Position = vec4(p * 2. - 1., 0., 1.);
-            }",
-        ),
-        (Gl::FRAGMENT_SHADER, include_str!("blood.frag")),
-    ] {
+    for (kind, text) in [(Gl::VERTEX_SHADER, vertex), (Gl::FRAGMENT_SHADER, fragment)] {
         let shader = gl.create_shader(kind)?;
         gl.shader_source(&shader, text);
         gl.compile_shader(&shader);
@@ -311,7 +346,14 @@ fn lay(
     let sheet: HtmlCanvasElement = document().create_element("canvas").ok()?.dyn_into().ok()?;
     sheet.set_width(w as u32);
     sheet.set_height(h as u32);
-    let pen: CanvasRenderingContext2d = sheet.get_context("2d").ok()??.dyn_into().ok()?;
+    // It is read more than it is drawn on.
+    let often = js_sys::Object::new();
+    js_sys::Reflect::set(&often, &"willReadFrequently".into(), &true.into()).ok()?;
+    let pen: CanvasRenderingContext2d = sheet
+        .get_context_with_context_options("2d", &often)
+        .ok()??
+        .dyn_into()
+        .ok()?;
     pen.set_font(&font);
     let ascent = pen.measure_text("x").ok()?.font_bounding_box_ascent();
     let (ww, wh) = (w as f64 / wide, h as f64 / high);
@@ -334,11 +376,11 @@ fn lay(
         end = word.x + word.wide - lines.last()?.1 + em * 0.3;
     }
     let length = before + end;
-    let written = |x: f64, line: &(f64, f64, f64)| {
-        let way = (line.2 + x - line.1) / em;
-        // It starts slowly.
-        ((way / PACE) + 0.35 * (1.0 - (-way / 5.0).exp())) as f32
-    };
+    // How much of the sentence lies before a spot, from 0 to 1.
+    let way = |x: f64, line: &(f64, f64, f64)| ((line.2 + x - line.1) / length) as f32;
+    // When the blood has arrived there.
+    let formed =
+        |way: f32, u: f32, v: f32| HOLD + SPREAD * way + 0.16 * cloud(u * 0.9, v * 0.9) + TRAVEL;
 
     // Accents reach into the line above and tails into the one below, so every
     // line is drawn on its own, and each spot belongs to the nearest.
@@ -377,7 +419,7 @@ fn lay(
             let line = &lines[usize::from(owner[spot])];
             let low = ((y - line.0 + em * 0.72) / em).clamp(-0.1, 1.05) as f32;
             let (u, v) = (x as f32 / unit, y as f32 / unit);
-            let at = written(x, line) + low * 0.05 + 0.045 * cloud(u * 5.0, v * 5.0);
+            let at = formed(way(x, line), u, v);
             // The surface is never level, and some letters empty sooner.
             let slosh = 0.11 * cloud(u * 2.6 + 40.0, v * 1.3) + 0.03 * cloud(u * 9.0, v * 3.0);
             spots.extend([
@@ -389,8 +431,58 @@ fn lay(
         }
     }
 
-    let drops = feet(&found, &lines, &edge, (w, h), (ww, wh), em, &written);
-    let end = written(length + lines[0].1, &lines[0]) + FULL + DRAIN + 2.1;
+    // Every word is scrawled, and every grain of that gets a place in its letters.
+    let mut grains: Vec<f32> = Vec::new();
+    let mut thread = 0.0;
+    for (n, word) in found.iter().enumerate() {
+        let Some(line) = lines.iter().find(|l| (l.0 - word.y).abs() < em * 0.3) else {
+            continue;
+        };
+        let (left, foot) = ((word.x / em) as f32, (word.y / em) as f32);
+        let path = scrawl(&word.text, (word.wide / em) as f32, chance(n + 71) as f32);
+        let from: Vec<(f32, f32)> = path
+            .iter()
+            .enumerate()
+            .map(|(i, nib)| {
+                let off = |k: usize| (chance(n * 7919 + i * 2 + k) as f32 - 0.5) * 0.012;
+                (left + nib.x + off(0), foot + nib.y + off(1))
+            })
+            .collect();
+        let mut ink = Vec::new();
+        for row in (((word.y - em * 1.2) * wh) as usize)..(((word.y + em * 0.5) * wh) as usize) {
+            for column in (((word.x - em * 0.1) * ww) as usize)
+                ..(((word.x + word.wide + em * 0.1) * ww) as usize)
+            {
+                let spot = row * w + column;
+                if row < h
+                    && column < w
+                    && cover[spot] > 127
+                    && lines[usize::from(owner[spot])] == *line
+                {
+                    let (x, y) = ((column as f64 + 0.5) / ww, (row as f64 + 0.5) / wh);
+                    ink.push(((x / em) as f32, (y / em) as f32));
+                }
+            }
+        }
+        for (i, to) in pair(&from, &ink).into_iter().enumerate() {
+            let (x, y) = from[i];
+            let to = ink.get(to).copied().unwrap_or((x, y));
+            // The pen follows its thread, not the line of the text.
+            let along = i as f32 / from.len() as f32;
+            let at = way(word.x + word.wide * f64::from(along), line);
+            let born = WRITING * (at + 0.06 * (1.0 - (-at * 14.0).exp()));
+            let leaves = formed(way(f64::from(to.0) * em, line), to.0, to.1) - TRAVEL;
+            thread += ink::GRAIN;
+            grains.extend([x, y, to.0, to.1, born, leaves, path[i].press, thread]);
+        }
+        thread += 3.0;
+    }
+
+    let drained = |x: f64, line: &(f64, f64, f64)| {
+        formed(way(x, line), (x / em) as f32, (line.0 / em) as f32)
+    };
+    let drops = feet(&found, &lines, &edge, (w, h), (ww, wh), em, &drained);
+    let end = HOLD + SPREAD + TRAVEL + FULL + DRAIN + 2.2;
 
     canvas.set_width(w as u32);
     canvas.set_height(h as u32);
@@ -404,12 +496,20 @@ fn lay(
     }
     set(canvas, "max-width", "none");
     paper(gl, &spots, w as i32, h as i32)?;
+    // The sum is smooth, so it does not need every pixel.
+    let fine = sharp.min((100.0 / em).max(1.0));
+    let sheet = ((wide * fine) as i32, (high * fine) as i32);
+    let film = film(gl, sheet)?;
+    pour(gl, &grains)?;
     Some(Page {
         measure: measure(words),
         wide,
         high,
         sharp,
         em,
+        grains: (grains.len() / 8) as i32,
+        sheet,
+        film,
         drops,
         end,
     })
@@ -417,12 +517,19 @@ fn lay(
 
 /// Hands the letters to the graphics card.
 fn paper(gl: &Gl, spots: &[f32], w: i32, h: i32) -> Option<()> {
+    sheet(gl, Gl::TEXTURE0, (w, h), Some(spots)).map(|_| ())
+}
+
+/// A texture in one of the slots, in place of the one that was there.
+fn sheet(gl: &Gl, slot: u32, (w, h): (i32, i32), spots: Option<&[f32]>) -> Option<WebGlTexture> {
+    gl.active_texture(slot);
     if let Ok(old) = gl.get_parameter(Gl::TEXTURE_BINDING_2D)
-        && let Ok(old) = old.dyn_into::<web_sys::WebGlTexture>()
+        && let Ok(old) = old.dyn_into::<WebGlTexture>()
     {
         gl.delete_texture(Some(&old));
     }
-    gl.bind_texture(Gl::TEXTURE_2D, Some(&gl.create_texture()?));
+    let texture = gl.create_texture()?;
+    gl.bind_texture(Gl::TEXTURE_2D, Some(&texture));
     gl.tex_image_2d_with_i32_and_i32_and_i32_and_format_and_type_and_opt_array_buffer_view(
         Gl::TEXTURE_2D,
         0,
@@ -432,7 +539,7 @@ fn paper(gl: &Gl, spots: &[f32], w: i32, h: i32) -> Option<()> {
         0,
         Gl::RGBA,
         Gl::FLOAT,
-        Some(&Float32Array::from(spots)),
+        spots.map(Float32Array::from).as_deref(),
     )
     .ok()?;
     for (name, value) in [
@@ -442,6 +549,41 @@ fn paper(gl: &Gl, spots: &[f32], w: i32, h: i32) -> Option<()> {
         (Gl::TEXTURE_WRAP_T, Gl::CLAMP_TO_EDGE),
     ] {
         gl.tex_parameteri(Gl::TEXTURE_2D, name, value as i32);
+    }
+    Some(texture)
+}
+
+/// What the grains are added up on.
+fn film(gl: &Gl, size: (i32, i32)) -> Option<WebGlFramebuffer> {
+    let texture = sheet(gl, Gl::TEXTURE1, size, None)?;
+    let film = gl.create_framebuffer()?;
+    gl.bind_framebuffer(Gl::FRAMEBUFFER, Some(&film));
+    gl.framebuffer_texture_2d(
+        Gl::FRAMEBUFFER,
+        Gl::COLOR_ATTACHMENT0,
+        Gl::TEXTURE_2D,
+        Some(&texture),
+        0,
+    );
+    (gl.check_framebuffer_status(Gl::FRAMEBUFFER) == Gl::FRAMEBUFFER_COMPLETE).then_some(film)
+}
+
+/// Hands over the grains. They stay as they are; only the time changes.
+fn pour(gl: &Gl, grains: &[f32]) -> Option<()> {
+    if let Ok(old) = gl.get_parameter(Gl::ARRAY_BUFFER_BINDING)
+        && let Ok(old) = old.dyn_into::<WebGlBuffer>()
+    {
+        gl.delete_buffer(Some(&old));
+    }
+    gl.bind_buffer(Gl::ARRAY_BUFFER, Some(&gl.create_buffer()?));
+    gl.buffer_data_with_array_buffer_view(
+        Gl::ARRAY_BUFFER,
+        &Float32Array::from(grains),
+        Gl::STATIC_DRAW,
+    );
+    for slot in 0..2 {
+        gl.enable_vertex_attrib_array(slot);
+        gl.vertex_attrib_pointer_with_i32(slot, 4, Gl::FLOAT, false, 32, slot as i32 * 16);
     }
     Some(())
 }
@@ -455,7 +597,7 @@ fn feet(
     (w, h): (usize, usize),
     (ww, wh): (f64, f64),
     em: f64,
-    written: &impl Fn(f64, &(f64, f64, f64)) -> f32,
+    drained: &impl Fn(f64, &(f64, f64, f64)) -> f32,
 ) -> Vec<Drop> {
     let inside = |x: f64, y: f64| {
         let (column, row) = ((x * ww) as usize, (y * wh) as usize);
@@ -491,7 +633,7 @@ fn feet(
             if let Some((x, y)) = found
                 && drops.len() < MOST_DROPS
             {
-                let at = written(x, line) + 0.3 + 0.35 * chance(n * 31 + k) as f32;
+                let at = drained(x, line) + 0.1 + 0.25 * chance(n * 31 + k) as f32;
                 let plenty = 0.55 + 1.15 * chance(n * 57 + k * 5 + 1).powf(1.5);
                 drops.push(Drop::new(
                     (x / em) as f32,
