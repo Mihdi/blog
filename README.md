@@ -18,7 +18,7 @@ The first run compiles everything, which takes a few minutes. It also writes
 
 | Address | What |
 | --- | --- |
-| http://localhost:8080 | the blog, with five sample articles |
+| http://localhost:8080 | the blog, with five sample articles and a story |
 | http://localhost:8080/login | the way in for the admin, linked from nowhere |
 | http://localhost:8080/grafana/ | numbers: readers and machinery (same sign-in) |
 | http://localhost:8025 | the test inbox, where contact messages land for now |
@@ -39,7 +39,7 @@ strange-loops.tar.gz
 ```
 
 `/admin` shows the exact format of `metadata.toml` next to the place where you
-drop the tarball, and `samples/` has five to copy from. An uploaded article is
+drop the tarball, and `samples/` has six to copy from. An uploaded article is
 private until you press *Publish*. Dropping a new tarball on an existing
 article replaces it and changes its modification date, not its creation date.
 
@@ -61,6 +61,12 @@ downloaded once, when you upload, and then served from here.
   `crates/art/src/keepsakes.rs`, and `kept` in `lib.rs` next to it says which
   wall has which. `cargo run -p art --example keepsakes > keepsakes.html` shows
   them all.
+* **An article with its own page.** `scene = "endymion"` in `metadata.toml` gives
+  an article the night sky of `samples/6-endymion` instead of the usual corridor.
+  The sky follows the paragraphs by number: `STORY` in
+  `crates/client/src/endymion.rs` says what happens at which one. A new scene
+  needs a name in `crates/content/src/scene.rs`, a page in
+  `crates/web/src/pages/scene.rs` and a module in the client.
 * **Music.** The tune, the chords and who plays when are in
   `crates/music/src/piece.rs`, the instruments in `voice.rs`. There are no
   recordings. What a creature does and says when it is touched is in
@@ -172,6 +178,7 @@ mail apps ──────── stalwart     mail, if turned on; api hands it
 | `crates/client` | WebAssembly for what a server cannot do: falling, music, light, touch |
 | `crates/content` | the article format that api and web share |
 | `crates/spiral` | the geometry of the doors |
+| `crates/sky` | the stars, the camera and the moon of the article about Endymion |
 | `crates/music` | the piece that plays in the house, and its instruments |
 | `crates/art` | the drawings for articles without a picture, and who lives in them |
 | `deploy` | nginx, PostgreSQL, Keycloak, Prometheus, Grafana, the mail server |

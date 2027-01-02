@@ -8,7 +8,10 @@ use axum::{
     extract::Query,
     response::{Html, IntoResponse, Response},
 };
-use content::dto::{ArticleCard, Page, TagCount};
+use content::{
+    Scene,
+    dto::{ArticleCard, Page, TagCount},
+};
 use maud::{Html as Markup, html};
 use serde::Deserialize;
 
@@ -184,6 +187,9 @@ pub fn room(visit: &Visit, card: &ArticleCard, layout: usize, eager: bool) -> Ma
 
 /// The article's own picture in the colours of its room, or a drawing.
 pub fn mural(card: &ArticleCard, eager: bool) -> Markup {
+    if card.scene == Some(Scene::Endymion) {
+        return raw(art::endymion(card.seq.unsigned_abs()));
+    }
     match &card.cover {
         Some(cover) => html! {
             (render::picture(cover, "(min-width: 60rem) 56vw, 100vw", "mural-photo", eager))

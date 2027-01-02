@@ -88,6 +88,124 @@ pub fn threshold() -> String {
     frame("circle", &(body + &stamp(0, 5.0) + &eyes(&mut dice)))
 }
 
+/// The room of the article about Endymion: the sky of its photograph (see
+/// `crates/sky`), the dune under it, and all the moons of a month around the
+/// place where the next door hangs. His sheep walk along the ridge.
+pub fn endymion(seed: u64) -> String {
+    const FAR: f64 = 1e6;
+    const SCALE: f64 = 0.46;
+    let on = |(x, y): Point| ((x - 740.0) * SCALE, (y + 60.0) * SCALE);
+    let inside = |p: &Point| p.0 > -20.0 && p.0 < W + 20.0 && p.1 > -20.0 && p.1 < H;
+    let file = include_bytes!("../../web/assets/sky.bin");
+    let sky = sky::Sky::read(file).expect("the file is read by a test");
+    let camera = sky::Camera::at(0.0);
+
+    // Right ascension and declination, instead of squared paper.
+    let mut net = String::new();
+    for hour in 0..12 {
+        let way = (-4..=12).filter_map(|d| camera.find(f64::from(hour) * 15.0, f64::from(d) * 7.5));
+        curve(&mut net, way.map(on), FAR);
+    }
+    for ring in -2..=7 {
+        let way = (0..=36).filter_map(|a| camera.find(f64::from(a) * 5.0, f64::from(ring) * 10.0));
+        curve(&mut net, way.map(on), FAR);
+    }
+    let places: Vec<Option<Point>> = sky
+        .stars
+        .iter()
+        .map(|s| camera.place(s.to).map(on).filter(inside))
+        .collect();
+    let mut figures = String::new();
+    for &(a, b) in &sky.lines {
+        if let (Some(a), Some(b)) = (places[a], places[b]) {
+            let far = (a.0 - b.0).hypot(a.1 - b.1);
+            if far > 34.0 {
+                line(
+                    &mut figures,
+                    lerp(a, b, 14.0 / far),
+                    lerp(a, b, 1.0 - 14.0 / far),
+                );
+            }
+        }
+    }
+    let mut stars = String::new();
+    let seen = places
+        .iter()
+        .zip(&sky.stars)
+        .filter_map(|(p, s)| Some(((*p)?, s)));
+    for ((x, y), star) in seen.take(330) {
+        let r = (6.6 - star.magnitude).max(1.2) * 1.15;
+        let _ = write!(
+            stars,
+            "M{:.0} {y:.0}a{r:.1} {r:.1} 0 1 0 {:.1} 0a{r:.1} {r:.1} 0 1 0 -{:.1} 0",
+            x - r,
+            2.0 * r,
+            2.0 * r
+        );
+    }
+
+    // The month, full at the top. It loses its light on the way to the left.
+    let (mut rims, mut lights) = (String::new(), String::new());
+    for i in 0..24 {
+        let turn = f64::from(i) / 24.0;
+        let (x, y) = polar(452.0, -TAU * (turn + 0.25));
+        let _ = write!(
+            rims,
+            "<circle class=\"blank\" cx=\"{:.0}\" cy=\"{:.0}\" r=\"33\"/>",
+            MID + x,
+            MID + y
+        );
+        let _ = write!(
+            lights,
+            "<path transform=\"translate({:.0} {:.0})\" d=\"{}\"/>",
+            MID + x,
+            MID + y,
+            moon(27.0, (turn + 0.5).fract())
+        );
+    }
+
+    let ridge: Vec<Point> = sky::RIDGE.iter().map(|p| on(*p)).collect();
+    let mut dune = String::from("M-600 1300");
+    for (x, y) in &ridge {
+        let _ = write!(dune, "L{x:.0} {y:.0}");
+    }
+    dune.push_str("L1900 1300Z");
+    let mut sand = String::new();
+    for k in 1..8 {
+        let deep = f64::from(k).powf(1.4) * 9.0;
+        let way = ridge
+            .iter()
+            .map(|(x, y)| (*x, y + deep + (x * 0.011 + f64::from(k)).sin() * 5.0));
+        curve(&mut sand, way, FAR);
+    }
+    let mut way = String::new();
+    for (x, y) in ridge.iter().filter(|p| p.0 > -80.0 && p.0 < W + 80.0) {
+        let _ = write!(
+            way,
+            "{}{x:.0} {:.0}",
+            if way.is_empty() { "M" } else { "L" },
+            y - 24.0
+        );
+    }
+    let body = format!(
+        "<g class=\"grid\" stroke-width=\"2\"><path d=\"{net}\"/></g>\
+         <path stroke-width=\"2\" d=\"{figures}\"/>\
+         <path stroke=\"none\" fill=\"currentColor\" d=\"{stars}\"/>\
+         <g stroke-width=\"2.5\"><circle cx=\"600\" cy=\"600\" r=\"452\"/>{rims}</g>\
+         <g stroke=\"none\" fill=\"currentColor\">{lights}</g>\
+         <g><path class=\"blank\" stroke-width=\"4\" d=\"{dune}\"/>\
+         <path stroke-width=\"2\" d=\"{sand}\"/></g>"
+    );
+    let flock = inhabitants(
+        &way,
+        90,
+        0.7,
+        &[(LARGE, 50), (SMALL, 42), (SMALL, 40), (SMALL, 37)],
+        8,
+    );
+    frame("firmament", &(body + &flock + &stamp(seed, 7.0)))
+}
+
 /// Something from France and something from Tunisia for every wall, where the
 /// next door does not hang in front of it. Gates, plans with two
 /// holes, and walls of squares have theirs built in.
@@ -1306,6 +1424,14 @@ mod tests {
             assert!(svg.len() < 48_000, "seed {seed}: {} bytes", svg.len());
             assert!(!svg.contains("NaN") && !svg.contains("inf"));
         }
+    }
+
+    #[test]
+    fn the_sky_of_endymion_is_drawn_once_and_whole() {
+        let svg = endymion(6);
+        assert_eq!(svg, endymion(6));
+        assert!(svg.len() < 64_000, "{} bytes", svg.len());
+        assert!(!svg.contains("NaN") && !svg.contains("inf"));
     }
 
     #[test]

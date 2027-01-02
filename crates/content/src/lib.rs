@@ -4,5 +4,7 @@
 pub mod doc;
 pub mod dto;
 pub mod lang;
+pub mod scene;
 
 pub use lang::Lang;
+pub use scene::Scene;

@@ -8,6 +8,7 @@ mod home;
 mod icons;
 mod layout;
 mod plan;
+mod scene;
 mod simple;
 
 use crate::{api::ApiError, auth, i18n::Texts, security, state::App};

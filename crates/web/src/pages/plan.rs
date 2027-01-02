@@ -67,8 +67,8 @@ fn chambers(visit: &Visit, found: &Page<ArticleCard>) -> Markup {
                 data-tone=(visit.tone(card.seq)) {
                 span.mural {
                     @match &card.cover {
-                        Some(cover) => { (render::picture(cover, "(min-width: 52rem) 40vw, 90vw", "mural-photo", false)) }
-                        None => { (home::mural(card, false)) }
+                        Some(cover) if card.scene.is_none() => { (render::picture(cover, "(min-width: 52rem) 40vw, 90vw", "mural-photo", false)) }
+                        _ => { (home::mural(card, false)) }
                     }
                 }
                 span.plaque {

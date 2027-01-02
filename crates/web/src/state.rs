@@ -37,7 +37,12 @@ impl App {
 fn asset_version(dir: &std::path::Path) -> String {
     use sha2::{Digest, Sha256};
     let mut hasher = Sha256::new();
-    for file in ["site.css", "client/client.js", "client/client_bg.wasm"] {
+    for file in [
+        "site.css",
+        "sky.bin",
+        "client/client.js",
+        "client/client_bg.wasm",
+    ] {
         hasher.update(std::fs::read(dir.join(file)).unwrap_or_default());
     }
     hasher

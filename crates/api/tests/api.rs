@@ -549,3 +549,28 @@ async fn samples_come_once(db: PgPool) {
     seed::seed(&w.app, dir.path().into()).await.unwrap();
     assert_eq!(w.get("/api/v1/articles").await.1["total"], 0);
 }
+
+#[sqlx::test]
+async fn an_article_can_have_a_page_of_its_own(db: PgPool) {
+    let w = world(db).await;
+    let with = |line: &str| {
+        let meta = format!("title = \"Night\"\ndescription = \"d\"\n{line}");
+        tarball(&[("metadata.toml", meta.as_bytes()), ("en.md", b"Dark.")])
+    };
+    let made = w.publish(with("scene = \"endymion\"")).await;
+    assert_eq!(made["warnings"], json!([]));
+    assert_eq!(w.get("/api/v1/articles/night").await.1["scene"], "endymion");
+    assert_eq!(
+        w.get("/api/v1/articles").await.1["items"][0]["scene"],
+        "endymion"
+    );
+
+    // A name nobody knows changes nothing but is mentioned.
+    let uri = format!("/api/v1/admin/articles/{}", made["id"].as_str().unwrap());
+    let (_, made) = w.admin("PUT", &uri, with("scene = \"opera\"")).await;
+    assert!(made["warnings"][0].as_str().unwrap().contains("opera"));
+    assert_eq!(
+        w.get("/api/v1/articles/night").await.1["scene"],
+        Value::Null
+    );
+}

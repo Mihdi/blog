@@ -9,7 +9,7 @@ pub mod metadata;
 use crate::state::App;
 use archive::Archive;
 use content::{
-    Lang,
+    Lang, Scene,
     doc::{Asset, Block, Document, Media, MediaKind, inline_text},
 };
 use futures_util::{StreamExt, TryStreamExt, stream};
@@ -51,6 +51,7 @@ pub struct Prepared {
     pub default_lang: Lang,
     pub tags: Vec<String>,
     pub cover: Option<Media>,
+    pub scene: Option<Scene>,
     pub translations: BTreeMap<Lang, Translation>,
     pub warnings: Vec<String>,
 }
@@ -203,6 +204,10 @@ pub async fn prepare(app: &App, tarball: &Path) -> anyhow::Result<Prepared> {
     if cover.as_ref().is_some_and(|c| c.kind != MediaKind::Image) {
         return Err(ImportError::new("The preview in metadata.toml is not an image.").into());
     }
+    let scene = metadata::scene(metadata.scene.as_deref()).unwrap_or_else(|warning| {
+        warnings.push(warning);
+        None
+    });
     warnings.sort();
     warnings.dedup();
     Ok(Prepared {
@@ -210,6 +215,7 @@ pub async fn prepare(app: &App, tarball: &Path) -> anyhow::Result<Prepared> {
         default_lang,
         tags: metadata::clean_tags(metadata.tags),
         cover,
+        scene,
         translations,
         warnings,
     })
@@ -329,6 +335,7 @@ pub struct Saved {
 pub async fn save(app: &App, target: Target, article: &Prepared) -> anyhow::Result<Saved> {
     let mut tx = app.db.begin().await?;
     let cover = article.cover.as_ref().map(sqlx::types::Json);
+    let scene = article.scene.map(Scene::name);
     let row = match target {
         Target::New => {
             let title = &article.translations[&article.default_lang].title;
@@ -340,8 +347,8 @@ pub async fn save(app: &App, target: Target, article: &Prepared) -> anyhow::Resu
                 .into());
             }
             sqlx::query(
-                "INSERT INTO articles (id, slug, default_lang, tags, cover)
-                 VALUES ($1, $2, $3, $4, $5)
+                "INSERT INTO articles (id, slug, default_lang, tags, cover, scene)
+                 VALUES ($1, $2, $3, $4, $5, $6)
                  ON CONFLICT (slug) DO NOTHING
                  RETURNING id, slug, revision",
             )
@@ -350,13 +357,14 @@ pub async fn save(app: &App, target: Target, article: &Prepared) -> anyhow::Resu
             .bind(article.default_lang.code())
             .bind(&article.tags)
             .bind(cover)
+            .bind(scene)
             .fetch_optional(&mut *tx)
             .await?
             .ok_or(crate::error::Error::SlugTaken(slug))?
         }
         Target::Existing(id) => sqlx::query(
             "UPDATE articles
-             SET default_lang = $2, tags = $3, cover = $4, updated_at = now(),
+             SET default_lang = $2, tags = $3, cover = $4, scene = $5, updated_at = now(),
                  revision = revision + 1
              WHERE id = $1
              RETURNING id, slug, revision",
@@ -365,6 +373,7 @@ pub async fn save(app: &App, target: Target, article: &Prepared) -> anyhow::Resu
         .bind(article.default_lang.code())
         .bind(&article.tags)
         .bind(cover)
+        .bind(scene)
         .fetch_optional(&mut *tx)
         .await?
         .ok_or(crate::error::Error::NotFound)?,

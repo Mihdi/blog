@@ -1,10 +1,10 @@
-use super::{Visit, failed, home, layout::Frame, measure, respond};
+use super::{Visit, failed, home, layout::Frame, measure, respond, scene};
 use crate::render;
 use axum::{
     extract::{Path, Query},
     response::Response,
 };
-use content::{Lang, doc::Block, dto::Article};
+use content::{Lang, Scene, doc::Block, dto::Article};
 use maud::{Html as Markup, html};
 use serde::Deserialize;
 
@@ -41,6 +41,7 @@ pub async fn page(
     frame.langs = card.langs.clone();
     frame.image = card.cover.as_ref().map(|c| c.src.clone());
     frame.index = card.published && card.lang == visit.lang();
+    frame.scene = card.scene;
     frame.slug = card.published.then_some(card.slug.as_str());
     respond(&visit, frame.wrap(content(&visit, &article)))
 }
@@ -80,7 +81,8 @@ fn content(visit: &Visit, article: &Article) -> Markup {
                         }
                     }
                 }
-                div.corridor {
+                div.corridor.endymion[card.scene == Some(Scene::Endymion)] {
+                    @if card.scene == Some(Scene::Endymion) { (scene::firmament(visit)) }
                     @if foreign || card.langs.len() > 1 {
                         div.versions {
                             @if foreign {
@@ -94,7 +96,12 @@ fn content(visit: &Visit, article: &Article) -> Markup {
                     @if outlined {
                         nav.outline aria-label=(t.get("article.outline")) { (render::stairs(&doc.outline)) }
                     }
-                    div.prose lang=(text_lang) dir=(text_dir) { (render::document(doc, t)) }
+                    div.prose lang=(text_lang) dir=(text_dir) {
+                        @match card.scene {
+                            Some(Scene::Endymion) => (scene::endymion(doc, t)),
+                            None => (render::document(doc, t)),
+                        }
+                    }
                 }
             }
             @if let Some(next) = next {

@@ -1,0 +1,12 @@
+slug = "endymion"
+image = "images/merzouga.jpg"
+tags = ["fiction"]
+# A page of its own. It counts paragraphs, so if one is added or taken away,
+# the moments in crates/client/src/endymion.rs have to move too.
+scene = "endymion"
+
+[title]
+fr = "L’anhédonie d’Endymion"
+
+[description]
+fr = "Elles étaient mortes, les étoiles. Il était mort, son ciel."

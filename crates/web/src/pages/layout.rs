@@ -3,7 +3,7 @@ use crate::{
     render::raw,
     security::{BOOT, SPECULATION},
 };
-use content::Lang;
+use content::{Lang, Scene};
 use maud::{DOCTYPE, Html as Markup, html};
 
 /// Everything around a page's own content.
@@ -21,6 +21,8 @@ pub struct Frame<'a> {
     pub image: Option<String>,
     pub index: bool,
     pub slug: Option<&'a str>,
+    /// The page an article has to itself.
+    pub scene: Option<Scene>,
 }
 
 impl<'a> Frame<'a> {
@@ -36,6 +38,7 @@ impl<'a> Frame<'a> {
             image: None,
             index: true,
             slug: None,
+            scene: None,
         }
     }
 
@@ -65,7 +68,8 @@ impl<'a> Frame<'a> {
         html! {
             (DOCTYPE)
             html lang=(lang.html()) dir=(lang.dir()) data-theme=[light] data-place=(self.place)
-                data-tone=(self.tone) data-slug=[self.slug] data-lang=(lang.code()) {
+                data-tone=(self.tone) data-slug=[self.slug] data-lang=(lang.code())
+                data-scene=[self.scene.map(Scene::name)] {
                 head {
                     meta charset="utf-8";
                     meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover";
