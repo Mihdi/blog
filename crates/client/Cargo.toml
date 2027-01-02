@@ -10,6 +10,7 @@ crate-type = ["cdylib"]
 [dependencies]
 music.workspace = true
 sky.workspace = true
+ink.workspace = true
 spiral.workspace = true
 js-sys = "0.3"
 wasm-bindgen = "=0.2.131"
@@ -19,7 +20,7 @@ wasm-bindgen-futures = "0.4"
 version = "0.3"
 features = [
     "AudioContext", "AudioBuffer", "AudioBufferSourceNode", "AudioContextState", "BiquadFilterNode", "BiquadFilterType", "ConvolverNode", "DynamicsCompressorNode", "StereoPannerNode", "CssStyleDeclaration", "VisibilityState", "AudioDestinationNode", "AudioNode", "AudioParam", 
-    "DataTransfer", "CanvasRenderingContext2d", "CanvasGradient", "TextMetrics", "HtmlCanvasElement", "HtmlImageElement", "ImageData", "XmlSerializer", "console", "Document", "FontFaceSet", "DocumentFragment", "DomRect", "DomStringMap", "DomTokenList", "DragEvent", "Element",
+    "DataTransfer", "CanvasRenderingContext2d", "CanvasGradient", "TextMetrics", "HtmlCanvasElement", "HtmlImageElement", "ImageData", "Range", "Text", "WebGl2RenderingContext", "WebGlBuffer", "WebGlFramebuffer", "WebGlProgram", "WebGlShader", "WebGlTexture", "WebGlUniformLocation", "XmlSerializer", "console", "Document", "FontFaceSet", "DocumentFragment", "DomRect", "DomStringMap", "DomTokenList", "DragEvent", "Element",
     "Event", "EventTarget", "File", "FileList", "FormData", "GainNode", "Headers", "HtmlElement",
     "HtmlFormElement", "HtmlInputElement", "HtmlProgressElement", "HtmlTextAreaElement", "HtmlTemplateElement",
     "KeyboardEvent", "Location", "MediaQueryList", "MouseEvent", "Navigator", "Node", "NodeList",

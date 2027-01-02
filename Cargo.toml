@@ -19,6 +19,7 @@ spiral = { path = "crates/spiral" }
 art = { path = "crates/art" }
 music = { path = "crates/music" }
 sky = { path = "crates/sky" }
+ink = { path = "crates/ink" }
 anyhow = "1"
 axum = { version = "0.8", features = ["multipart"] }
 bytes = "1"
@@ -50,6 +51,10 @@ strip = "debuginfo"
 
 # It has to finish a note before the note is due.
 [profile.wasm.package.music]
+opt-level = 3
+
+# And this one a whole sentence between two frames.
+[profile.wasm.package.ink]
 opt-level = 3
 
 [profile.dev]

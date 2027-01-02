@@ -54,6 +54,14 @@
     font-size: clamp(2.2rem, 1.4rem + 2.4vw, 4rem);
   }
 
+  /* The last sentence is written in blood that drains out of it. While it runs,
+     crates/client/src/blood.rs draws the letters, and the real ones wait. */
+  .bleeds .words { animation: none; }
+  .bleeds .words > p { opacity: 0; }
+  .bleeds.dry .words > p { opacity: 1; }
+  .blood { position: absolute; pointer-events: none; }
+  .bleeds.dry .blood { opacity: 0; transition: opacity .3s; }
+
   /* The photograph. It lies exactly over the sky that was drawn from it, so
      FOCUS in the client has to say the same as `object-position`. */
   .revelation { position: relative; height: 260vh; height: 260lvh; }
@@ -88,6 +96,8 @@
     .starlit .revelation .sight { opacity: 1; }
     .revelation .credits { position: static; padding: 1em 0; color: inherit; }
     .part > .words { max-width: none; }
+    .bleeds .words > p { opacity: 1; }
+    .blood { display: none; }
     .endymion { --paper: #fff; --ink: #000; --starlight: #000; }
   }
 }
