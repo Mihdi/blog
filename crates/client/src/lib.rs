@@ -3,6 +3,7 @@
 //! and stays out of the way when they are not there.
 
 mod admin;
+mod blood;
 mod dom;
 mod endymion;
 mod guest;
@@ -27,6 +28,7 @@ pub fn start() {
     letter::start();
     reading::start();
     endymion::start();
+    blood::start();
     walls();
     admin::start();
     rooms::start();
