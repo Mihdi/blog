@@ -24,7 +24,7 @@ pub fn search_config(lang: Lang) -> &'static str {
 macro_rules! cards {
     ($columns:literal, $rest:literal) => {
         concat!(
-            "SELECT a.id, a.slug, a.seq, a.tags, a.cover, a.revision, a.created_at, a.updated_at,
+            "SELECT a.id, a.slug, a.seq, a.tags, a.cover, a.scene, a.revision, a.created_at, a.updated_at,
                     a.published_at, t.lang, t.title, t.description, t.reading_minutes,
                     ARRAY(SELECT x.lang FROM article_translations x
                           WHERE x.article_id = a.id ORDER BY x.lang) AS langs",
@@ -50,6 +50,9 @@ pub fn card(row: &PgRow) -> ArticleCard {
         tags: row.get("tags"),
         seq: row.get("seq"),
         cover: row.get::<Option<Json<Media>>, _>("cover").map(|j| j.0),
+        scene: row
+            .get::<Option<String>, _>("scene")
+            .and_then(|s| s.parse().ok()),
         reading_minutes: row.get("reading_minutes"),
         created_at: row.get("created_at"),
         updated_at: row.get("updated_at"),

@@ -4,6 +4,7 @@
 
 mod admin;
 mod dom;
+mod endymion;
 mod guest;
 mod letter;
 mod light;
@@ -25,6 +26,7 @@ pub fn start() {
     light::start();
     letter::start();
     reading::start();
+    endymion::start();
     walls();
     admin::start();
     rooms::start();

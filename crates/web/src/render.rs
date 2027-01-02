@@ -22,6 +22,13 @@ pub struct Renderer<'a> {
 /// A whole document. Each footnote stands in the margin beside the block that
 /// mentions it, and once more at the end for narrow screens.
 pub fn document(doc: &Document, t: &Texts) -> Markup {
+    let (body, notes) = parts(doc, t);
+    html! { @for part in body { (part) } (notes) }
+}
+
+/// The same in pieces: every block with the notes that stand beside it, and
+/// what comes after the last one.
+pub fn parts(doc: &Document, t: &Texts) -> (Vec<Markup>, Markup) {
     let mut r = Renderer {
         t,
         doc,
@@ -31,10 +38,11 @@ pub fn document(doc: &Document, t: &Texts) -> Markup {
     let mut body = Vec::new();
     for block in &doc.blocks {
         let markup = r.block(block);
+        let mut beside = Vec::new();
         for n in std::mem::take(&mut r.fresh) {
             if let Some(note) = doc.notes.iter().find(|note| note.n == n) {
                 let inner = r.blocks(&note.blocks);
-                body.push(html! {
+                beside.push(html! {
                     aside.margin role="note" aria-label=(format!("{} {n}", t.get("article.note"))) {
                         sup.margin-n { (n) } (inner)
                     }
@@ -42,10 +50,9 @@ pub fn document(doc: &Document, t: &Texts) -> Markup {
             }
         }
         r.fresh.clear();
-        body.push(markup);
+        body.push(html! { @for note in beside { (note) } (markup) });
     }
-    html! {
-        @for part in body { (part) }
+    let notes = html! {
         @if !doc.notes.is_empty() {
             section.endnotes aria-labelledby="notes" {
                 h2 #notes { (t.get("article.notes")) }
@@ -60,7 +67,8 @@ pub fn document(doc: &Document, t: &Texts) -> Markup {
                 }
             }
         }
-    }
+    };
+    (body, notes)
 }
 
 /// The outline as a staircase.

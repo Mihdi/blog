@@ -1,5 +1,5 @@
 use super::ImportError;
-use content::Lang;
+use content::{Lang, Scene};
 use serde::Deserialize;
 use std::collections::BTreeMap;
 
@@ -13,6 +13,8 @@ pub struct Metadata {
     #[serde(default)]
     pub tags: Vec<String>,
     pub language: Option<String>,
+    /// A page of its own, see [`Scene`].
+    pub scene: Option<String>,
 }
 
 /// A text, or the same text in several languages.
@@ -23,7 +25,15 @@ pub enum Localised {
     Many(BTreeMap<String, String>),
 }
 
-const KNOWN: [&str; 6] = ["slug", "title", "description", "image", "tags", "language"];
+const KNOWN: [&str; 7] = [
+    "slug",
+    "title",
+    "description",
+    "image",
+    "tags",
+    "language",
+    "scene",
+];
 
 pub fn parse(text: &str) -> Result<(Metadata, Vec<String>), ImportError> {
     let bad = |e: toml::de::Error| ImportError {
@@ -42,6 +52,17 @@ pub fn parse(text: &str) -> Result<(Metadata, Vec<String>), ImportError> {
         })
         .collect();
     Ok((toml::from_str(text).map_err(bad)?, warnings))
+}
+
+/// The page the article asks for, or a warning if there is none by that name.
+pub fn scene(name: Option<&str>) -> Result<Option<Scene>, String> {
+    name.map(|name| {
+        name.parse().map_err(|()| {
+            let known = Scene::ALL.map(Scene::name).join(", ");
+            format!("metadata.toml: there is no scene \"{name}\", only: {known}")
+        })
+    })
+    .transpose()
 }
 
 /// Tags are compared by their address form: lower case, with dashes.
@@ -97,6 +118,13 @@ mod tests {
         ] {
             assert_eq!(lang_of_file(file), lang, "{file}");
         }
+    }
+
+    #[test]
+    fn an_unknown_scene_is_only_a_warning() {
+        assert_eq!(scene(None), Ok(None));
+        assert_eq!(scene(Some("endymion")), Ok(Some(Scene::Endymion)));
+        assert!(scene(Some("opera")).unwrap_err().contains("endymion"));
     }
 
     #[test]

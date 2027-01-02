@@ -1,0 +1,93 @@
+/* The page of the article about Endymion. It is always night here, whatever
+   the light switch says. The sky is drawn by crates/client/src/endymion.rs; this
+   sheet is about the words in front of it. */
+
+@layer article {
+  html[data-scene="endymion"] {
+    --night: #0e0a0d;
+    --starlight: #efe6d2;
+  }
+  .endymion {
+    --paper: var(--night); --ink: var(--starlight); --faint: #b3a89a; --rule: #3a2f33;
+    --inset: #1c1418; --house: #8db4ff;
+    color-scheme: dark;
+  }
+  html[data-scene="endymion"].reading .walls {
+    --wall: var(--night); --wall-ink: var(--starlight); --accent: #8db4ff; --house: #8db4ff; --paper: var(--night);
+  }
+  html[data-scene="endymion"] .exit { background: var(--night); color: var(--starlight); }
+  html[data-scene="endymion"].reading .descent { color: var(--starlight); }
+
+  .corridor.endymion { display: block; padding-block: 0; }
+
+  /* Large, because the bars of a telephone come and go. */
+  .firmament {
+    position: sticky; inset-block-start: 0; height: 100vh; height: 100lvh;
+    margin-block-end: -100vh; margin-block-end: -100lvh; overflow: hidden;
+    background: linear-gradient(var(--night), #21130f 80%, var(--night));
+  }
+  .firmament canvas { display: block; width: 100%; height: 100%; }
+  .starlit .endymion .prose { cursor: crosshair; }
+
+  .endymion .versions { position: absolute; z-index: 2; inset-block-start: 5rem; inset-inline: max(var(--edge), 1.4rem); margin: 0; }
+  .endymion .prose { position: relative; }
+  .endymion .prose > * + * { margin-block-start: 0; }
+
+  .part {
+    display: grid; align-items: center; min-height: 105svh; padding-block: 16svh;
+    padding-inline: max(var(--edge), 7vw) var(--edge); pointer-events: none;
+  }
+  .part > .words { pointer-events: auto; max-width: min(33rem, 36vw); position: relative; isolation: isolate; }
+  .words > p { text-wrap: pretty; }
+  /* The night is a little thicker behind words. */
+  .words::before {
+    content: ""; position: absolute; z-index: -1; inset: -3.5rem -4rem;
+    background: radial-gradient(closest-side, color-mix(in srgb, var(--night) 82%, transparent) 55%, transparent);
+    pointer-events: none;
+  }
+  .endymion .part:first-child p::first-letter {
+    font-family: var(--font-display); font-weight: 600; color: var(--house);
+    initial-letter: 3; -webkit-initial-letter: 3; margin-inline-end: .08em;
+  }
+  .part.verse p {
+    font-family: var(--font-display); font-weight: 600; line-height: 1.02; text-wrap: balance;
+    font-size: clamp(2.2rem, 1.4rem + 2.4vw, 4rem);
+  }
+
+  /* The photograph. It lies exactly over the sky that was drawn from it, so
+     FOCUS in the client has to say the same as `object-position`. */
+  .revelation { position: relative; height: 260vh; height: 260lvh; }
+  .revelation .sight { position: sticky; inset-block-start: 0; height: 100vh; height: 100lvh; }
+  .starlit .revelation .sight { opacity: var(--shown, 0); }
+  .endymion .revelation .plate { margin: 0; height: 100%; }
+  .endymion .revelation .plate img {
+    width: 100%; height: 100%; object-fit: cover; object-position: 52% 75%; animation: none;
+  }
+  .revelation .credits {
+    position: absolute; inset-block-end: 0; inset-inline: 0; text-align: center; text-wrap: balance;
+    padding: 0 max(1.4rem, var(--edge)) max(5.5rem, 9svh); font-size: .85em; color: var(--starlight);
+  }
+  .endymion .endnotes { padding-inline: var(--edge); }
+
+  @media (max-width: 880px), (max-aspect-ratio: 1/1) {
+    .part { padding-inline: 1.4rem; padding-block: 62svh 14svh; min-height: 0; }
+    .part > .words { max-width: 34rem; margin-inline: auto; }
+    .words::before { inset: -3rem -1.4rem; background: linear-gradient(transparent, color-mix(in srgb, var(--night) 88%, transparent) 4rem calc(100% - 4rem), transparent); }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .words { animation: surface linear both; animation-timeline: view(); animation-range: cover 0px cover 26svh; }
+      @keyframes surface { from { opacity: 0; } to { opacity: 1; } }
+    }
+  }
+
+  @media print {
+    .firmament { display: none; }
+    .part, .revelation, .revelation .sight { display: block; position: static; height: auto; min-height: 0; padding: .6em 0; }
+    .starlit .revelation .sight { opacity: 1; }
+    .revelation .credits { position: static; padding: 1em 0; color: inherit; }
+    .part > .words { max-width: none; }
+    .endymion { --paper: #fff; --ink: #000; --starlight: #000; }
+  }
+}

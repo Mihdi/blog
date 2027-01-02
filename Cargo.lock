@@ -115,6 +115,9 @@ checksum = "47a64a0fd06e123e9e3cf3ad01432af17dcab8185e8023edcf184fe696f9675d"
 [[package]]
 name = "art"
 version = "0.1.0"
+dependencies = [
+ "sky",
+]
 
 [[package]]
 name = "assert-json-diff"
@@ -446,6 +449,7 @@ version = "0.1.0"
 dependencies = [
  "js-sys",
  "music",
+ "sky",
  "spiral",
  "wasm-bindgen",
  "wasm-bindgen-futures",
@@ -3379,6 +3383,10 @@ dependencies = [
  "adler32furious",
  "crc32fast",
 ]
+
+[[package]]
+name = "sky"
+version = "0.1.0"
 
 [[package]]
 name = "slab"

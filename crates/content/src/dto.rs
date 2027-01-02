@@ -1,7 +1,7 @@
 //! REST payloads.
 
 use crate::{
-    Lang,
+    Lang, Scene,
     doc::{Document, Media},
 };
 use chrono::{DateTime, Utc};
@@ -22,6 +22,9 @@ pub struct ArticleCard {
     /// A stable number the front-end turns into a colour and a pattern.
     pub seq: i64,
     pub cover: Option<Media>,
+    /// The page this article has to itself, if it does.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub scene: Option<Scene>,
     pub reading_minutes: i32,
     pub created_at: DateTime<Utc>,
     pub updated_at: DateTime<Utc>,

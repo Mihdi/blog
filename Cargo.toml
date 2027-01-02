@@ -18,6 +18,7 @@ content = { path = "crates/content" }
 spiral = { path = "crates/spiral" }
 art = { path = "crates/art" }
 music = { path = "crates/music" }
+sky = { path = "crates/sky" }
 anyhow = "1"
 axum = { version = "0.8", features = ["multipart"] }
 bytes = "1"
