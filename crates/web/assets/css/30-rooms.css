@@ -14,7 +14,7 @@
   .mural { position: absolute; z-index: -1; overflow: hidden; color: var(--wall-ink); }
   .mural-art { width: 100%; height: 100%; }
   /* The lines stay in the background, the inhabitants do not. */
-  .mural-art > :not(.life, .critter, .glow, .grid, .plate) { opacity: .72; }
+  .mural-art > :not(.life, .critter, .glow, .grid, .plate, .keepsake) { opacity: .72; }
   .mural-art > .grid { opacity: .16; }
   .mural-art .blank { fill: var(--wall); }
   /* Every wall has something to play with. */

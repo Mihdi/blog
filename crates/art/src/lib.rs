@@ -15,6 +15,7 @@
 //! the site moves it; without one, the inhabitants are simply not at home.
 
 mod beings;
+pub mod keepsakes;
 
 pub use beings::{CORNER, CRYSTAL, GAP, LARGE, SMALL, SPARK, TWO, portrait};
 
@@ -76,14 +77,36 @@ pub fn mural(seed: u64) -> String {
         _ => 7.0,
     };
     let stamp = stamp(seed, size);
-    frame(name, &(paper + &body + &stamp + &eyes(&mut dice)))
+    let kept = kept(name);
+    frame(name, &(paper + &body + &kept + &stamp + &eyes(&mut dice)))
 }
 
 /// The circle that the whole house hangs in.
 pub fn threshold() -> String {
     let mut dice = Dice(602);
-    let body = sheet() + &circle(&mut dice);
+    let body = sheet() + &circle(&mut dice) + &kept("circle");
     frame("circle", &(body + &stamp(0, 5.0) + &eyes(&mut dice)))
+}
+
+/// Something from France and something from Tunisia for every wall, where the
+/// next door does not hang in front of it. Gates, plans with two
+/// holes, and walls of squares have theirs built in.
+fn kept(name: &str) -> String {
+    use keepsakes::{at, eye, fish, framed, harbour, khomsa, metro, rose, tanit, tower};
+    match name {
+        "circle" => at(158.0, 142.0, 0.95, &khomsa()) + &at(158.0, 1030.0, 1.0, &tower()),
+        "crystal" => framed(212.0, 1010.0, 0.8, &fish()) + &framed(985.0, 330.0, 0.8, &rose()),
+        "kamea" => framed(200.0, 200.0, 0.8, &eye()) + &framed(200.0, 1000.0, 0.8, &tower()),
+        "seal" => framed(200.0, 180.0, 0.8, &tanit()) + &framed(200.0, 1010.0, 0.8, &metro()),
+        "astrolabe" => at(150.0, 140.0, 0.9, &harbour()) + &at(150.0, 1050.0, 0.9, &rose()),
+        // In the places of two moons.
+        "phases" => {
+            let size = W / 7.0;
+            framed(size * 1.5, size * 1.5, 0.52, &eye())
+                + &framed(size * 1.5, size * 5.5, 0.52, &rose())
+        }
+        _ => String::new(),
+    }
 }
 
 fn frame(name: &str, body: &str) -> String {
@@ -678,6 +701,7 @@ fn rule(dice: &mut Dice) -> String {
     }
     let steps = 2 * (peak as usize + 2);
     format!("<path stroke=\"none\" fill=\"currentColor\" d=\"{path}\"/>")
+        + &keepsakes::weaving(size, peak)
         + &inhabitants(
             &way,
             steps,
@@ -742,6 +766,7 @@ fn gates(dice: &mut Dice) -> String {
     let mut path = String::new();
     let mut stones = String::new();
     let mut glows = String::new();
+    let mut doors = String::new();
     let cols = 3;
     let width = W / f64::from(cols);
     let rows = 2;
@@ -762,6 +787,24 @@ fn gates(dice: &mut Dice) -> String {
                     x - r,
                     x + r
                 );
+                // Two of them are not seen through: one door is from Sidi Bou
+                // Said, the other from a cathedral.
+                if col == 0 && k < 7 {
+                    match (k, row) {
+                        (1, 0) => doors += &keepsakes::studded(x, foot, spring, r),
+                        (1, _) => doors += &keepsakes::tympanum(x, foot, spring, r),
+                        _ => {}
+                    }
+                    if k > 0 {
+                        continue;
+                    }
+                }
+                if col == 0 && k == 7 {
+                    let _ = write!(
+                        doors,
+                        "<g class=\"keepsake\" stroke-width=\"3\"><path class=\"blank\" d=\"{gate}\"/></g>"
+                    );
+                }
                 path.push_str(&gate);
                 // Every other arch is built of stones.
                 if k % 2 == 0 && k < 7 {
@@ -790,7 +833,7 @@ fn gates(dice: &mut Dice) -> String {
         }
     }
     format!(
-        "<path stroke-width=\"3\" d=\"{path}\"/><path stroke-width=\"2.5\" d=\"{stones}\"/>\
+        "<path stroke-width=\"3\" d=\"{path}\"/><path stroke-width=\"2.5\" d=\"{stones}\"/>{doors}\
          <g class=\"life\">{glows}\
          <g class=\"critter k{LARGE} leads\">{}</g><g class=\"critter k{SMALL} follows\">{}</g></g>",
         sprayed(LARGE, 11),
@@ -908,6 +951,14 @@ fn portals(dice: &mut Dice) -> String {
         x + 150.0,
         floor - 8.0,
         plan_of(LARGE, 20)
+    );
+    // Somebody has parked up there, and nobody has dug down here yet.
+    out += &keepsakes::at(470.0, ledge - 60.0, 1.2, &keepsakes::deux_chevaux());
+    out += &keepsakes::at(430.0, floor + 100.0, 0.8, &keepsakes::tanit());
+    out += &format!(
+        "<g transform=\"rotate(64 640 {0:.0})\">{1}</g>",
+        floor + 90.0,
+        keepsakes::at(640.0, floor + 90.0, 0.8, &keepsakes::amphora())
     );
     // A wheel that lifts nothing, and its teeth.
     let _ = write!(

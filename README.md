@@ -57,6 +57,10 @@ downloaded once, when you upload, and then served from here.
   `crates/art/src/beings.rs`. `crates/web/assets/css/80-life.css` and
   `crates/client/src/guest.rs` give them their habits. Remove the style sheet
   and the house is empty again.
+* **Keepsakes.** The things from France and Tunisia on the walls are drawn in
+  `crates/art/src/keepsakes.rs`, and `kept` in `lib.rs` next to it says which
+  wall has which. `cargo run -p art --example keepsakes > keepsakes.html` shows
+  them all.
 * **Music.** The tune, the chords and who plays when are in
   `crates/music/src/piece.rs`, the instruments in `voice.rs`. There are no
   recordings. What a creature does and says when it is touched is in
